@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+    <title>Skybound Adventure</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="game-shell">
+      <canvas id="game" width="1693" height="929" aria-label="Игра-платформер Skybound Adventure"></canvas>
+
+      <section class="hud" aria-label="Состояние игры">
+        <div class="hearts" id="hearts" aria-label="Жизни">
+          <span>♥</span><span>♥</span><span>♥</span>
+        </div>
+        <div class="coin-count"><span class="coin-mini"></span><strong id="coinCount">0 / 9</strong></div>
+        <button class="pause-button" id="pauseButton" type="button" aria-label="Пауза">Ⅱ</button>
+      </section>
+
+      <div class="touch-controls" aria-label="Сенсорное управление">
+        <div class="move-controls">
+          <button id="leftButton" type="button" aria-label="Влево">←</button>
+          <button id="rightButton" type="button" aria-label="Вправо">→</button>
+        </div>
+        <button class="jump-button" id="jumpButton" type="button" aria-label="Прыжок">↑</button>
+      </div>
+
+      <div class="overlay hidden" id="overlay">
+        <div class="overlay-card">
+          <p class="eyebrow" id="overlayEyebrow">Пауза</p>
+          <h1 id="overlayTitle">Отдохни</h1>
+          <p id="overlayText">Продолжить приключение?</p>
+          <button id="overlayButton" type="button">Продолжить</button>
+        </div>
+      </div>
+    </main>
+
+    <script src="game.js"></script>
+  </body>
+</html>
