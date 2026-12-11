@@ -10,9 +10,11 @@ const env = {document: {getElementById: id => elements[id] ||= el()}, window: {a
   Image: class {constructor() {this.complete = false;}}, requestAnimationFrame: noop, assert};
 const tests = `
   resetGame(); setScene(thirdScene);
-  assert.equal(enemies.length, 3);
+  assert.equal(enemies.length, 4);
   assert.equal(enemies[0].kind, 'mob1');
   assert.equal(enemies[1].kind, 'mob2');
+  assert.equal(enemies[3].kind, 'mob3');
+  assert.equal(enemies[3].platform.id, 'center');
   const initial=enemies.map(e=>e.x);
   const flipped=enemies.map(()=>false);
   for (let i=0;i<1200;i++) {

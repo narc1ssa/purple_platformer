@@ -11,6 +11,8 @@
       строки: idle / walk / squash / jump / hurt  -> mob1_<anim>_0..5.png
   sprites_mob2.png  (1536x1024) — сетка 6x5, розовый слайм:
       строки: idle / walk / squash / expr / hurt  -> mob2_<anim>_0..5.png
+  sprites_mob3.png  (1560x1008) — 4 строки, в третьей 7 кадров:
+      idle / walk / jump / hurt -> mob3_<anim>_<номер>.png
   sprites_icons/    — готовые кадры монеты, используются игрой напрямую.
   sprites_star.png  (2172x724) — сетка 8x4 -> star_0..31.png
 
@@ -217,6 +219,30 @@ def slice_mob(filename, prefix):
         save_set(frames, f"{prefix}_{anim}")
 
 
+# ---------------------------------------------------------------- mob3
+def slice_mob3():
+    """Нарезка монстра: в разных строках разное число и шаг кадров.
+
+    Границы проходят по прозрачным промежуткам, чтобы не обрезать брызги,
+    а лужа под прыгающими кадрами сохраняется вместе с телом.
+    """
+    print("sprites_mob3.png")
+    img = load("sprites_mob3.png")
+    if img is None:
+        return
+    if img.size != (1560, 1008):
+        raise ValueError(f"Неожиданный размер sprites_mob3.png: {img.size}")
+    rows = [
+        ("idle", 0, 230, [0, 250, 505, 775, 1055, 1317, 1560]),
+        ("walk", 230, 465, [0, 242, 505, 780, 1051, 1320, 1560]),
+        ("jump", 465, 790, [0, 229, 457, 675, 897, 1136, 1338, 1560]),
+        ("hurt", 790, 1008, [0, 247, 507, 760, 1050, 1300, 1560]),
+    ]
+    for animation, y0, y1, bounds in rows:
+        frames = [img.crop((x0, y0, x1, y1)) for x0, x1 in zip(bounds, bounds[1:])]
+        save_set(frames, f"mob3_{animation}")
+
+
 # ---------------------------------------------------------------- star
 def slice_star():
     """Нарезать 32 кадра звезды слева направо, сверху вниз."""
@@ -242,6 +268,7 @@ def main():
     slice_hero()
     slice_mob("sprites_mob1.png", "mob1")
     slice_mob("sprites_mob2.png", "mob2")
+    slice_mob3()
     slice_star()
     total = len([f for f in os.listdir(OUT) if f.endswith(".png")])
     print(f"Готово: {total} файлов в sprites/")

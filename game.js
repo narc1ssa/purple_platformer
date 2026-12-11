@@ -12,6 +12,7 @@ level3Image.src = "уровень3.png?v=2";
 // hero: sprites_hero.png -> run (7), attack (8), idle (6)
 // mob1: sprites_mob1.png -> idle/walk/squash/jump/hurt (по 6, синий слайм)
 // mob2: sprites_mob2.png -> idle/walk/squash/expr/hurt (по 6, розовый слайм)
+// mob3: sprites_mob3.png -> idle/walk/hurt (по 6), jump (7)
 // coin: готовые кадры sprites_icons/coin1..11.png
 // star: sprites_star.png -> 32 кадра звезды
 // foam: два прозрачных кадра пены для водопадов
@@ -39,7 +40,13 @@ const heroFrames = {
 
 const mobFrames = {
   mob1: loadMobFrames("mob1", ["idle", "walk", "squash", "jump", "hurt"]),
-  mob2: loadMobFrames("mob2", ["idle", "walk", "squash", "expr", "hurt"])
+  mob2: loadMobFrames("mob2", ["idle", "walk", "squash", "expr", "hurt"]),
+  mob3: {
+    idle: loadFrames("mob3_idle", 6),
+    walk: loadFrames("mob3_walk", 6),
+    jump: loadFrames("mob3_jump", 7),
+    hurt: loadFrames("mob3_hurt", 6)
+  }
 };
 
 const starFrames = loadFrames("star", 32);
@@ -250,7 +257,8 @@ const thirdCollectibles = [
 const thirdEnemyDefs = [
   { kind: "mob1", platformId: "bottomSlime", startX: 480, dir: -1, speed: 1.1 },
   { kind: "mob2", platformId: "rightIsland", startX: 1160, dir: -1, speed: 1.2 },
-  { kind: "mob2", platformId: "rightLedge", startX: 1450, dir: 1, speed: 1.2 }
+  { kind: "mob2", platformId: "rightLedge", startX: 1450, dir: 1, speed: 1.2 },
+  { kind: "mob3", platformId: "center", startX: 680, dir: 1, speed: 1.1, w: 96, h: 70, visualHeight: 74 }
 ];
 
 // Хитбоксы шипов: учитываем как наконечники сверху, так и шипы под островами.
@@ -276,8 +284,8 @@ let projectiles = [];
 function makeEnemies() {
   return enemyDefs.map((def, i) => {
     const p = platforms.find(platform => platform.id === def.platformId);
-    const w = 56;
-    const h = 48;
+    const w = def.w ?? 56;
+    const h = def.h ?? 48;
     return {
       kind: def.kind,
       x: def.startX,
@@ -286,6 +294,7 @@ function makeEnemies() {
       h,
       dir: def.dir,
       speed: def.speed,
+      visualHeight: def.visualHeight ?? 56,
       platform: p,
       state: "patrol", // patrol | dying | dead
       deathTimer: 0,
@@ -515,7 +524,7 @@ function killEnemy(enemy) {
   if (enemy.state !== "patrol") return;
   enemy.state = "dying";
   enemy.deathTimer = 0;
-  const color = enemy.kind === "mob1" ? "#5ec8ff" : "#ff8fb5";
+  const color = enemy.kind === "mob1" ? "#5ec8ff" : enemy.kind === "mob3" ? "#b94dcc" : "#ff8fb5";
   for (let i = 0; i < 14; i++) {
     particles.push({
       x: enemy.x + enemy.w / 2,
@@ -770,7 +779,7 @@ function drawEnemy(enemy) {
   const set = mobFrames[enemy.kind];
   const cx = enemy.x + enemy.w / 2;
   const bottomY = enemy.y + enemy.h + 6;
-  const dh = 56;
+  const dh = enemy.visualHeight ?? 56;
 
   if (enemy.state === "dying") {
     // Анимация смерти: hurt-кадры по порядку (боль -> головокружение -> лужа)
@@ -783,8 +792,10 @@ function drawEnemy(enemy) {
   // Кадры walk смотрят влево, поэтому при движении вправо переворачиваем.
   const cycle = enemy.animOffset % 100;
   if (cycle < 20) {
-    const idx = Math.floor(cycle / 4) % set.squash.length;
-    drawFrameBottomCenter(set.squash[idx], cx, bottomY, dh, false);
+    const idleFrames = set.squash ?? set.idle;
+    const idx = set.squash ? Math.floor(cycle / 4) % idleFrames.length
+      : Math.floor(cycle * idleFrames.length / 20);
+    drawFrameBottomCenter(idleFrames[idx], cx, bottomY, dh, false);
   } else {
     const idx = Math.floor((cycle - 20) / 8) % set.walk.length;
     drawFrameBottomCenter(set.walk[idx], cx, bottomY, dh, enemy.dir === 1);
