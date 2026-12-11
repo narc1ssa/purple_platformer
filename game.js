@@ -5,6 +5,8 @@ const levelImage = new Image();
 levelImage.src = "уровень.png?v=2";
 const level2Image = new Image();
 level2Image.src = "уровень2.png";
+const level3Image = new Image();
+level3Image.src = "sprites/level3_map.png";
 
 // Кадры нарезаны из листов скриптом tools/slice_sprites.py в папку sprites/.
 // hero: sprites_hero.png -> run (7), attack (8), idle (6)
@@ -170,13 +172,84 @@ const secondWaterfalls = [
   { x: 1340, y: 690, phase: 0 }
 ];
 
+
+// Третий участок: все опоры рассчитаны по исходному изображению 1692×930.
+const thirdPlatforms = [
+  { id: "start", x: 0, y: 378, w: 228 },
+  { id: "leftBridge", x: 228, y: 405, w: 96 },
+  { id: "leftStep", x: 315, y: 395, w: 70 },
+  { id: "leftUpper", x: 325, y: 303, w: 105 },
+  { id: "flowerIsland", x: 435, y: 316, w: 85 },
+  { id: "highLeft", x: 520, y: 160, w: 125 },
+  { id: "upperMiddle", x: 655, y: 232, w: 150 },
+  { id: "crystalIsland", x: 765, y: 272, w: 145 },
+  { id: "upperBridge", x: 905, y: 274, w: 98 },
+  { id: "upperTall", x: 995, y: 197, w: 130 },
+  { id: "upperRight", x: 1088, y: 278, w: 172 },
+  { id: "upperCrate", x: 1134, y: 238, w: 44 },
+  { id: "rightUpperStep", x: 1388, y: 286, w: 85 },
+  { id: "finish", x: 1510, y: 279, w: 183 },
+  { id: "center", x: 610, y: 444, w: 248 },
+  { id: "centerCrate", x: 718, y: 362, w: 48 },
+  { id: "waterfallPlatform", x: 530, y: 386, w: 110 },
+  { id: "centerBridge", x: 854, y: 500, w: 98 },
+  { id: "centerLow", x: 920, y: 538, w: 190 },
+  { id: "rightIsland", x: 1120, y: 485, w: 145 },
+  { id: "rightBridge", x: 1260, y: 490, w: 105 },
+  { id: "rightLedge", x: 1400, y: 445, w: 293 },
+  { id: "leftLedge", x: 0, y: 510, w: 192 },
+  { id: "waterfallLeft", x: 238, y: 517, w: 78 },
+  { id: "lowerBridge", x: 342, y: 592, w: 110 },
+  { id: "lowerLeftStep", x: 281, y: 600, w: 70 },
+  { id: "lowerIsland", x: 452, y: 562, w: 98 },
+  { id: "bottomLeft", x: 318, y: 735, w: 145 },
+  { id: "bottomSlime", x: 462, y: 750, w: 98 },
+  { id: "bottomWaterfall", x: 832, y: 744, w: 78 },
+  { id: "bottomCenter", x: 730, y: 806, w: 125 },
+  { id: "bottomCoin1", x: 890, y: 816, w: 90 },
+  { id: "bottomCoin2", x: 1015, y: 800, w: 75 },
+  { id: "bottomStep", x: 1095, y: 740, w: 85 },
+  { id: "bottomRightStep", x: 1200, y: 790, w: 75 },
+  { id: "bottomRightBridge", x: 1272, y: 825, w: 175 },
+  { id: "rightLower", x: 1253, y: 650, w: 240 },
+  { id: "rightBottom", x: 1475, y: 725, w: 218 },
+  { id: "rightCrate", x: 1540, y: 675, w: 50 },
+  { id: "leftBottomLedge", x: 0, y: 628, w: 130 }
+];
+const thirdBridges = [
+  { x: 228, y: 405, w: 96 },
+  { x: 905, y: 274, w: 98 },
+  { x: 854, y: 500, w: 98 },
+  { x: 1260, y: 490, w: 105 },
+  { x: 342, y: 592, w: 110 },
+  { x: 1272, y: 825, w: 175 }
+];
+const thirdWaterfalls = [
+  { x: 160, y: 705, w: 130, h: 70, phase: 0 },
+  { x: 505, y: 490, w: 140, h: 70, phase: 1 },
+  { x: 1230, y: 555, w: 120, h: 70, phase: 0 }
+];
+
 const firstScene = { image: levelImage, platforms, bridges, collectibles, enemyDefs,
   spawnX: 105, spawnY: 356, waterLeft: 187, waterRight: 1501 };
 const secondScene = { image: level2Image, platforms: secondPlatforms,
   bridges: secondBridges, collectibles: secondCollectibles, enemyDefs: secondEnemyDefs,
   waterfalls: secondWaterfalls, spawnX: 45, spawnY: 275, waterLeft: 200, waterRight: 1490 };
+// Монеты и звезда на исходном изображении заменены игровыми предметами.
+// Враги на изображении остаются фоном: чистой версии карты без них пока нет.
+const thirdCollectibles = [
+  ...[[338, 271], [374, 271], [810, 185], [844, 185], [876, 185],
+      [1436, 218], [1469, 218], [1501, 218], [1010, 454], [1010, 498],
+      [1290, 443], [1335, 443], [948, 788], [997, 777], [1507, 612], [1566, 637]]
+    .map(([x, y]) => ({ x, y, kind: "coin", collected: false })),
+  { x: 1592, y: 162, kind: "star", collected: false }
+];
+const thirdScene = { image: level3Image, platforms: thirdPlatforms,
+  bridges: thirdBridges, collectibles: thirdCollectibles, enemyDefs: [], waterfalls: thirdWaterfalls,
+  spawnX: 65, spawnY: 296, waterLeft: 165, waterRight: 1475, waterY: 850 };
+const scenes = [firstScene, secondScene, thirdScene];
 let currentScene = firstScene;
-const totalCollectibles = firstScene.collectibles.length + secondScene.collectibles.length;
+const totalCollectibles = scenes.reduce((total, scene) => total + scene.collectibles.length, 0);
 
 let enemies = [];
 let projectiles = [];
@@ -266,7 +339,7 @@ function resetGame() {
   player.attackCooldown = 0;
   enemies = makeEnemies();
   projectiles = [];
-  for (const scene of [firstScene, secondScene]) {
+  for (const scene of scenes) {
     scene.collectibles.forEach(item => item.collected = false);
   }
   particles = [];
@@ -465,7 +538,7 @@ function update() {
   if (player.x + player.w > W) player.x = W - player.w;
   // Проверяем после приземления, чтобы не задеть опоры у воды.
   const overWater = player.x + player.w > currentScene.waterLeft && player.x < currentScene.waterRight;
-  if ((!player.onGround && overWater && player.y + player.h >= 810) || player.y > H + 80) {
+  if ((!player.onGround && overWater && player.y + player.h >= (currentScene.waterY ?? 810)) || player.y > H + 80) {
     loseLife(true);
     return;
   }
@@ -545,8 +618,9 @@ function update() {
 
   const finish = platforms.find(p => p.id === "finish");
   if (player.x + player.w >= W && player.onGround && player.y + player.h === finish.y) {
-    if (currentScene === firstScene) {
-      setScene(secondScene);
+    const nextScene = scenes[scenes.indexOf(currentScene) + 1];
+    if (nextScene) {
+      setScene(nextScene);
     } else {
       ended = true;
       showOverlay("win");
@@ -715,7 +789,7 @@ function drawWaterfallFoam() {
   for (const waterfall of waterfalls) {
     const image = foamFrames[(Math.floor(frame / 12) + waterfall.phase) % foamFrames.length];
     if (image && image.complete && image.naturalWidth > 0) {
-      ctx.drawImage(image, waterfall.x, waterfall.y, 171, 90);
+      ctx.drawImage(image, waterfall.x, waterfall.y, waterfall.w ?? 171, waterfall.h ?? 90);
     }
   }
 }

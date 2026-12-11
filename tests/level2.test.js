@@ -60,7 +60,7 @@ const test = `
 
   // An actual sequence of movement and jumps can traverse the entire new map.
   setScene(secondScene); enemies = [];
-  const go = target => {keys.right = true; for (let i=0; i<400 && player.x<target && !ended; i++) update(); keys.right = false;};
+  const go = target => {const scene = currentScene; keys.right = true; for (let i=0; i<400 && player.x<target && !ended && currentScene === scene; i++) update(); keys.right = false;};
   const settle = () => {for (let i=0; i<55 && !player.onGround && !ended; i++) update(); for (let i=0; i<15 && !ended; i++) update();};
   const hop = target => {assert.equal(player.onGround, true); jump(); go(target); settle();};
   for (let i=0; i<5; i++) update();
@@ -71,7 +71,7 @@ const test = `
   hop(1160); assert.equal(player.y + player.h, 454);
   go(1330); settle(); assert.equal(player.y + player.h, 535);
   hop(1510); assert.equal(player.y + player.h, 442);
-  go(1640); assert.equal(ended, true); assert.equal(lives, 3);
+  go(1640); assert.equal(currentScene, thirdScene); assert.equal(ended, false); assert.equal(lives, 3);
 `;
 vm.runInNewContext(fs.readFileSync('game.js', 'utf8') + '\n' + test, env);
 console.log('Second map transition, physics, progress, restart and playable route tests passed.');
