@@ -56,7 +56,7 @@ const tests=`
  update();assert.equal(lives,2);
  for(const spike of fifthSpikes){
   setScene(fifthScene);enemies=[];lives=3;
-  Object.assign(player,{x:spike.x,y:spike.y-player.h+2,vx:0,vy:0,invincible:0});update();
+  Object.assign(player,{x:spike.x+spike.w/2-player.w/2,y:spikeHitbox(spike).y-player.h+1,vx:0,vy:0,invincible:0});update();
   assert.equal(lives,2);assert.ok(player.invincible>0);
  }
  // Each walkable bridge still supports the established drop-through control.

@@ -354,7 +354,7 @@ const fourthSpikes = [
   { x: 897, y: 510, w: 68, h: 49 }, { x: 722, y: 650, w: 162, h: 50 },
   { x: 758, y: 743, w: 115, h: 35 }, { x: 1125, y: 748, w: 80, h: 31 },
   { x: 1255, y: 782, w: 98, h: 40 },
-  { x: 1042, y: 565, w: 80, h: 98 } // каменный противник на цепи
+  { x: 1042, y: 565, w: 80, h: 98, kind: "crusher" } // каменный противник на цепи — не шипы
 ];
 const fourthLadders = [
   { x: 285, top: 520, bottom: 665 },
@@ -784,6 +784,14 @@ function rectsOverlap(a, b) {
   return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 }
 
+// Уменьшаем ширину и высоту шипов на 10%, сохраняя их центр.
+// Каменный противник хранится в том же списке опасностей, но это не шипы.
+function spikeHitbox(spike) {
+  if (spike.kind === "crusher") return spike;
+  return { x: spike.x + spike.w * 0.05, y: spike.y + spike.h * 0.05,
+    w: spike.w * 0.9, h: spike.h * 0.9 };
+}
+
 function update() {
   if (paused || ended) return;
 
@@ -829,7 +837,7 @@ function update() {
   }
 
   // При касании шипов теряется одно сердце, как и при встрече с врагом.
-  if (player.invincible <= 0 && (currentScene.spikes || []).some(spike => rectsOverlap(player, spike))) {
+  if (player.invincible <= 0 && (currentScene.spikes || []).some(spike => rectsOverlap(player, spikeHitbox(spike)))) {
     loseLife();
     return;
   }
