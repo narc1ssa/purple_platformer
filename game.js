@@ -305,6 +305,7 @@ const fourthPlatforms = [
   { id: "midRight", x: 1190, y: 355, w: 145 },
   { id: "finishBridge", x: 1335, y: 380, w: 65 },
   { id: "finish", x: 1400, y: 355, w: 293 },
+  { id: "flagLedge", x: 1575, y: 205, w: 118 },
   { id: "leftLower", x: 400, y: 520, w: 230 },
   { id: "lowerBridge", x: 630, y: 545, w: 65 },
   { id: "lowerCenter", x: 680, y: 560, w: 295 },
@@ -355,6 +356,8 @@ const fourthLadders = [
 const fourthScene = { image: level4Image, platforms: fourthPlatforms, bridges: fourthBridges,
   collectibles: fourthCollectibles, enemyDefs: fourthEnemyDefs, spikes: fourthSpikes,
   ladders: fourthLadders, waterfalls: [{ x: 315, y: 724, w: 140, h: 85, phase: 0 }],
+  portal: { x: 1540, y: 245, w: 70, h: 110 },
+  exit: { x: 1605, platformId: "flagLedge" },
   spawnX: 65, spawnY: 298, waterLeft: 335, waterRight: 1370, waterY: 855 };
 const scenes = [firstScene, secondScene, thirdScene, fourthScene];
 let currentScene = firstScene;
@@ -736,6 +739,12 @@ function update() {
     return;
   }
 
+  // Фиолетовый портал возвращает к началу, сохраняя жизни и собранные предметы.
+  if (currentScene.portal && rectsOverlap(player, currentScene.portal)) {
+    setScene(firstScene);
+    return;
+  }
+
   // При касании шипов теряется одно сердце, как и при встрече с врагом.
   if (player.invincible <= 0 && (currentScene.spikes || []).some(spike => rectsOverlap(player, spike))) {
     loseLife();
@@ -815,8 +824,11 @@ function update() {
   });
   particles = particles.filter(p => p.life > 0);
 
-  const finish = platforms.find(p => p.id === "finish");
-  if (player.x + player.w >= W && player.onGround && player.y + player.h === finish.y) {
+  const finish = currentScene.exit
+    ? platforms.find(p => p.id === currentScene.exit.platformId)
+    : platforms.find(p => p.id === "finish");
+  const passedFinish = currentScene.exit ? player.x >= currentScene.exit.x : player.x + player.w >= W;
+  if (passedFinish && player.onGround && player.y + player.h === finish.y) {
     const nextScene = scenes[scenes.indexOf(currentScene) + 1];
     if (nextScene) {
       setScene(nextScene);

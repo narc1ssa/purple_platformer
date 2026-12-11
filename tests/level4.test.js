@@ -80,8 +80,8 @@ const tests=`
  go(720);stop();hop(930);assert.equal(player.y+player.h,250);
  go(1000);stop();hop(1120);assert.equal(player.y+player.h,200);
  hop(1210);assert.equal(player.y+player.h,355);
- go(1300);stop();hop(1430);assert.equal(player.y+player.h,355);
- go(1640);assert.equal(ended,true);assert.equal(lives,3);
+ go(1300);stop();hop(1390);assert.equal(player.y+player.h,355);
+ hop(1630);assert.equal(player.y+player.h,205);assert.equal(ended,true);assert.equal(lives,3);
  resetGame();assert.equal(currentScene,firstScene);assert.equal(c.collected,false);
 `;
 vm.runInNewContext(fs.readFileSync('game.js','utf8')+'\n'+tests,env);
