@@ -1,0 +1,251 @@
+#!/usr/bin/env python3
+"""
+Нарезка спрайт-листов в отдельные кадры для игры.
+
+Листы в корне репозитория:
+  sprites_hero.png  (1152x768)  — 3 строки:
+      строка 1: 7 кадров бега    -> hero_run_0..6.png
+      строка 2: 8 кадров атаки   -> hero_attack_0..7.png
+      строка 3: 6 кадров покоя   -> hero_idle_0..5.png
+  sprites_mob1.png  (1536x1024) — сетка 6x5, синий слайм:
+      строки: idle / walk / squash / jump / hurt  -> mob1_<anim>_0..5.png
+  sprites_mob2.png  (1536x1024) — сетка 6x5, розовый слайм:
+      строки: idle / walk / squash / expr / hurt  -> mob2_<anim>_0..5.png
+  sprites_icons/    — готовые кадры монеты, используются игрой напрямую.
+  sprites_star.png  (2172x724) — сетка 8x4 -> star_0..31.png
+
+Результат: папка sprites/ с прозрачными PNG, каждый набор кадров
+выровнен по низу-центру и дополнен до одинакового размера, чтобы
+анимация не «прыгала».
+
+Запуск:  python3 tools/slice_sprites.py
+Зависимости: pip install pillow numpy scipy
+"""
+import os
+import sys
+
+import numpy as np
+from PIL import Image
+from scipy import ndimage
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, "sprites")
+ALPHA_MIN = 20  # порог прозрачности: пиксель считается непрозрачным
+
+
+# ---------------------------------------------------------------- helpers
+def load(name):
+    path = os.path.join(ROOT, name)
+    if not os.path.exists(path):
+        print(f"  ! нет файла {name} — пропускаю")
+        return None
+    return Image.open(path).convert("RGBA")
+
+
+def components(img):
+    """Список (bbox, area, mask_label_id) всех связных компонент кадра."""
+    a = np.array(img)[:, :, 3]
+    mask = a > ALPHA_MIN
+    labeled, n = ndimage.label(mask, structure=np.ones((3, 3)))
+    out = []
+    for i, sl in enumerate(ndimage.find_objects(labeled)):
+        if sl is None:
+            continue
+        ys, xs = sl
+        area = int((labeled[sl] == i + 1).sum())
+        out.append(((xs.start, ys.start, xs.stop, ys.stop), area, i + 1))
+    return labeled, out
+
+
+def trim(img):
+    a = np.array(img)[:, :, 3]
+    ys, xs = np.where(a > ALPHA_MIN)
+    if len(xs) == 0:
+        return img
+    return img.crop((xs.min(), ys.min(), xs.max() + 1, ys.max() + 1))
+
+
+def clean_edge_fragments(img):
+    """Убрать мелкие куски соседних кадров, прилипшие к левому/правому краю среза.
+
+    Нужно для строки атаки героя: кристалл/всплеск одного кадра заходит
+    в соседний, и при нарезке по вертикали остаются мелкие осколки.
+    """
+    arr = np.array(img)
+    mask = arr[:, :, 3] > ALPHA_MIN
+    labeled, n = ndimage.label(mask, structure=np.ones((3, 3)))
+    if n <= 1:
+        return img
+    areas = [(labeled == i + 1).sum() for i in range(n)]
+    largest = max(areas)
+    keep = np.zeros_like(mask)
+    w = mask.shape[1]
+    for i in range(n):
+        comp = labeled == i + 1
+        area = areas[i]
+        if area == largest:
+            keep |= comp
+            continue
+        ys, xs = np.where(comp)
+        touches_edge = xs.min() == 0 or xs.max() == w - 1
+        if touches_edge and area < largest * 0.25:
+            continue  # осколок соседа — выкидываем
+        keep |= comp
+    arr[~keep, 3] = 0
+    return Image.fromarray(arr, "RGBA")
+
+
+def clean_cell(img):
+    """Очистка одной ячейки моба: оставить тело (+ капли рядом с ним),
+    убрать тень под телом и мелкие точки."""
+    arr = np.array(img)
+    mask = arr[:, :, 3] > ALPHA_MIN
+    labeled, n = ndimage.label(mask, structure=np.ones((3, 3)))
+    if n <= 1:
+        return img
+    areas = [(labeled == i + 1).sum() for i in range(n)]
+    main = int(np.argmax(areas)) + 1
+    mys, mxs = np.where(labeled == main)
+    my0, my1 = mys.min(), mys.max()
+    keep = np.zeros_like(mask)
+    cell_w = mask.shape[1]
+    for i in range(n):
+        comp = labeled == i + 1
+        area = areas[i]
+        if i + 1 == main:
+            keep |= comp
+            continue
+        if area < 40:
+            continue  # точка/шум
+        ys, xs = np.where(comp)
+        # осколок соседнего слайма, залезший в ячейку по краю сетки
+        touches_edge = xs.min() == 0 or xs.max() == cell_w - 1
+        if touches_edge and area < areas[main - 1] * 0.25:
+            continue
+        # капли лужы — на той же высоте, что и тело; тень — заметно ниже
+        if ys.max() < my0 - 4 or ys.min() > my1 + 4:
+            continue
+        keep |= comp
+    arr[~keep, 3] = 0
+    return Image.fromarray(arr, "RGBA")
+
+
+def normalize(frames):
+    """Дополнить кадры до одинакового размера, выравнивание — низ-центр."""
+    if not frames:
+        return frames
+    w = max(f.width for f in frames)
+    h = max(f.height for f in frames)
+    out = []
+    for f in frames:
+        canvas = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+        canvas.alpha_composite(f, ((w - f.width) // 2, h - f.height))
+        out.append(canvas)
+    return out
+
+
+def save_set(frames, prefix):
+    frames = normalize([trim(f) for f in frames])
+    for i, f in enumerate(frames):
+        f.save(os.path.join(OUT, f"{prefix}_{i}.png"), optimize=True)
+    print(f"  {prefix}: {len(frames)} кадров {frames[0].width}x{frames[0].height}")
+    return frames
+
+
+def row_components(img, y0, y1, expected):
+    """Кадры строки по связным компонентам, отсортированные слева направо."""
+    band = img.crop((0, y0, img.width, y1))
+    _, comps = components(band)
+    # мелкие капли/точки (всплеск кристалла) — не отдельные кадры
+    comps = [c for c in comps if c[1] > 3000]
+    comps.sort(key=lambda c: c[0][0])
+    if len(comps) != expected:
+        print(f"  ! в строке y={y0}..{y1} найдено компонент: {len(comps)}, "
+              f"ожидалось {expected}")
+    return [band.crop(c[0]) for c in comps]
+
+
+# ---------------------------------------------------------------- hero
+def slice_hero():
+    print("sprites_hero.png")
+    img = load("sprites_hero.png")
+    if img is None:
+        return
+    W, H = img.size  # 1152x768
+
+    # Строка 1 (y 0..280): бег, 7 кадров — чистые компоненты
+    save_set(row_components(img, 0, 280, 7), "hero_run")
+
+    # Строка 2 (y 280..515): атака, 8 кадров.
+    # Кадры сливаются в одну компоненту (всплеск касается соседа),
+    # поэтому режем на 8 равных срезов и чистим осколки по краям.
+    band = img.crop((0, 280, W, 515))
+    frames = []
+    for i in range(8):
+        x0 = round(i * W / 8)
+        x1 = round((i + 1) * W / 8)
+        frames.append(clean_edge_fragments(band.crop((x0, 0, x1, band.height))))
+    save_set(frames, "hero_attack")
+
+    # Строка 3 (y 515..768): покой, 6 кадров — чистые компоненты
+    save_set(row_components(img, 515, H, 6), "hero_idle")
+
+
+# ---------------------------------------------------------------- mobs
+MOB_ANIMS = {
+    "mob1": ["idle", "walk", "squash", "jump", "hurt"],
+    "mob2": ["idle", "walk", "squash", "expr", "hurt"],
+}
+
+
+def slice_mob(filename, prefix):
+    print(filename)
+    img = load(filename)
+    if img is None:
+        return
+    W, H = img.size  # 1536x1024, сетка 6x5
+    cols, rows = 6, 5
+    for r, anim in enumerate(MOB_ANIMS[prefix]):
+        frames = []
+        y0 = round(r * H / rows)
+        y1 = round((r + 1) * H / rows)
+        for c in range(cols):
+            x0 = round(c * W / cols)
+            x1 = round((c + 1) * W / cols)
+            cell = img.crop((x0, y0, x1, y1))
+            frames.append(clean_cell(cell))
+        save_set(frames, f"{prefix}_{anim}")
+
+
+# ---------------------------------------------------------------- star
+def slice_star():
+    """Нарезать 32 кадра звезды слева направо, сверху вниз."""
+    print("sprites_star.png")
+    img = load("sprites_star.png")
+    if img is None:
+        return
+    cols, rows = 8, 4
+    frames = []
+    for row in range(rows):
+        for col in range(cols):
+            cell = img.crop((round(col * img.width / cols),
+                             round(row * img.height / rows),
+                             round((col + 1) * img.width / cols),
+                             round((row + 1) * img.height / rows)))
+            frames.append(cell)
+    save_set(frames, "star")
+
+
+# ---------------------------------------------------------------- main
+def main():
+    os.makedirs(OUT, exist_ok=True)
+    slice_hero()
+    slice_mob("sprites_mob1.png", "mob1")
+    slice_mob("sprites_mob2.png", "mob2")
+    slice_star()
+    total = len([f for f in os.listdir(OUT) if f.endswith(".png")])
+    print(f"Готово: {total} файлов в sprites/")
+
+
+if __name__ == "__main__":
+    sys.exit(main())

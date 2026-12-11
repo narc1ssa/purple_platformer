@@ -2,45 +2,84 @@ const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
 
 const levelImage = new Image();
-levelImage.src = "уровень.png";
+levelImage.src = "уровень.png?v=2";
+
+// Кадры нарезаны из листов скриптом tools/slice_sprites.py в папку sprites/.
+// hero: sprites_hero.png -> run (7), attack (8), idle (6)
+// mob1: sprites_mob1.png -> idle/walk/squash/jump/hurt (по 6, синий слайм)
+// mob2: sprites_mob2.png -> idle/walk/squash/expr/hurt (по 6, розовый слайм)
+// coin: готовые кадры sprites_icons/coin1..11.png
+// star: sprites_star.png -> 32 кадра звезды
+// foam: два прозрачных кадра пены для водопадов
+function loadFrames(prefix, count) {
+  const frames = [];
+  for (let i = 0; i < count; i++) {
+    const img = new Image();
+    img.src = `sprites/${prefix}_${i}.png`;
+    frames.push(img);
+  }
+  return frames;
+}
+
+function loadMobFrames(prefix, anims) {
+  const set = {};
+  anims.forEach(anim => { set[anim] = loadFrames(`${prefix}_${anim}`, 6); });
+  return set;
+}
 
 const heroFrames = {
-  run: [],
-  attack: [],
-  idle: []
+  run: loadFrames("hero_run", 7),
+  attack: loadFrames("hero_attack", 8),
+  idle: loadFrames("hero_idle", 6)
 };
 
-for (let i = 0; i < 7; i++) {
-  const runFrame = new Image();
-  runFrame.src = `sprites/hero_run_${i}.png`;
-  heroFrames.run.push(runFrame);
+const mobFrames = {
+  mob1: loadMobFrames("mob1", ["idle", "walk", "squash", "jump", "hurt"]),
+  mob2: loadMobFrames("mob2", ["idle", "walk", "squash", "expr", "hurt"])
+};
 
-  const attackFrame = new Image();
-  attackFrame.src = `sprites/hero_attack_${i}.png`;
-  heroFrames.attack.push(attackFrame);
-}
+const starFrames = loadFrames("star", 32);
+const foamFrames = loadFrames("foam", 2);
 
-for (let i = 0; i < 6; i++) {
-  const idleFrame = new Image();
-  idleFrame.src = `sprites/hero_idle_${i}.png`;
-  heroFrames.idle.push(idleFrame);
-}
+const coinFrames = Array.from({ length: 11 }, (_, i) => {
+  const img = new Image();
+  img.src = `sprites_icons/coin${i + 1}.png`;
+  return img;
+});
 
 const W = 1693;
 const H = 929;
 
+// Границы белых прямоугольников из «платформы.png» (координаты 1693×929).
+// Платформы и ящик односторонние: сквозь них можно проходить сбоку и снизу.
 const platforms = [
-  { x: 0, y: 448, w: 270, h: 55 },
-  { x: 455, y: 454, w: 405, h: 48 },
-  { x: 878, y: 454, w: 134, h: 38 },
-  { x: 1000, y: 541, w: 292, h: 50 },
-  { x: 1290, y: 454, w: 403, h: 65 },
-  { x: 1500, y: 745, w: 193, h: 55 },
-  { x: 410, y: 752, w: 185, h: 50 },
-  { x: 892, y: 744, w: 155, h: 48 },
-  { x: 1180, y: 744, w: 290, h: 48 },
-  { x: 0, y: 646, w: 205, h: 55 },
-  { x: 0, y: 830, w: 1693, h: 99 }
+  { id: "start", x: 0, y: 438, w: 268 },
+  { id: "main", x: 263, y: 454, w: 617 },
+  { id: "crate", x: 651, y: 403, w: 62 },
+  { id: "upperLeft", x: 636, y: 227, w: 145 },
+  { id: "upperMiddle", x: 891, y: 213, w: 164 },
+  { id: "upperRight", x: 1092, y: 221, w: 143 },
+  { id: "upperStep", x: 1296, y: 306, w: 104 },
+  { id: "finish", x: 1501, y: 357, w: 192 },
+  { id: "middleStep", x: 871, y: 382, w: 132 },
+  { id: "rightStep", x: 1168, y: 433, w: 123 },
+  { id: "center", x: 987, y: 514, w: 326 },
+  { id: "rightBridge", x: 1314, y: 532, w: 379 },
+  { id: "waterfallStep", x: 880, y: 537, w: 69 },
+  { id: "leftUpperStep", x: 480, y: 595, w: 78 },
+  { id: "leftLowerStep", x: 426, y: 654, w: 85 },
+  { id: "leftLedge", x: 0, y: 663, w: 187 },
+  { id: "rightLedge", x: 1608, y: 690, w: 85 },
+  { id: "lowerRight", x: 1218, y: 736, w: 274 },
+  { id: "lowerMiddle", x: 662, y: 751, w: 98 },
+  { id: "lowerIsland", x: 1096, y: 757, w: 103 },
+  { id: "rightLowerStep", x: 1501, y: 785, w: 97 }
+];
+
+// Только деревянные участки, а не соседняя земля на той же высоте.
+const bridges = [
+  { x: 263, w: 187, y: 454 },
+  { x: 1314, w: 187, y: 532 }
 ];
 
 const collectibles = [
@@ -57,21 +96,58 @@ const collectibles = [
 
 const player = {
   x: 105,
-  y: 370,
+  y: 356,
   w: 64,
   h: 82,
   vx: 0,
   vy: 0,
   speed: 6.2,
-  jump: 15,
+  jump: 17,
   onGround: false,
   facing: 1,
   invincible: 0,
+  attackTimer: 0,
+  attackCooldown: 0,
   spawnX: 105,
-  spawnY: 370
+  spawnY: 356
 };
 
+// Враги патрулируют платформы: mob1 — синий слайм, mob2 — розовый слайм.
+// Каждый враг патрулирует только назначенную отмеченную платформу.
+const enemyDefs = [
+  { kind: "mob1", platformId: "main", startX: 700, dir: -1, speed: 1.4 },
+  { kind: "mob2", platformId: "center", startX: 1100, dir: 1, speed: 1.2 },
+  { kind: "mob1", platformId: "rightBridge", startX: 1450, dir: -1, speed: 1.5 }
+];
+
+let enemies = [];
+let projectiles = [];
+
+function makeEnemies() {
+  return enemyDefs.map((def, i) => {
+    const p = platforms.find(platform => platform.id === def.platformId);
+    const w = 56;
+    const h = 48;
+    return {
+      kind: def.kind,
+      x: def.startX,
+      y: p.y - h,
+      w,
+      h,
+      dir: def.dir,
+      speed: def.speed,
+      platform: p,
+      state: "patrol", // patrol | dying | dead
+      deathTimer: 0,
+      animOffset: i * 37 // разная фаза анимации у каждого врага
+    };
+  });
+}
+
+enemies = makeEnemies();
+
 const keys = { left: false, right: false };
+const downKeys = new Set();
 let lives = 3;
 let coinCount = 0;
 let paused = false;
@@ -127,14 +203,18 @@ function resetGame() {
   player.vx = 0;
   player.vy = 0;
   player.invincible = 0;
+  player.attackTimer = 0;
+  player.attackCooldown = 0;
+  enemies = makeEnemies();
+  projectiles = [];
   collectibles.forEach(item => item.collected = false);
   particles = [];
   updateHud();
   hideOverlay();
 }
 
-function loseLife() {
-  if (player.invincible > 0) return;
+function loseLife(ignoreInvincibility = false) {
+  if (player.invincible > 0 && !ignoreInvincibility) return;
   lives -= 1;
   updateHud();
   if (lives <= 0) {
@@ -169,12 +249,18 @@ overlayButton.addEventListener("click", () => {
 });
 
 window.addEventListener("keydown", event => {
-  if (["ArrowLeft", "ArrowRight", "ArrowUp", "Space", "KeyA", "KeyD", "KeyW"].includes(event.code)) {
+  if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Space", "KeyA", "KeyD", "KeyW", "KeyS", "KeyJ", "KeyX", "KeyF"].includes(event.code)) {
     event.preventDefault();
   }
   if (event.code === "ArrowLeft" || event.code === "KeyA") keys.left = true;
   if (event.code === "ArrowRight" || event.code === "KeyD") keys.right = true;
-  if (event.code === "ArrowUp" || event.code === "KeyW" || event.code === "Space") jump();
+  if (event.code === "ArrowDown" || event.code === "KeyS") downKeys.add(event.code);
+  if (event.code === "Space" && !event.repeat) {
+    if (!downKeys.size || !dropThroughBridge()) jump();
+  } else if (event.code === "ArrowUp" || event.code === "KeyW") {
+    jump();
+  }
+  if (event.code === "KeyJ" || event.code === "KeyX" || event.code === "KeyF") attack();
   if (event.code === "Escape" || event.code === "KeyP") togglePause();
   if (event.code === "Enter" && ended) resetGame();
 });
@@ -182,6 +268,13 @@ window.addEventListener("keydown", event => {
 window.addEventListener("keyup", event => {
   if (event.code === "ArrowLeft" || event.code === "KeyA") keys.left = false;
   if (event.code === "ArrowRight" || event.code === "KeyD") keys.right = false;
+  if (event.code === "ArrowDown" || event.code === "KeyS") downKeys.delete(event.code);
+});
+
+window.addEventListener("blur", () => {
+  keys.left = false;
+  keys.right = false;
+  downKeys.clear();
 });
 
 function bindTouch(id, key) {
@@ -214,10 +307,64 @@ jumpButton.addEventListener("pointerdown", event => {
 jumpButton.addEventListener("pointerup", () => jumpButton.classList.remove("active"));
 jumpButton.addEventListener("pointercancel", () => jumpButton.classList.remove("active"));
 
+const attackButton = document.getElementById("attackButton");
+if (attackButton) {
+  attackButton.addEventListener("pointerdown", event => {
+    event.preventDefault();
+    attackButton.classList.add("active");
+    attack();
+  });
+  attackButton.addEventListener("pointerup", () => attackButton.classList.remove("active"));
+  attackButton.addEventListener("pointercancel", () => attackButton.classList.remove("active"));
+}
+
+function dropThroughBridge() {
+  if (paused || ended || !player.onGround) return false;
+  const centerX = player.x + player.w / 2;
+  const bridge = bridges.find(b => centerX >= b.x && centerX < b.x + b.w &&
+    player.y + player.h === b.y);
+  if (!bridge) return false;
+
+  // Ноги оказываются чуть ниже поверхности, поэтому при падении мост не ловит игрока снова.
+  player.y += 1;
+  player.vy = 1;
+  player.onGround = false;
+  return true;
+}
+
 function jump() {
   if (!paused && !ended && player.onGround) {
     player.vy = -player.jump;
     player.onGround = false;
+  }
+}
+
+function attack() {
+  if (paused || ended || player.attackCooldown > 0) return;
+  player.attackTimer = 24;
+  player.attackCooldown = 30;
+  projectiles.push({
+    x: player.x + player.w / 2 + player.facing * 34,
+    y: player.y + player.h / 2 - 4,
+    vx: player.facing * 11,
+    life: 55
+  });
+}
+
+function killEnemy(enemy) {
+  if (enemy.state !== "patrol") return;
+  enemy.state = "dying";
+  enemy.deathTimer = 0;
+  const color = enemy.kind === "mob1" ? "#5ec8ff" : "#ff8fb5";
+  for (let i = 0; i < 14; i++) {
+    particles.push({
+      x: enemy.x + enemy.w / 2,
+      y: enemy.y + enemy.h / 2,
+      vx: (Math.random() - 0.5) * 8,
+      vy: (Math.random() - 0.8) * 8,
+      life: 40,
+      color
+    });
   }
 }
 
@@ -230,6 +377,8 @@ function update() {
 
   frame++;
   if (player.invincible > 0) player.invincible--;
+  if (player.attackTimer > 0) player.attackTimer--;
+  if (player.attackCooldown > 0) player.attackCooldown--;
 
   if (keys.left) {
     player.vx = -player.speed;
@@ -245,15 +394,64 @@ function update() {
   if (player.vy > 18) player.vy = 18;
 
   player.x += player.vx;
-  resolveHorizontal();
 
+  const previousBottom = player.y + player.h;
   player.y += player.vy;
   player.onGround = false;
-  resolveVertical();
+  resolveVertical(previousBottom);
 
   if (player.x < 0) player.x = 0;
   if (player.x + player.w > W) player.x = W - player.w;
-  if (player.y > H + 80) loseLife();
+  // Проверяем после приземления, чтобы не задеть опоры у воды.
+  const overWater = player.x + player.w > 187 && player.x < 1501;
+  if ((!player.onGround && overWater && player.y + player.h >= 810) || player.y > H + 80) {
+    loseLife(true);
+    return;
+  }
+
+  // Враги: патруль по платформе, анимация, столкновения с игроком.
+  enemies.forEach(enemy => {
+    if (enemy.state === "dead") return;
+    enemy.animOffset++;
+    if (enemy.state === "dying") {
+      enemy.deathTimer++;
+      if (enemy.deathTimer > 48) enemy.state = "dead";
+      return;
+    }
+    enemy.x += enemy.dir * enemy.speed;
+    if (enemy.x < enemy.platform.x + 6) {
+      enemy.x = enemy.platform.x + 6;
+      enemy.dir = 1;
+    } else if (enemy.x + enemy.w > enemy.platform.x + enemy.platform.w - 6) {
+      enemy.x = enemy.platform.x + enemy.platform.w - 6 - enemy.w;
+      enemy.dir = -1;
+    }
+    if (rectsOverlap(player, enemy)) {
+      const stomp = player.vy > 1 && (player.y + player.h - enemy.y) < 24;
+      if (stomp) {
+        killEnemy(enemy);
+        player.vy = -11;
+        player.onGround = false;
+      } else {
+        loseLife();
+      }
+    }
+  });
+
+  // Снаряды кристалла: летят по направлению взгляда героя.
+  projectiles.forEach(p => {
+    p.x += p.vx;
+    p.life--;
+    enemies.forEach(enemy => {
+      if (enemy.state !== "patrol" || p.life <= 0) return;
+      const hit = { x: p.x - 11, y: p.y - 11, w: 22, h: 22 };
+      if (rectsOverlap(hit, enemy)) {
+        killEnemy(enemy);
+        p.life = 0;
+      }
+    });
+  });
+  projectiles = projectiles.filter(p => p.life > 0 && p.x > -30 && p.x < W + 30);
 
   collectibles.forEach(item => {
     if (item.collected) return;
@@ -284,80 +482,57 @@ function update() {
   });
   particles = particles.filter(p => p.life > 0);
 
-  if (player.x > 1560 && player.y > 330 && player.y < 470) {
+  const finish = platforms.find(p => p.id === "finish");
+  if (player.x > 1560 && player.onGround && player.y + player.h === finish.y) {
     ended = true;
     showOverlay("win");
   }
 }
 
-function resolveHorizontal() {
-  platforms.forEach(p => {
-    if (rectsOverlap(player, p)) {
-      if (player.vx > 0) player.x = p.x - player.w;
-      else if (player.vx < 0) player.x = p.x + p.w;
-      player.vx = 0;
-    }
-  });
-}
-
-function resolveVertical() {
-  platforms.forEach(p => {
-    if (rectsOverlap(player, p)) {
-      if (player.vy > 0) {
-        player.y = p.y - player.h;
-        player.vy = 0;
-        player.onGround = true;
-      } else if (player.vy < 0) {
-        player.y = p.y + p.h;
-        player.vy = 0;
-      }
-    }
-  });
+function resolveVertical(previousBottom) {
+  if (player.vy < 0) return;
+  // Среди пересечённых за кадр поверхностей выбираем самую верхнюю.
+  const landing = platforms
+    .filter(p => player.x < p.x + p.w && player.x + player.w > p.x &&
+      previousBottom <= p.y && player.y + player.h >= p.y)
+    .sort((a, b) => a.y - b.y)[0];
+  if (landing) {
+    player.y = landing.y - player.h;
+    player.vy = 0;
+    player.onGround = true;
+  }
 }
 
 function drawCoin(item) {
   const bob = Math.sin(frame * 0.08 + item.x) * 4;
   const y = item.y + bob;
-  ctx.save();
-  ctx.translate(item.x, y);
-  ctx.scale(Math.max(0.32, Math.abs(Math.cos(frame * 0.06))), 1);
-  ctx.beginPath();
-  ctx.ellipse(0, 0, 20, 25, 0, 0, Math.PI * 2);
-  ctx.fillStyle = "#ffad20";
-  ctx.fill();
-  ctx.lineWidth = 5;
-  ctx.strokeStyle = "#dc7418";
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.ellipse(0, 0, 13, 18, 0, 0, Math.PI * 2);
-  ctx.fillStyle = "#ffe34a";
-  ctx.fill();
-  ctx.lineWidth = 3;
-  ctx.strokeStyle = "#fff6a0";
-  ctx.stroke();
-  ctx.restore();
+  const frameImage = coinFrames[Math.floor(frame / 5) % coinFrames.length];
+  if (frameImage && frameImage.complete && frameImage.naturalWidth > 0) {
+    const dh = 48;
+    const dw = dh * (frameImage.naturalWidth / frameImage.naturalHeight);
+    ctx.drawImage(frameImage, item.x - dw / 2, y - dh / 2, dw, dh);
+  }
 }
 
 function drawStar(item) {
   const bob = Math.sin(frame * 0.07 + item.x) * 5;
-  ctx.save();
-  ctx.translate(item.x, item.y + bob);
-  ctx.rotate(Math.sin(frame * 0.035) * 0.08);
-  ctx.beginPath();
-  for (let i = 0; i < 10; i++) {
-    const angle = -Math.PI / 2 + i * Math.PI / 5;
-    const radius = i % 2 === 0 ? 30 : 13;
-    const x = Math.cos(angle) * radius;
-    const y = Math.sin(angle) * radius;
-    if (i === 0) ctx.moveTo(x, y);
-    else ctx.lineTo(x, y);
+  const frameImage = starFrames[Math.floor(frame / 5) % starFrames.length];
+  if (frameImage && frameImage.complete && frameImage.naturalWidth > 0) {
+    const height = 60;
+    const width = height * frameImage.naturalWidth / frameImage.naturalHeight;
+    ctx.drawImage(frameImage, item.x - width / 2, item.y + bob - height / 2, width, height);
   }
-  ctx.closePath();
-  ctx.fillStyle = "#ffd85a";
-  ctx.fill();
-  ctx.lineWidth = 5;
-  ctx.strokeStyle = "#dc8d1d";
-  ctx.stroke();
+}
+
+// Рисует кадр с сохранением пропорций: высота dh, ширина по пропорциям кадра.
+// Кадры выровнены по низу-центру, поэтому рисуем от низа (bottomY) и центра (cx).
+function drawFrameBottomCenter(frameImage, cx, bottomY, dh, flip) {
+  if (!frameImage || !frameImage.complete || frameImage.naturalWidth === 0) return;
+  const dw = dh * (frameImage.naturalWidth / frameImage.naturalHeight);
+  ctx.save();
+  ctx.translate(cx, bottomY);
+  if (flip) ctx.scale(-1, 1);
+  ctx.drawImage(frameImage, -dw / 2, -dh, dw, dh);
   ctx.restore();
 }
 
@@ -366,36 +541,106 @@ function drawHero() {
 
   let frameImage = heroFrames.idle[0];
 
-  if (!player.onGround) {
-    frameImage = heroFrames.attack[2];
+  if (player.attackTimer > 0) {
+    // Атака: 8 кадров за 24 кадра (по 3 кадра на спрайт)
+    const idx = Math.min(heroFrames.attack.length - 1, Math.floor((24 - player.attackTimer) / 3));
+    frameImage = heroFrames.attack[idx];
+  } else if (!player.onGround) {
+    // В воздухе — беговая поза, чуть медленнее
+    frameImage = heroFrames.run[Math.floor(frame / 10) % heroFrames.run.length];
   } else if (Math.abs(player.vx) > 0.5) {
-    frameImage = heroFrames.run[Math.floor(frame / 8) % heroFrames.run.length];
+    frameImage = heroFrames.run[Math.floor(frame / 7) % heroFrames.run.length];
   } else {
     frameImage = heroFrames.idle[Math.floor(frame / 18) % heroFrames.idle.length];
   }
 
-  ctx.save();
-  ctx.translate(player.x + player.w / 2, player.y + player.h / 2);
-  ctx.scale(player.facing, 1);
-  if (frameImage.complete && frameImage.naturalWidth > 0) {
-    ctx.drawImage(
-      frameImage,
-      -player.w / 2 - 8,
-      -player.h / 2 - 18,
-      player.w + 16,
-      player.h + 36
-    );
+  // Высота спрайта чуть больше хитбокса, чтобы спрайт не выглядел мелким.
+  // Центр — по центру хитбокса, низ спрайта — у низа хитбокса + небольшой запас.
+  const dh = player.h + 36;
+  if (frameImage && frameImage.complete && frameImage.naturalWidth > 0) {
+    const dw = dh * (frameImage.naturalWidth / frameImage.naturalHeight);
+    ctx.save();
+    ctx.translate(player.x + player.w / 2, player.y + player.h / 2);
+    ctx.scale(player.facing, 1);
+    ctx.drawImage(frameImage, -dw / 2, -dh / 2, dw, dh);
+    ctx.restore();
   }
+}
+
+function drawEnemy(enemy) {
+  if (enemy.state === "dead") return;
+  const set = mobFrames[enemy.kind];
+  const cx = enemy.x + enemy.w / 2;
+  const bottomY = enemy.y + enemy.h + 6;
+  const dh = 56;
+
+  if (enemy.state === "dying") {
+    // Анимация смерти: hurt-кадры по порядку (боль -> головокружение -> лужа)
+    const idx = Math.min(set.hurt.length - 1, Math.floor(enemy.deathTimer / 8));
+    drawFrameBottomCenter(set.hurt[idx], cx, bottomY, dh, false);
+    return;
+  }
+
+  // Патруль: цикл 100 кадров — сначала присед (squash), потом ходьба (walk).
+  // Кадры walk смотрят влево, поэтому при движении вправо переворачиваем.
+  const cycle = enemy.animOffset % 100;
+  if (cycle < 20) {
+    const idx = Math.floor(cycle / 4) % set.squash.length;
+    drawFrameBottomCenter(set.squash[idx], cx, bottomY, dh, false);
+  } else {
+    const idx = Math.floor((cycle - 20) / 8) % set.walk.length;
+    drawFrameBottomCenter(set.walk[idx], cx, bottomY, dh, enemy.dir === 1);
+  }
+}
+
+function drawProjectile(p) {
+  ctx.save();
+  ctx.translate(p.x, p.y);
+  ctx.shadowColor = "#7ee7ff";
+  ctx.shadowBlur = 12;
+  ctx.beginPath();
+  ctx.moveTo(0, -13);
+  ctx.lineTo(9, 0);
+  ctx.lineTo(0, 13);
+  ctx.lineTo(-9, 0);
+  ctx.closePath();
+  ctx.fillStyle = "#6ee7ff";
+  ctx.fill();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = "#d9fbff";
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(0, -13);
+  ctx.lineTo(0, 13);
+  ctx.strokeStyle = "rgba(255,255,255,0.7)";
+  ctx.stroke();
   ctx.restore();
+}
+
+// Пена находится в фоне карты, поэтому прозрачные кадры рисуются поверх него.
+const waterfalls = [
+  { x: 228, y: 668, phase: 0 },
+  { x: 885, y: 710, phase: 1 }
+];
+
+function drawWaterfallFoam() {
+  for (const waterfall of waterfalls) {
+    const image = foamFrames[(Math.floor(frame / 12) + waterfall.phase) % foamFrames.length];
+    if (image && image.complete && image.naturalWidth > 0) {
+      ctx.drawImage(image, waterfall.x, waterfall.y, 171, 90);
+    }
+  }
 }
 
 function draw() {
   ctx.clearRect(0, 0, W, H);
-  if (levelImage.complete) ctx.drawImage(levelImage, 0, 0, W, H);
+  if (levelImage.complete && levelImage.naturalWidth > 0) ctx.drawImage(levelImage, 0, 0, W, H);
   else {
     ctx.fillStyle = "#70d0ee";
     ctx.fillRect(0, 0, W, H);
   }
+
+  drawWaterfallFoam();
 
   collectibles.forEach(item => {
     if (!item.collected) {
@@ -403,6 +648,10 @@ function draw() {
       else drawCoin(item);
     }
   });
+
+  enemies.forEach(drawEnemy);
+
+  projectiles.forEach(drawProjectile);
 
   particles.forEach(p => {
     ctx.globalAlpha = Math.min(1, p.life / 20);
@@ -416,18 +665,32 @@ function draw() {
   drawHero();
 }
 
-function loop() {
-  update();
+// Физика и анимация рассчитываются с прежней скоростью 60 шагов в секунду,
+// независимо от частоты обновления экрана.
+const FIXED_STEP = 1000 / 60;
+let lastFrameTime;
+let accumulatedTime = 0;
+let gameStarted = false;
+
+function loop(timestamp) {
+  if (lastFrameTime === undefined) lastFrameTime = timestamp;
+  accumulatedTime += Math.min(Math.max(timestamp - lastFrameTime, 0), 100);
+  lastFrameTime = timestamp;
+  while (accumulatedTime + 1e-7 >= FIXED_STEP) {
+    update();
+    accumulatedTime -= FIXED_STEP;
+  }
   draw();
   requestAnimationFrame(loop);
 }
 
-levelImage.onload = () => {
+function startGame() {
+  if (gameStarted) return;
+  gameStarted = true;
   updateHud();
-  loop();
-};
-
-if (levelImage.complete) {
-  updateHud();
-  loop();
+  requestAnimationFrame(loop);
 }
+
+levelImage.onload = startGame;
+levelImage.onerror = startGame;
+if (levelImage.complete) startGame();

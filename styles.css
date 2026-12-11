@@ -146,8 +146,13 @@ body {
   background: rgba(79, 146, 204, 0.58);
 }
 
-.jump-button {
+.attack-button {
   margin-left: auto;
+  font-size: clamp(30px, 4vw, 52px) !important;
+}
+
+.jump-button {
+  margin-left: clamp(10px, 2vw, 24px);
 }
 
 .overlay {
