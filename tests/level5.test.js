@@ -75,8 +75,8 @@ const tests=`
  }
  // Route from the start to the goal with actual jump and platform physics.
  resetGame();setScene(fifthScene);enemies=[];
- const go=target=>{keys.right=true;for(let i=0;i<250&&player.x<target&&!ended;i++)update();keys.right=false;};
- const stop=()=>{for(let i=0;i<80&&!player.onGround&&!ended;i++)update();for(let i=0;i<12&&!ended;i++)update();};
+ const go=target=>{keys.right=true;for(let i=0;i<250&&player.x<target&&!ended&&currentScene===fifthScene;i++)update();keys.right=false;};
+ const stop=()=>{for(let i=0;i<80&&!player.onGround&&!ended&&currentScene===fifthScene;i++)update();for(let i=0;i<12&&!ended&&currentScene===fifthScene;i++)update();};
  const hop=target=>{assert.equal(player.onGround,true,'takeoff '+player.x+' / '+(player.y+player.h));jump();go(target);stop();};
  for(let i=0;i<4;i++)update();
  go(160);stop();hop(245);assert.equal(player.y+player.h,425);
@@ -89,7 +89,7 @@ const tests=`
  go(1498);stop();assert.equal(player.y+player.h,370);
  upKeys.add('KeyW');for(let i=0;i<90;i++)update();upKeys.clear();
  assert.equal(player.y+player.h,180);assert.ok(player.onGround);go(1640);
- assert.equal(ended,true);assert.equal(lives,3);
+ assert.equal(currentScene,sixthScene);assert.equal(ended,false);assert.equal(lives,3);
  resetGame();assert.equal(currentScene,firstScene);assert.equal(coin.collected,false);assert.equal(star.collected,false);
 `;
 vm.runInNewContext(fs.readFileSync('game.js','utf8')+'\n'+tests,env);

@@ -11,6 +11,8 @@ const level4Image = new Image();
 level4Image.src = "sprites/level4_map.png";
 const level5Image = new Image();
 level5Image.src = "sprites/level5_map.png";
+const level6Image = new Image();
+level6Image.src = "sprites/level6_map.png";
 
 // Кадры нарезаны из листов скриптом tools/slice_sprites.py в папку sprites/.
 // hero: sprites_hero.png -> run (7), attack (8), idle (6)
@@ -60,7 +62,8 @@ const mobFrames = {
   mob4: loadMobFrames("mob4", ["idle", "left", "back", "right"]),
   mob5: loadMobFrames("mob5", ["left", "right"]),
   mob6: { idle: loadFrames("mob6_idle", 7), walk: loadFrames("mob6_walk", 7), hurt: loadFrames("mob6_hurt", 7) },
-  mob7: { idle: loadFrames("mob7_idle", 8), walk: loadFrames("mob7_walk", 8), hurt: loadFrames("mob7_hurt", 8) }
+  mob7: { idle: loadFrames("mob7_idle", 8), walk: loadFrames("mob7_walk", 8), hurt: loadFrames("mob7_hurt", 8) },
+  boss: { walk: loadFrames("boss_walk", 8), idle: loadFrames("boss_idle", 4), open: loadFrames("boss_open", 6) }
 };
 
 const starFrames = loadFrames("star", 32);
@@ -442,7 +445,41 @@ const fifthScene = {image:level5Image,platforms:fifthPlatforms,bridges:fifthBrid
   collectibles:fifthCollectibles,enemyDefs:fifthEnemyDefs,spikes:fifthSpikes,
   ladders:fifthLadders,waterfalls:[],itemStyle:"blood",
   spawnX:65,spawnY:468,waterLeft:0,waterRight:1693,waterY:790};
-const scenes = [firstScene, secondScene, thirdScene, fourthScene, fifthScene];
+// Арена босса: односторонние поверхности по рисунку карты.
+const sixthPlatforms = [
+  {id:"start",x:0,y:500,w:300},
+  {id:"bridge",x:300,y:560,w:215},
+  {id:"leftIsland",x:515,y:540,w:205},
+  {id:"finish",x:775,y:530,w:918},
+  {id:"upperLeft",x:330,y:350,w:195},
+  {id:"upperMiddle",x:535,y:370,w:195},
+  {id:"upperStep",x:755,y:285,w:140},
+  {id:"lowerLeft",x:325,y:680,w:160},
+  {id:"lowerSpikeLeft",x:120,y:750,w:230},
+  {id:"lowerSpikeMiddle",x:460,y:785,w:500},
+  {id:"hangingLeft",x:980,y:680,w:135},
+  {id:"lowerSpikeRight",x:1130,y:775,w:205},
+  {id:"hangingRight",x:1360,y:700,w:140},
+  {id:"lowerRight",x:1480,y:790,w:140}
+];
+const sixthSpikes = [
+  {x:150,y:700,w:180,h:48}, {x:470,y:725,w:490,h:57},
+  {x:1135,y:715,w:190,h:58}, {x:1490,y:740,w:120,h:47},
+  {x:985,y:700,w:125,h:50}, {x:1365,y:720,w:130,h:45}
+];
+const sixthCollectibles = [
+  {x:563,y:327,kind:"coin",collected:false},
+  {x:624,y:327,kind:"coin",collected:false},
+  {x:696,y:321,kind:"star",collected:false}
+];
+const sixthEnemyDefs = [
+  {kind:"boss",platformId:"finish",startX:1200,dir:-1,speed:3.8,w:112,h:96,visualHeight:112}
+];
+const sixthScene = {image:level6Image,platforms:sixthPlatforms,
+  bridges:[{x:300,y:560,w:215}],collectibles:sixthCollectibles,enemyDefs:sixthEnemyDefs,
+  spikes:sixthSpikes,waterfalls:[],itemStyle:"blood",requiresBossDefeated:true,
+  spawnX:65,spawnY:418,waterLeft:300,waterRight:1693,waterY:825};
+const scenes = [firstScene, secondScene, thirdScene, fourthScene, fifthScene, sixthScene];
 let currentScene = firstScene;
 const totalCollectibles = scenes.reduce((total, scene) => total + scene.collectibles.length, 0);
 
@@ -463,6 +500,8 @@ function makeEnemies() {
       dir: def.dir,
       speed: def.speed,
       visualHeight: def.visualHeight ?? 56,
+      ...(def.kind === "boss" ? {health: 3, maxHealth: 3, vy: 0, onGround: true,
+        hitCooldown: 0, hitStun: 0, turnTimer: 0, jumpDir: 0, airTicks: 0, airReverse: 0, dropDir: 0, dropActive: false, nav: null} : {}),
       platform: p,
       state: "patrol", // patrol | dying | dead
       deathTimer: 0,
@@ -583,8 +622,8 @@ overlayButton.addEventListener("click", () => {
 });
 
 window.addEventListener("keydown", event => {
-  // Чит разработчика: Shift + цифра карты 1–5 (верхний ряд или цифровой блок).
-  const sceneKey = /^(?:Digit|Numpad)([1-5])$/.exec(event.code);
+  // Чит разработчика: Shift + цифра карты 1–6 (верхний ряд или цифровой блок).
+  const sceneKey = /^(?:Digit|Numpad)([1-6])$/.exec(event.code);
   if (event.shiftKey && !event.ctrlKey && !event.altKey && !event.metaKey && sceneKey) {
     event.preventDefault();
     if (!event.repeat) jumpToScene(Number(sceneKey[1]) - 1);
@@ -784,6 +823,230 @@ function rectsOverlap(a, b) {
   return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 }
 
+// Босс использует ту же одностороннюю физику, что и герой. Для поиска пути
+// строим граф опорных точек на каждой платформе: рёбра — ходьба или реальные
+// проверенные прыжки. Это позволяет преследовать героя за пределами острова.
+const BOSS_GRAVITY = 0.65;
+const BOSS_JUMP = 17.5;
+
+function bossJumpLanding(boss, from, centerX, direction, reverseAt = 0) {
+  let x = centerX - boss.w / 2;
+  let bottom = from.y;
+  let vy = -BOSS_JUMP;
+  for (let step = 0; step < 90; step++) {
+    const move = reverseAt && step >= reverseAt ? -direction : direction;
+    x = Math.max(0, Math.min(W - boss.w, x + move * boss.speed));
+    vy = Math.min(18, vy + BOSS_GRAVITY);
+    const prev = bottom;
+    bottom += vy;
+    if (vy < 0) continue;
+    const landing = platforms.filter(p => x < p.x + p.w && x + boss.w > p.x &&
+      prev <= p.y && bottom >= p.y).sort((a,b) => a.y - b.y)[0];
+    if (landing) return {platform: landing, x: x + boss.w / 2};
+    if (bottom > H + 80) break;
+  }
+  return null;
+}
+
+// Сход с края и возвращение в воздухе к нижней платформе — без прохода сквозь пол.
+function bossDropLanding(boss, from, centerX, direction) {
+  let x = centerX - boss.w / 2, bottom = from.y, vy = 0, falling = false;
+  for (let step = 0; step < 120; step++) {
+    const move = falling ? -direction : direction;
+    const nextX = Math.max(0, Math.min(W - boss.w, x + move * boss.speed));
+    if (!falling && nextX === x) return null;
+    x = nextX;
+    if (!falling && x < from.x + from.w && x + boss.w > from.x) continue;
+    falling = true;
+    const previousBottom = bottom;
+    vy = Math.min(18, vy + BOSS_GRAVITY);
+    bottom += vy;
+    const landing = platforms.filter(p => x < p.x + p.w && x + boss.w > p.x &&
+      previousBottom <= p.y && bottom >= p.y).sort((a,b) => a.y-b.y)[0];
+    if (landing) return {platform:landing, x:x + boss.w / 2};
+    if (bottom > H + 80) break;
+  }
+  return null;
+}
+
+function buildBossNavigation(boss) {
+  const nodes = [], byPlatform = new Map();
+  for (const p of platforms) {
+    if (p.moving || p.w < boss.w) continue;
+    const left = p.x + boss.w / 2 + 0.5, right = p.x + p.w - boss.w / 2 - 0.5;
+    const indices = [];
+    for (const x of [left, (left + right) / 2, right]) {
+      indices.push(nodes.length);
+      nodes.push({platform:p, x, edges:[]});
+    }
+    byPlatform.set(p, indices);
+  }
+  for (const ids of byPlatform.values()) {
+    for (const i of ids) for (const j of ids) if (i !== j) nodes[i].edges.push({to:j, jump:0});
+  }
+  for (const node of nodes) {
+    for (const direction of [-1, 1]) {
+      const landing = bossDropLanding(boss, node.platform, node.x, direction);
+      if (landing && landing.platform !== node.platform && byPlatform.has(landing.platform)) {
+        const ids = byPlatform.get(landing.platform);
+        const to = ids.reduce((best,id) => Math.abs(nodes[id].x - landing.x) <
+          Math.abs(nodes[best].x - landing.x) ? id : best, ids[0]);
+        node.edges.push({to, drop:direction});
+      }
+    }
+    for (const direction of [-1, 0, 1]) {
+      // Поворот в воздухе после схода с края позволяет спуститься на опору ниже.
+      for (const reverseAt of direction ? [0, 40, 42, 44, 46] : [0]) {
+        const landing = bossJumpLanding(boss, node.platform, node.x, direction, reverseAt);
+        if (!landing || landing.platform === node.platform || !byPlatform.has(landing.platform)) continue;
+        const ids = byPlatform.get(landing.platform);
+        const to = ids.reduce((best, id) => Math.abs(nodes[id].x - landing.x) <
+          Math.abs(nodes[best].x - landing.x) ? id : best, ids[0]);
+        node.edges.push({to, jump:direction || 2, reverseAt}); // 2 — вертикальный прыжок
+      }
+    }
+  }
+  return {nodes, byPlatform};
+}
+
+function bossTargetPlatform() {
+  const feet = player.y + player.h;
+  const center = player.x + player.w / 2;
+  let best = null, bestScore = Infinity;
+  for (const p of platforms) {
+    const dx = center < p.x ? p.x - center : center > p.x + p.w ? center - p.x - p.w : 0;
+    const score = Math.abs(p.y - feet) + dx * 0.8 + (p.y < feet - 3 ? 100 : 0);
+    if (score < bestScore) { bestScore = score; best = p; }
+  }
+  return best;
+}
+
+function bossNextAction(boss) {
+  if (!boss.nav) boss.nav = buildBossNavigation(boss);
+  const {nodes, byPlatform} = boss.nav;
+  const target = bossTargetPlatform();
+  const fromIds = byPlatform.get(boss.platform), goalIds = byPlatform.get(target);
+  if (!fromIds || !goalIds) return {move: Math.sign(player.x + player.w / 2 - boss.x - boss.w / 2)};
+  const center = boss.x + boss.w / 2;
+  if (boss.platform === target) {
+    const targetX = Math.max(target.x + boss.w / 2, Math.min(target.x + target.w - boss.w / 2,
+      player.x + player.w / 2));
+    return {move: Math.abs(targetX - center) < 8 ? 0 : Math.sign(targetX - center)};
+  }
+  const start = fromIds.reduce((best,id) => Math.abs(nodes[id].x - center) <
+    Math.abs(nodes[best].x - center) ? id : best, fromIds[0]);
+  const queue = [start], previous = new Map([[start, null]]);
+  for (let n=0; n<queue.length; n++) {
+    const id = queue[n];
+    if (nodes[id].platform === target) {
+      let cursor = id;
+      while (previous.get(cursor) && previous.get(cursor).from !== start) cursor = previous.get(cursor).from;
+      const first = previous.get(cursor);
+      if (!first) return {move:0};
+      const source = nodes[start], destination = nodes[first.edge.to];
+      if (first.edge.jump || first.edge.drop) {
+        const delta = source.x - center;
+        if (Math.abs(delta) > boss.speed) return {move:Math.sign(delta)};
+        if (first.edge.drop) return {move:first.edge.drop, drop:true};
+        return {move:first.edge.jump === 2 ? 0 : first.edge.jump, jump:true, reverseAt:first.edge.reverseAt};
+      }
+      return {move:Math.sign(destination.x - center)};
+    }
+    for (const edge of nodes[id].edges) if (!previous.has(edge.to)) {
+      previous.set(edge.to, {from:id, edge});
+      queue.push(edge.to);
+    }
+  }
+  // Если цель висит над недоступной опорой, продолжаем движение к ней.
+  return {move: Math.sign(player.x + player.w / 2 - center)};
+}
+
+function updateBoss(boss) {
+  if (boss.hitCooldown > 0) boss.hitCooldown--;
+  if (boss.hitStun > 0) boss.hitStun--;
+  let action = {move:0};
+  if (!boss.hitStun) action = boss.dropActive ? {move:boss.dropDir} : boss.onGround ? bossNextAction(boss) :
+    {move:boss.airReverse && boss.airTicks >= boss.airReverse ? -boss.jumpDir : boss.jumpDir};
+  let move = action.move;
+  if (boss.onGround && move && move !== boss.dir) {
+    // При развороте есть время обойти босса и выстрелить ему в спину.
+    boss.turnTimer++;
+    if (boss.turnTimer < 60) move = 0;
+    else { boss.dir = action.move; boss.turnTimer = 0; }
+  } else if (boss.onGround && move === boss.dir) boss.turnTimer = 0;
+  if (boss.onGround && action.drop && !boss.hitStun && move !== 0) {
+    boss.dropActive = true;
+    boss.dropDir = action.move;
+  }
+  if (boss.onGround && action.jump && !boss.hitStun && (action.move === 0 || move !== 0)) {
+    boss.vy = -BOSS_JUMP;
+    boss.onGround = false;
+    boss.jumpDir = action.move;
+    boss.airTicks = 0;
+    boss.airReverse = action.reverseAt || 0;
+  }
+  if (!boss.onGround) boss.airTicks++;
+  boss.vx = move * boss.speed;
+  boss.x = Math.max(0, Math.min(W - boss.w, boss.x + boss.vx));
+  const previousBottom = boss.y + boss.h;
+  boss.vy = Math.min(18, boss.vy + BOSS_GRAVITY);
+  boss.y += boss.vy;
+  boss.onGround = false;
+  if (boss.vy >= 0) {
+    const landing = platforms.filter(p => boss.x < p.x + p.w && boss.x + boss.w > p.x &&
+      previousBottom <= p.y && boss.y + boss.h >= p.y).sort((a,b) => a.y-b.y)[0];
+    if (landing) {
+      boss.y = landing.y - boss.h;
+      boss.vy = 0;
+      boss.onGround = true;
+      boss.platform = landing;
+    }
+  }
+  if (boss.dropActive && !boss.onGround) {
+    boss.dropActive = false;
+    boss.jumpDir = -boss.dropDir;
+    boss.airReverse = 0;
+    boss.airTicks = 0;
+  }
+  // Если прерванный ударом прыжок закончился в пропасти, босс возвращается на арену.
+  if (boss.y > H + 80) {
+    const arena = platforms.find(p => p.id === "finish");
+    boss.x = Math.max(arena.x, Math.min(arena.x + arena.w - boss.w, boss.x));
+    boss.y = arena.y - boss.h;
+    boss.vy = 0; boss.onGround = true; boss.platform = arena;
+  }
+}
+
+function hitBossFromBehind(boss, projectile) {
+  if (boss.hitCooldown > 0) return false;
+  const before = projectile.x - projectile.vx;
+  const fromBehind = boss.dir === 1
+    ? projectile.vx > 0 && before < boss.x + boss.w / 2
+    : projectile.vx < 0 && before > boss.x + boss.w / 2;
+  if (!fromBehind) return false;
+  boss.health--;
+  boss.hitCooldown = 12;
+  boss.hitStun = 38;
+  boss.turnTimer = 0;
+  if (boss.health <= 0) killEnemy(boss);
+  return true;
+}
+
+function drawBossHealth() {
+  const boss = enemies.find(e => e.kind === "boss" && e.state !== "dead");
+  if (!boss) return;
+  ctx.save();
+  ctx.font = "bold 22px sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#ffffff";
+  ctx.fillText("БОСС — бейте в спину", W / 2, 42);
+  ctx.fillStyle = "#35151d";
+  ctx.fillRect(W / 2 - 150, 54, 300, 18);
+  ctx.fillStyle = "#db3348";
+  ctx.fillRect(W / 2 - 148, 56, 296 * Math.max(0, boss.health) / boss.maxHealth, 14);
+  ctx.restore();
+}
+
 // Уменьшаем ширину и высоту шипов на 10%, сохраняя их центр.
 // Каменный противник хранится в том же списке опасностей, но это не шипы.
 function spikeHitbox(spike) {
@@ -851,6 +1114,11 @@ function update() {
       if (enemy.deathTimer > 48) enemy.state = "dead";
       return;
     }
+    if (enemy.kind === "boss") {
+      updateBoss(enemy);
+      if (rectsOverlap(player, enemy)) loseLife(); // прыжком сверху босса не победить
+      return;
+    }
     enemy.x += enemy.dir * enemy.speed;
     if (enemy.x < enemy.platform.x + 6) {
       enemy.x = enemy.platform.x + 6;
@@ -879,7 +1147,8 @@ function update() {
       if (enemy.state !== "patrol" || p.life <= 0) return;
       const hit = { x: p.x - 11, y: p.y - 11, w: 22, h: 22 };
       if (rectsOverlap(hit, enemy)) {
-        killEnemy(enemy);
+        if (enemy.kind === "boss") hitBossFromBehind(enemy, p);
+        else killEnemy(enemy);
         p.life = 0;
       }
     });
@@ -919,7 +1188,8 @@ function update() {
     ? platforms.find(p => p.id === currentScene.exit.platformId)
     : platforms.find(p => p.id === "finish");
   const passedFinish = currentScene.exit ? player.x >= currentScene.exit.x : player.x + player.w >= W;
-  if (passedFinish && player.onGround && player.y + player.h === finish.y) {
+  const canExit = !currentScene.requiresBossDefeated || enemies.some(e => e.kind === "boss" && e.state === "dead");
+  if (canExit && passedFinish && player.onGround && player.y + player.h === finish.y) {
     const nextScene = scenes[scenes.indexOf(currentScene) + 1];
     if (nextScene) {
       setScene(nextScene);
@@ -1050,6 +1320,14 @@ function drawEnemy(enemy) {
   // Исходные кадры mob3 направлены вправо, в отличие от mob1 и mob2.
   const mob3Flip = enemy.kind === "mob3" && enemy.dir === -1;
 
+  if (enemy.kind === "boss") {
+    const frames = enemy.state === "dying" || enemy.hitStun > 0 ? set.open
+      : Math.abs(enemy.vx ?? 0) > 0.1 || !enemy.onGround ? set.walk : set.idle;
+    const index = enemy.state === "dying" ? Math.min(frames.length - 1, Math.floor(enemy.deathTimer / 8))
+      : Math.floor(enemy.animOffset / 8) % frames.length;
+    drawFrameBottomCenter(frames[index], cx, bottomY, dh, enemy.dir === -1);
+    return;
+  }
   if (enemy.state === "dying") {
     // Анимация смерти: hurt-кадры по порядку (боль -> головокружение -> лужа)
     const hurtFrames = set.hurt ?? set.idle ?? (enemy.dir < 0 ? set.left : set.right);
@@ -1214,6 +1492,7 @@ function draw() {
   ctx.globalAlpha = 1;
 
   drawHero();
+  drawBossHealth();
 }
 
 // Физика и анимация рассчитываются с прежней скоростью 60 шагов в секунду,

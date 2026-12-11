@@ -10,7 +10,7 @@ const env = {document: {getElementById: el}, window: {addEventListener: noop},
 const tests = `
   const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-9, a+' != '+b);
   const epsilon=0.01;
-  for(const scene of [thirdScene,fourthScene,fifthScene]) {
+  for(const scene of [thirdScene,fourthScene,fifthScene,sixthScene]) {
     for(const spike of scene.spikes) {
       const old={...spike}, hit=spikeHitbox(spike);
       if(spike.kind==='crusher') {

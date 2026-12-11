@@ -331,6 +331,24 @@ def slice_level5():
         save_set(frames, "star_blood")
 
 
+# ---------------------------------------------------------------- boss
+def slice_boss():
+    """Лист с неравным шагом: движение, открытая пасть и ожидание."""
+    img = load("sprites_boss_mob.png")
+    if img is None: return
+    if img.size != (1536, 1024): raise ValueError("Неожиданный размер sprites_boss_mob.png")
+    rows = [
+        ("walk", 35, 210, [0, 182, 344, 508, 720, 933, 1129, 1317, 1536]),
+        ("idle", 790, 990, [840, 1013, 1176, 1334, 1536])
+    ]
+    for name, y0, y1, bounds in rows:
+        frames = [clean_edge_fragments(img.crop((x0,y0,x1,y1))) for x0,x1 in zip(bounds,bounds[1:])]
+        save_set(frames, f"boss_{name}")
+    frames = row_components(img, 230, 470, 6)
+    if len(frames) != 6: raise ValueError("Неверное число кадров boss_open")
+    save_set(frames, "boss_open")
+
+
 # ---------------------------------------------------------------- star
 def slice_star():
     """Нарезать 32 кадра звезды слева направо, сверху вниз."""
@@ -360,6 +378,7 @@ def main():
     slice_mob3()
     slice_mob4()
     slice_level5()
+    slice_boss()
     slice_star()
     total = len([f for f in os.listdir(OUT) if f.endswith(".png")])
     print(f"Готово: {total} файлов в sprites/")
