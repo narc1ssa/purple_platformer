@@ -780,25 +780,28 @@ function drawEnemy(enemy) {
   const cx = enemy.x + enemy.w / 2;
   const bottomY = enemy.y + enemy.h + 6;
   const dh = enemy.visualHeight ?? 56;
+  // Исходные кадры mob3 направлены вправо, в отличие от mob1 и mob2.
+  const mob3Flip = enemy.kind === "mob3" && enemy.dir === -1;
 
   if (enemy.state === "dying") {
     // Анимация смерти: hurt-кадры по порядку (боль -> головокружение -> лужа)
     const idx = Math.min(set.hurt.length - 1, Math.floor(enemy.deathTimer / 8));
-    drawFrameBottomCenter(set.hurt[idx], cx, bottomY, dh, false);
+    drawFrameBottomCenter(set.hurt[idx], cx, bottomY, dh, mob3Flip);
     return;
   }
 
   // Патруль: цикл 100 кадров — сначала присед (squash), потом ходьба (walk).
-  // Кадры walk смотрят влево, поэтому при движении вправо переворачиваем.
+  // Для mob3 отражаем кадры при движении влево, для других — вправо.
   const cycle = enemy.animOffset % 100;
   if (cycle < 20) {
     const idleFrames = set.squash ?? set.idle;
     const idx = set.squash ? Math.floor(cycle / 4) % idleFrames.length
       : Math.floor(cycle * idleFrames.length / 20);
-    drawFrameBottomCenter(idleFrames[idx], cx, bottomY, dh, false);
+    drawFrameBottomCenter(idleFrames[idx], cx, bottomY, dh, mob3Flip);
   } else {
     const idx = Math.floor((cycle - 20) / 8) % set.walk.length;
-    drawFrameBottomCenter(set.walk[idx], cx, bottomY, dh, enemy.dir === 1);
+    const flip = enemy.kind === "mob3" ? mob3Flip : enemy.dir === 1;
+    drawFrameBottomCenter(set.walk[idx], cx, bottomY, dh, flip);
   }
 }
 

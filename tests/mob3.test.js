@@ -34,11 +34,24 @@ const tests = `
   assert.equal(draws[0].src,'sprites/mob3_idle_5.png');
   enemy.animOffset=20; enemy.dir=1; draws.length=0;transforms.length=0;drawEnemy(enemy);
   assert.equal(draws[0].src,'sprites/mob3_walk_0.png');
-  assert.ok(transforms.some(t=>t[0]===-1 && t[1]===1));
+  assert.equal(transforms.some(t=>t[0]===-1 && t[1]===1),false); // right-facing source
+  enemy.dir=-1;transforms.length=0;drawEnemy(enemy);
+  assert.ok(transforms.some(t=>t[0]===-1 && t[1]===1)); // left-facing patrol
+  enemy.animOffset=0;transforms.length=0;drawEnemy(enemy);
+  assert.ok(transforms.some(t=>t[0]===-1 && t[1]===1)); // idle keeps facing left
   enemy.animOffset=28;draws.length=0;drawEnemy(enemy);
   assert.equal(draws[0].src,'sprites/mob3_walk_1.png');
-  enemy.state='dying';enemy.deathTimer=16;draws.length=0;drawEnemy(enemy);
+  enemy.state='dying';enemy.deathTimer=16;draws.length=0;transforms.length=0;drawEnemy(enemy);
   assert.equal(draws[0].src,'sprites/mob3_hurt_2.png');
+  assert.ok(transforms.some(t=>t[0]===-1 && t[1]===1)); // no flip on hit
+  // Original enemies keep their existing walk orientation.
+  for (const kind of ['mob1','mob2']) {
+    const other=enemies.find(e=>e.kind===kind);other.animOffset=20;
+    other.dir=1;transforms.length=0;drawEnemy(other);
+    assert.ok(transforms.some(t=>t[0]===-1 && t[1]===1));
+    other.dir=-1;transforms.length=0;drawEnemy(other);
+    assert.equal(transforms.some(t=>t[0]===-1 && t[1]===1),false);
+  }
   enemy.state='dead';draws.length=0;drawEnemy(enemy);assert.equal(draws.length,0);
 
   // Enemy 3 patrols the central platform and reverses at both edges.
