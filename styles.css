@@ -226,3 +226,10 @@ body {
     opacity: 0.55;
   }
 }
+
+@media (max-width: 600px) {
+  .touch-controls { left: 8px; right: 8px; }
+  .touch-controls button { width: clamp(48px, 14vw, 76px); height: clamp(48px, 14vw, 76px); font-size: clamp(28px, 8vw, 38px); }
+  .move-controls { gap: 4px; }
+  .jump-button { margin-left: 4px; }
+}

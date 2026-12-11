@@ -7,6 +7,7 @@
       строка 1: 7 кадров бега    -> hero_run_0..6.png
       строка 2: 8 кадров атаки   -> hero_attack_0..7.png
       строка 3: 6 кадров покоя   -> hero_idle_0..5.png
+  sprites_hero_ladder.webp (1920x1280) — подъём, спуск (по 8) и ожидание (4)
   sprites_mob1.png  (1536x1024) — сетка 6x5, синий слайм:
       строки: idle / walk / squash / jump / hurt  -> mob1_<anim>_0..5.png
   sprites_mob2.png  (1536x1024) — сетка 6x5, розовый слайм:
@@ -193,6 +194,33 @@ def slice_hero():
     save_set(row_components(img, 515, H, 6), "hero_idle")
 
 
+# ---------------------------------------------------------------- hero ladder
+def slice_hero_ladder():
+    """Вырезать тела, исключив подписи и цифры, и выровнять все три набора."""
+    print("sprites_hero_ladder.webp")
+    img = load("sprites_hero_ladder.webp")
+    if img is None:
+        return
+    if img.size != (1920, 1280):
+        raise ValueError(f"Неожиданный размер листа: {img.size}")
+    rows = [("hero_ladder_up", 0, 425, 8),
+            ("hero_ladder_down", 425, 855, 8),
+            ("hero_ladder_idle", 855, 1280, 4)]
+    all_frames = []
+    for _, y0, y1, count in rows:
+        frames = row_components(img, y0, y1, count)
+        if len(frames) != count:
+            raise ValueError(f"Неверное число кадров в строке {y0}..{y1}")
+        all_frames.extend(trim(f) for f in frames)
+    aligned = normalize(all_frames)
+    offset = 0
+    for prefix, _, _, count in rows:
+        for i, frame in enumerate(aligned[offset:offset + count]):
+            frame.save(os.path.join(OUT, f"{prefix}_{i}.png"), optimize=True)
+        offset += count
+        print(f"  {prefix}: {count} кадров {aligned[0].width}x{aligned[0].height}")
+
+
 # ---------------------------------------------------------------- mobs
 MOB_ANIMS = {
     "mob1": ["idle", "walk", "squash", "jump", "hurt"],
@@ -266,6 +294,7 @@ def slice_star():
 def main():
     os.makedirs(OUT, exist_ok=True)
     slice_hero()
+    slice_hero_ladder()
     slice_mob("sprites_mob1.png", "mob1")
     slice_mob("sprites_mob2.png", "mob2")
     slice_mob3()

@@ -10,6 +10,7 @@ level3Image.src = "уровень3.png?v=2";
 
 // Кадры нарезаны из листов скриптом tools/slice_sprites.py в папку sprites/.
 // hero: sprites_hero.png -> run (7), attack (8), idle (6)
+// hero ladder: sprites_hero_ladder.webp -> up/down (8), idle (4)
 // mob1: sprites_mob1.png -> idle/walk/squash/jump/hurt (по 6, синий слайм)
 // mob2: sprites_mob2.png -> idle/walk/squash/expr/hurt (по 6, розовый слайм)
 // mob3: sprites_mob3.png -> idle/walk/hurt (по 6), jump (7)
@@ -35,7 +36,10 @@ function loadMobFrames(prefix, anims) {
 const heroFrames = {
   run: loadFrames("hero_run", 7),
   attack: loadFrames("hero_attack", 8),
-  idle: loadFrames("hero_idle", 6)
+  idle: loadFrames("hero_idle", 6),
+  ladderUp: loadFrames("hero_ladder_up", 8),
+  ladderDown: loadFrames("hero_ladder_down", 8),
+  ladderIdle: loadFrames("hero_ladder_idle", 4)
 };
 
 const mobFrames = {
@@ -117,6 +121,10 @@ const player = {
   speed: 6.2,
   jump: 17,
   onGround: false,
+  climbing: null,
+  climbDirection: 0,
+  climbFrame: 0,
+  ladderGrabBlocked: false,
   facing: 1,
   invincible: 0,
   attackTimer: 0,
@@ -270,9 +278,14 @@ const thirdSpikes = [
   { x: 1483, y: 694, w: 58, h: 27 }, // слева от нижнего ящика
   { x: 1587, y: 694, w: 58, h: 27 } // справа от нижнего ящика
 ];
+// Видимые лестницы соединяют соседние травяные поверхности.
+const thirdLadders = [
+  { x: 1488, top: 279, bottom: 445 },
+  { x: 1385, top: 445, bottom: 650 }
+];
 const thirdScene = { image: level3Image, platforms: thirdPlatforms,
   bridges: thirdBridges, collectibles: thirdCollectibles, enemyDefs: thirdEnemyDefs,
-  spikes: thirdSpikes, waterfalls: thirdWaterfalls,
+  ladders: thirdLadders, spikes: thirdSpikes, waterfalls: thirdWaterfalls,
   spawnX: 65, spawnY: 296, waterLeft: 165, waterRight: 1475, waterY: 850 };
 const scenes = [firstScene, secondScene, thirdScene];
 let currentScene = firstScene;
@@ -307,6 +320,7 @@ enemies = makeEnemies();
 
 const keys = { left: false, right: false };
 const downKeys = new Set();
+const upKeys = new Set();
 let lives = 3;
 let coinCount = 0;
 let paused = false;
@@ -387,6 +401,9 @@ function loseLife(ignoreInvincibility = false) {
     player.y = player.spawnY;
     player.vx = 0;
     player.vy = 0;
+    player.climbing = null;
+    player.climbDirection = 0;
+    player.ladderGrabBlocked = false;
     player.invincible = 120;
   }
 }
@@ -424,10 +441,12 @@ window.addEventListener("keydown", event => {
   if (event.code === "ArrowLeft" || event.code === "KeyA") keys.left = true;
   if (event.code === "ArrowRight" || event.code === "KeyD") keys.right = true;
   if (event.code === "ArrowDown" || event.code === "KeyS") downKeys.add(event.code);
+  if (event.code === "ArrowUp" || event.code === "KeyW") {
+    upKeys.add(event.code);
+    if (!event.repeat && !player.climbing && !findLadder(-1)) jump();
+  }
   if (event.code === "Space" && !event.repeat) {
     if (!downKeys.size || !dropThroughBridge()) jump();
-  } else if (event.code === "ArrowUp" || event.code === "KeyW") {
-    jump();
   }
   if (event.code === "KeyJ" || event.code === "KeyX" || event.code === "KeyF") attack();
   if (event.code === "Escape" || event.code === "KeyP") togglePause();
@@ -438,12 +457,14 @@ window.addEventListener("keyup", event => {
   if (event.code === "ArrowLeft" || event.code === "KeyA") keys.left = false;
   if (event.code === "ArrowRight" || event.code === "KeyD") keys.right = false;
   if (event.code === "ArrowDown" || event.code === "KeyS") downKeys.delete(event.code);
+  if (event.code === "ArrowUp" || event.code === "KeyW") upKeys.delete(event.code);
 });
 
 window.addEventListener("blur", () => {
   keys.left = false;
   keys.right = false;
   downKeys.clear();
+  upKeys.clear();
 });
 
 function bindTouch(id, key) {
@@ -471,10 +492,29 @@ const jumpButton = document.getElementById("jumpButton");
 jumpButton.addEventListener("pointerdown", event => {
   event.preventDefault();
   jumpButton.classList.add("active");
-  jump();
+  upKeys.add("touch");
+  if (!player.climbing && !findLadder(-1)) jump();
 });
-jumpButton.addEventListener("pointerup", () => jumpButton.classList.remove("active"));
-jumpButton.addEventListener("pointercancel", () => jumpButton.classList.remove("active"));
+function releaseTouchUp() {
+  jumpButton.classList.remove("active");
+  upKeys.delete("touch");
+}
+jumpButton.addEventListener("pointerup", releaseTouchUp);
+jumpButton.addEventListener("pointercancel", releaseTouchUp);
+jumpButton.addEventListener("pointerleave", releaseTouchUp);
+
+const downButton = document.getElementById("downButton");
+if (downButton) {
+  downButton.addEventListener("pointerdown", event => {
+    event.preventDefault();
+    downButton.classList.add("active");
+    downKeys.add("touch");
+  });
+  const release = () => { downButton.classList.remove("active"); downKeys.delete("touch"); };
+  downButton.addEventListener("pointerup", release);
+  downButton.addEventListener("pointercancel", release);
+  downButton.addEventListener("pointerleave", release);
+}
 
 const attackButton = document.getElementById("attackButton");
 if (attackButton) {
@@ -502,10 +542,54 @@ function dropThroughBridge() {
 }
 
 function jump() {
-  if (!paused && !ended && player.onGround) {
+  if (!paused && !ended && (player.onGround || player.climbing)) {
+    if (player.climbing) player.ladderGrabBlocked = true;
+    player.climbing = null;
+    player.climbDirection = 0;
     player.vy = -player.jump;
     player.onGround = false;
   }
+}
+
+// Захват только возле видимой лестницы и в пределах её концов.
+function findLadder(direction) {
+  if (!currentScene.ladders) return null;
+  const feet = player.y + player.h;
+  const center = player.x + player.w / 2;
+  return currentScene.ladders.find(ladder => Math.abs(center - ladder.x) <= 32 &&
+    (direction < 0 ? feet > ladder.top + 0.5 && feet <= ladder.bottom + 8
+      : feet >= ladder.top - 4 && feet < ladder.bottom - 0.5)) || null;
+}
+
+function updateClimbing() {
+  const direction = (downKeys.size ? 1 : 0) - (upKeys.size ? 1 : 0);
+  if (!upKeys.size && !downKeys.size) player.ladderGrabBlocked = false;
+  if (keys.left || keys.right) {
+    player.climbing = null;
+    player.climbDirection = 0;
+    return false;
+  }
+  if (!player.climbing && direction && !player.ladderGrabBlocked) {
+    player.climbing = findLadder(direction);
+    if (player.climbing) player.climbFrame = 0;
+  }
+  if (!player.climbing) return false;
+  const ladder = player.climbing;
+  player.x = ladder.x - player.w / 2;
+  player.vx = 0;
+  player.vy = 0;
+  player.onGround = false;
+  player.climbDirection = direction;
+  if (direction) player.climbFrame++;
+  const feet = Math.max(ladder.top, Math.min(ladder.bottom, player.y + player.h + direction * 3));
+  player.y = feet - player.h;
+  if ((direction < 0 && feet <= ladder.top) || (direction > 0 && feet >= ladder.bottom)) {
+    player.climbing = null;
+    player.climbDirection = 0;
+    player.onGround = platforms.some(p => Math.abs(p.y - feet) < 0.01 &&
+      player.x < p.x + p.w && player.x + player.w > p.x);
+  }
+  return true;
 }
 
 function attack() {
@@ -559,16 +643,16 @@ function update() {
     player.vx *= 0.72;
   }
 
-  player.vy += 0.72;
-  if (player.vy > 18) player.vy = 18;
-
   const carriedPlatform = movePlatforms();
-  player.x += player.vx;
-
-  const previousBottom = player.y + player.h;
-  player.y += player.vy;
-  player.onGround = false;
-  resolveVertical(previousBottom, carriedPlatform);
+  if (!updateClimbing()) {
+    player.vy += 0.72;
+    if (player.vy > 18) player.vy = 18;
+    player.x += player.vx;
+    const previousBottom = player.y + player.h;
+    player.y += player.vy;
+    player.onGround = false;
+    resolveVertical(previousBottom, carriedPlatform);
+  }
 
   if (player.x < 0) player.x = 0;
   if (player.x + player.w > W) player.x = W - player.w;
@@ -748,7 +832,12 @@ function drawHero() {
 
   let frameImage = heroFrames.idle[0];
 
-  if (player.attackTimer > 0) {
+  if (player.climbing) {
+    const frames = player.climbDirection < 0 ? heroFrames.ladderUp
+      : player.climbDirection > 0 ? heroFrames.ladderDown : heroFrames.ladderIdle;
+    const step = player.climbDirection ? player.climbFrame : frame;
+    frameImage = frames[Math.floor(step / (player.climbDirection ? 6 : 18)) % frames.length];
+  } else if (player.attackTimer > 0) {
     // Атака: 8 кадров за 24 кадра (по 3 кадра на спрайт)
     const idx = Math.min(heroFrames.attack.length - 1, Math.floor((24 - player.attackTimer) / 3));
     frameImage = heroFrames.attack[idx];
@@ -768,7 +857,7 @@ function drawHero() {
     const dw = dh * (frameImage.naturalWidth / frameImage.naturalHeight);
     ctx.save();
     ctx.translate(player.x + player.w / 2, player.y + player.h / 2);
-    ctx.scale(player.facing, 1);
+    ctx.scale(player.climbing ? 1 : player.facing, 1);
     ctx.drawImage(frameImage, -dw / 2, -dh / 2, dw, dh);
     ctx.restore();
   }
@@ -858,6 +947,10 @@ function setScene(scene) {
   player.vx = 0;
   player.vy = 0;
   player.onGround = false;
+  player.climbing = null;
+  player.climbDirection = 0;
+  player.climbFrame = 0;
+  player.ladderGrabBlocked = false;
   player.attackTimer = 0;
   player.attackCooldown = 0;
   enemies = makeEnemies();
@@ -875,6 +968,7 @@ function jumpToScene(index) {
   keys.left = false;
   keys.right = false;
   downKeys.clear();
+  upKeys.clear();
   setScene(scene);
   player.invincible = 0;
   hideOverlay();
