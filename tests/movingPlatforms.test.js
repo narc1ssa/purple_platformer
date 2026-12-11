@@ -64,6 +64,29 @@ const tests=`
     assert.equal(dropThroughBridge(),true);update();
     assert.equal(player.onGround,false);assert.ok(player.y+player.h>lift.y);
   }
+  // In the complete scene the second lift must carry a rider to the lower grassy island.
+  for (const offset of [2, 16, 28]) {
+    setScene(thirdScene); enemies=[];
+    const lift=platforms.find(q=>q.id==='centerBridge');
+    const lower=platforms.find(q=>q.id==='bottomCoin1');
+    assert.equal(lift.maxY,lower.y);
+    Object.assign(player,{x:lift.x+offset,y:lift.y-player.h,vy:0,vx:0,onGround:true});
+    let detached=false;
+    for(let i=0;i<500&&lift.y<lift.maxY;i++){
+      update();
+      if (!player.onGround || Math.abs(player.y+player.h-lift.y)>0.01) {detached=true; break;}
+    }
+    assert.equal(detached,false, 'rider detached, offset='+offset+' lift='+lift.y+' feet='+(player.y+player.h));
+    assert.equal(lift.y,lower.y);assert.equal(lives,3);
+    keys.right=true;
+    for(let i=0;i<30&&player.x<lift.x+lift.w;i++)update();
+    keys.right=false;
+    for(let i=0;i<35;i++)update();
+    assert.ok(player.x>=lift.x+lift.w && player.x<lower.x+lower.w);
+    assert.equal(player.onGround,true);
+    assert.equal(player.y+player.h,lower.y);
+  }
+
   // The scene draws exactly four sprites and returning resets lift positions.
   setScene(thirdScene);draws.length=0;draw();
   assert.equal(draws.filter(d=>d.src==='sprites/platform.png').length,4);

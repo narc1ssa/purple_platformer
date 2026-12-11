@@ -194,7 +194,7 @@ const thirdPlatforms = [
   { id: "center", x: 610, y: 444, w: 248 },
   { id: "centerCrate", x: 718, y: 362, w: 48 },
   { id: "waterfallPlatform", x: 526, y: 379, w: 116, moving: true, minY: 316, maxY: 444, startY: 379, startDir: -1, speed: 0.9, dir: -1 },
-  { id: "centerBridge", x: 850, y: 490, w: 96, moving: true, minY: 444, maxY: 538, startY: 490, startDir: 1, speed: 0.8, dir: 1 },
+  { id: "centerBridge", x: 850, y: 490, w: 96, moving: true, minY: 444, maxY: 816, startY: 490, startDir: 1, speed: 0.8, dir: 1 },
   { id: "middlePlatform", x: 1031, y: 401, w: 93, moving: true, minY: 278, maxY: 538, startY: 401, startDir: -1, speed: 1, dir: -1 },
   { id: "centerLow", x: 920, y: 538, w: 190 },
   { id: "rightIsland", x: 1120, y: 485, w: 145 },
