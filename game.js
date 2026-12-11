@@ -6,7 +6,7 @@ levelImage.src = "уровень.png?v=2";
 const level2Image = new Image();
 level2Image.src = "уровень2.png";
 const level3Image = new Image();
-level3Image.src = "sprites/level3_map.png";
+level3Image.src = "sprites/level3_map.png?v=2";
 
 // Кадры нарезаны из листов скриптом tools/slice_sprites.py в папку sprites/.
 // hero: sprites_hero.png -> run (7), attack (8), idle (6)
@@ -44,6 +44,8 @@ const mobFrames = {
 
 const starFrames = loadFrames("star", 32);
 const foamFrames = loadFrames("foam", 2);
+const platformImage = new Image();
+platformImage.src = "sprites/platform.png";
 
 const coinFrames = Array.from({ length: 11 }, (_, i) => {
   const img = new Image();
@@ -191,11 +193,12 @@ const thirdPlatforms = [
   { id: "finish", x: 1510, y: 279, w: 183 },
   { id: "center", x: 610, y: 444, w: 248 },
   { id: "centerCrate", x: 718, y: 362, w: 48 },
-  { id: "waterfallPlatform", x: 530, y: 386, w: 110 },
-  { id: "centerBridge", x: 854, y: 500, w: 98 },
+  { id: "waterfallPlatform", x: 526, y: 379, w: 116, moving: true, minY: 316, maxY: 444, startY: 379, startDir: -1, speed: 0.9, dir: -1 },
+  { id: "centerBridge", x: 850, y: 490, w: 96, moving: true, minY: 444, maxY: 538, startY: 490, startDir: 1, speed: 0.8, dir: 1 },
+  { id: "middlePlatform", x: 1031, y: 401, w: 93, moving: true, minY: 278, maxY: 538, startY: 401, startDir: -1, speed: 1, dir: -1 },
   { id: "centerLow", x: 920, y: 538, w: 190 },
   { id: "rightIsland", x: 1120, y: 485, w: 145 },
-  { id: "rightBridge", x: 1260, y: 490, w: 105 },
+  { id: "rightBridge", x: 1258, y: 478, w: 108, moving: true, minY: 445, maxY: 650, startY: 478, startDir: 1, speed: 0.9, dir: 1 },
   { id: "rightLedge", x: 1400, y: 445, w: 293 },
   { id: "leftLedge", x: 0, y: 510, w: 192 },
   { id: "waterfallLeft", x: 238, y: 517, w: 78 },
@@ -219,8 +222,8 @@ const thirdPlatforms = [
 const thirdBridges = [
   { x: 228, y: 405, w: 96 },
   { x: 905, y: 274, w: 98 },
-  { x: 854, y: 500, w: 98 },
-  { x: 1260, y: 490, w: 105 },
+  thirdPlatforms.find(p => p.id === "centerBridge"),
+  thirdPlatforms.find(p => p.id === "rightBridge"),
   { x: 342, y: 592, w: 110 },
   { x: 1272, y: 825, w: 175 }
 ];
@@ -534,12 +537,13 @@ function update() {
   player.vy += 0.72;
   if (player.vy > 18) player.vy = 18;
 
+  const carriedPlatform = movePlatforms();
   player.x += player.vx;
 
   const previousBottom = player.y + player.h;
   player.y += player.vy;
   player.onGround = false;
-  resolveVertical(previousBottom);
+  resolveVertical(previousBottom, carriedPlatform);
 
   if (player.x < 0) player.x = 0;
   if (player.x + player.w > W) player.x = W - player.w;
@@ -635,12 +639,38 @@ function update() {
   }
 }
 
-function resolveVertical(previousBottom) {
+// Перемещение платформ происходит в физических шагах и при паузе останавливается.
+function movePlatforms() {
+  let carried = null;
+  for (const p of platforms) {
+    if (!p.moving) continue;
+    p.previousY = p.y;
+    const next = p.y + p.dir * p.speed;
+    if (next <= p.minY) {
+      p.y = p.minY;
+      p.dir = 1;
+    } else if (next >= p.maxY) {
+      p.y = p.maxY;
+      p.dir = -1;
+    } else {
+      p.y = next;
+    }
+    if (!carried && player.onGround && Math.abs(player.y + player.h - p.previousY) < 0.01 &&
+        player.x < p.x + p.w && player.x + player.w > p.x) {
+      player.y += p.y - p.previousY;
+      carried = p;
+    }
+  }
+  return carried;
+}
+
+function resolveVertical(previousBottom, carriedPlatform = null) {
   if (player.vy < 0) return;
   // Среди пересечённых за кадр поверхностей выбираем самую верхнюю.
   const landing = platforms
     .filter(p => player.x < p.x + p.w && player.x + player.w > p.x &&
-      previousBottom <= p.y && player.y + player.h >= p.y)
+      previousBottom <= (p === carriedPlatform ? p.y : (p.moving ? p.previousY ?? p.y : p.y)) &&
+      player.y + player.h >= p.y)
     .sort((a, b) => a.y - b.y)[0];
   if (landing) {
     player.y = landing.y - player.h;
@@ -774,6 +804,13 @@ firstScene.waterfalls = waterfalls;
 function setScene(scene) {
   currentScene = scene;
   platforms = scene.platforms;
+  for (const p of platforms) {
+    if (p.moving) {
+      p.y = p.startY;
+      p.previousY = p.y;
+      p.dir = p.startDir;
+    }
+  }
   bridges = scene.bridges;
   collectibles = scene.collectibles;
   enemyDefs = scene.enemyDefs;
@@ -826,6 +863,12 @@ function draw() {
   }
 
   drawWaterfallFoam();
+  if (platformImage.complete && platformImage.naturalWidth > 0) {
+    for (const p of platforms) {
+      if (p.moving) ctx.drawImage(platformImage, p.x, p.y, p.w,
+        p.w * platformImage.naturalHeight / platformImage.naturalWidth);
+    }
+  }
 
   collectibles.forEach(item => {
     if (!item.collected) {
