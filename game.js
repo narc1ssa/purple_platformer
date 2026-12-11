@@ -383,6 +383,13 @@ overlayButton.addEventListener("click", () => {
 });
 
 window.addEventListener("keydown", event => {
+  // Чит разработчика: Shift + цифра карты (верхний ряд или цифровой блок).
+  const sceneKey = /^(?:Digit|Numpad)([1-3])$/.exec(event.code);
+  if (event.shiftKey && !event.ctrlKey && !event.altKey && !event.metaKey && sceneKey) {
+    event.preventDefault();
+    if (!event.repeat) jumpToScene(Number(sceneKey[1]) - 1);
+    return;
+  }
   if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Space", "KeyA", "KeyD", "KeyW", "KeyS", "KeyJ", "KeyX", "KeyF"].includes(event.code)) {
     event.preventDefault();
   }
@@ -783,6 +790,22 @@ function setScene(scene) {
   enemies = makeEnemies();
   projectiles = [];
   particles = [];
+}
+
+// Переход доступен также во время паузы и после завершения игры.
+function jumpToScene(index) {
+  const scene = scenes[index];
+  if (!scene) return;
+  paused = false;
+  ended = false;
+  if (lives <= 0) lives = 3;
+  keys.left = false;
+  keys.right = false;
+  downKeys.clear();
+  setScene(scene);
+  player.invincible = 0;
+  hideOverlay();
+  updateHud();
 }
 
 function drawWaterfallFoam() {
