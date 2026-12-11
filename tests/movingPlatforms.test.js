@@ -30,7 +30,8 @@ const tests=`
   // Standing passengers are carried smoothly in both directions.
   for(const p of movers){
     setScene(thirdScene);enemies=[];platforms=[p];
-    Object.assign(player,{x:p.x+5,y:p.y-player.h,vy:0,vx:0,onGround:true});
+    // Isolate lift transport from the separate spike-damage mechanic.
+    Object.assign(player,{x:p.x+5,y:p.y-player.h,vy:0,vx:0,onGround:true,invincible:10000});
     let up=false,down=false;
     const ticks=Math.ceil(2*(p.maxY-p.minY)/p.speed)+10;
     for(let i=0;i<ticks;i++){

@@ -20,7 +20,7 @@ const tests = `
   assert.equal(firstScene.collectibles[0].collected, true);
   assert.equal(player.x, 65); assert.equal(player.y, 296);
   assert.equal(totalCollectibles, 32);
-  draws.length=0; draw(); assert.equal(draws[0], 'sprites/level3_map.png?v=2');
+  draws.length=0; draw(); assert.equal(draws[0], 'уровень3.png?v=2');
   assert.equal(draws.filter(src => src && src.startsWith('sprites/foam_')).length, 3);
   assert.equal(collectibles.length, 17);
   assert.equal(draws.filter(src => src && src.startsWith('sprites_icons/coin')).length, 16);
@@ -39,6 +39,7 @@ const tests = `
   Object.assign(player, {x: 910, y: 816-player.h-3, vy: 8, onGround: false});
   const bottom=player.y+player.h; player.y+=player.vy; resolveVertical(bottom);
   assert.equal(player.y+player.h,816); assert.equal(player.onGround,true);
+  enemies=[]; player.invincible=100;
   for (const bridge of bridges) {
     Object.assign(player, {x: bridge.x + Math.min(bridge.w/2, 32)-player.w/2,
       y: bridge.y-player.h, vx: 0, vy: 0, onGround: true});
@@ -46,7 +47,7 @@ const tests = `
     update(); assert.ok(player.y+player.h>bridge.y);
   }
   // Real movement and jumps can reach the flag at the right edge.
-  resetGame(); setScene(thirdScene);
+  resetGame(); setScene(thirdScene); enemies=[];
   const go=target=>{keys.right=true; for(let i=0;i<400&&player.x<target&&!ended;i++)update();keys.right=false;};
   const stop=()=>{for(let i=0;i<55&&!player.onGround&&!ended;i++)update();for(let i=0;i<15&&!ended;i++)update();};
   const hop=target=>{assert.equal(player.onGround,true);jump();go(target);stop();};

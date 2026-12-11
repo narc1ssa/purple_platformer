@@ -6,7 +6,7 @@ levelImage.src = "уровень.png?v=2";
 const level2Image = new Image();
 level2Image.src = "уровень2.png";
 const level3Image = new Image();
-level3Image.src = "sprites/level3_map.png?v=2";
+level3Image.src = "уровень3.png?v=2";
 
 // Кадры нарезаны из листов скриптом tools/slice_sprites.py в папку sprites/.
 // hero: sprites_hero.png -> run (7), attack (8), idle (6)
@@ -238,8 +238,7 @@ const firstScene = { image: levelImage, platforms, bridges, collectibles, enemyD
 const secondScene = { image: level2Image, platforms: secondPlatforms,
   bridges: secondBridges, collectibles: secondCollectibles, enemyDefs: secondEnemyDefs,
   waterfalls: secondWaterfalls, spawnX: 45, spawnY: 275, waterLeft: 200, waterRight: 1490 };
-// Монеты и звезда на исходном изображении заменены игровыми предметами.
-// Враги на изображении остаются фоном: чистой версии карты без них пока нет.
+// Монеты, звезда и враги существуют как игровые объекты поверх чистой карты.
 const thirdCollectibles = [
   ...[[338, 271], [374, 271], [810, 185], [844, 185], [876, 185],
       [1436, 218], [1469, 218], [1501, 218], [1010, 454], [1010, 498],
@@ -247,8 +246,25 @@ const thirdCollectibles = [
     .map(([x, y]) => ({ x, y, kind: "coin", collected: false })),
   { x: 1592, y: 162, kind: "star", collected: false }
 ];
+// Враги патрулируют только свои травяные островки.
+const thirdEnemyDefs = [
+  { kind: "mob1", platformId: "bottomSlime", startX: 480, dir: -1, speed: 1.1 },
+  { kind: "mob2", platformId: "rightIsland", startX: 1160, dir: -1, speed: 1.2 },
+  { kind: "mob2", platformId: "rightLedge", startX: 1450, dir: 1, speed: 1.2 }
+];
+
+// Хитбоксы шипов: учитываем как наконечники сверху, так и шипы под островами.
+const thirdSpikes = [
+  { x: 1024, y: 334, w: 194, h: 28 }, // нижняя сторона верхнего острова
+  { x: 985, y: 615, w: 120, h: 26 }, // нижняя сторона центрального острова
+  { x: 1281, y: 624, w: 62, h: 24 }, // верхний край правого нижнего острова
+  { x: 1320, y: 735, w: 96, h: 28 }, // нижняя сторона правого острова
+  { x: 1483, y: 694, w: 58, h: 27 }, // слева от нижнего ящика
+  { x: 1587, y: 694, w: 58, h: 27 } // справа от нижнего ящика
+];
 const thirdScene = { image: level3Image, platforms: thirdPlatforms,
-  bridges: thirdBridges, collectibles: thirdCollectibles, enemyDefs: [], waterfalls: thirdWaterfalls,
+  bridges: thirdBridges, collectibles: thirdCollectibles, enemyDefs: thirdEnemyDefs,
+  spikes: thirdSpikes, waterfalls: thirdWaterfalls,
   spawnX: 65, spawnY: 296, waterLeft: 165, waterRight: 1475, waterY: 850 };
 const scenes = [firstScene, secondScene, thirdScene];
 let currentScene = firstScene;
@@ -551,6 +567,12 @@ function update() {
   const overWater = player.x + player.w > currentScene.waterLeft && player.x < currentScene.waterRight;
   if ((!player.onGround && overWater && player.y + player.h >= (currentScene.waterY ?? 810)) || player.y > H + 80) {
     loseLife(true);
+    return;
+  }
+
+  // При касании шипов теряется одно сердце, как и при встрече с врагом.
+  if (player.invincible <= 0 && (currentScene.spikes || []).some(spike => rectsOverlap(player, spike))) {
+    loseLife();
     return;
   }
 
