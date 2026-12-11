@@ -293,6 +293,44 @@ def slice_mob4():
         save_set(frames, f"mob4_{anim}")
 
 
+# ---------------------------------------------------------------- fifth-level sprites
+def slice_level5():
+    """Сохранить подписанные ракурсы мобов и настоящие кадры монет/звезды."""
+    mob5 = load("sprites_mob5.png")
+    if mob5:
+        if mob5.size != (1881, 836):
+            raise ValueError("Неожиданный размер sprites_mob5.png")
+        for name, y0, y1 in [("right", 60, 400), ("left", 460, 820)]:
+            frames = row_components(mob5, y0, y1, 6)
+            if len(frames) != 6: raise ValueError("Неверное число кадров mob5")
+            save_set(frames, f"mob5_{name}")
+    # Полные ячейки сохраняют отделённые капли и лужицы.
+    for filename, size, bands in [
+        ("sprites_mob6.png", (2079, 756), [("idle",0,288,7), ("walk",288,548,7), ("hurt",548,756,7)]),
+        ("sprites_mob7.png", (1774, 887), [("idle",0,226,8), ("walk",520,700,8), ("hurt",700,887,8)])
+    ]:
+        img = load(filename)
+        if img is None: continue
+        if img.size != size: raise ValueError(f"Неожиданный размер {filename}")
+        prefix = filename.removeprefix("sprites_").removesuffix(".png")
+        for name, y0, y1, count in bands:
+            frames = [clean_edge_fragments(img.crop((round(c * img.width/count), y0,
+                round((c+1) * img.width/count), y1))) for c in range(count)]
+            save_set(frames, f"{prefix}_{name}")
+    coin = load("sprites_coin_blood.png")
+    if coin:
+        if coin.size != (1774, 887): raise ValueError("Неожиданный размер sprites_coin_blood.png")
+        frames = row_components(coin, 0, 445, 8) + row_components(coin, 445, 887, 8)
+        if len(frames) != 16: raise ValueError("Неверное число кадров монеты")
+        save_set(frames, "coin_blood")
+    star = load("sprites_star_blood.png")
+    if star:
+        if star.size != (2172, 724): raise ValueError("Неожиданный размер sprites_star_blood.png")
+        frames = [star.crop((round(c*star.width/8), y0, round((c+1)*star.width/8), y1))
+                  for y0,y1 in [(0,244), (244,483), (483,724)] for c in range(8)]
+        save_set(frames, "star_blood")
+
+
 # ---------------------------------------------------------------- star
 def slice_star():
     """Нарезать 32 кадра звезды слева направо, сверху вниз."""
@@ -321,6 +359,7 @@ def main():
     slice_mob("sprites_mob2.png", "mob2")
     slice_mob3()
     slice_mob4()
+    slice_level5()
     slice_star()
     total = len([f for f in os.listdir(OUT) if f.endswith(".png")])
     print(f"Готово: {total} файлов в sprites/")

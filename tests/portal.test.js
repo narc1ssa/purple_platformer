@@ -33,7 +33,7 @@ const tests=`
  Object.assign(player,{x:flag.x-10,y:205-player.h,vx:0,vy:0,onGround:true});update();
  assert.equal(ended,false);assert.equal(currentScene,fourthScene);
  Object.assign(player,{x:flag.x,y:205-player.h,vx:0,vy:0,onGround:true});update();
- assert.equal(ended,true);assert.equal(lives,2);
+ assert.equal(currentScene,fifthScene);assert.equal(ended,false);assert.equal(lives,2);
  // A fresh game resets collected items normally.
  resetGame();assert.equal(currentScene,firstScene);assert.equal(fourthScene.collectibles[0].collected,false);
 `;

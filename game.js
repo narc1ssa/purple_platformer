@@ -9,6 +9,8 @@ const level3Image = new Image();
 level3Image.src = "уровень3.png?v=2";
 const level4Image = new Image();
 level4Image.src = "sprites/level4_map.png";
+const level5Image = new Image();
+level5Image.src = "sprites/level5_map.png";
 
 // Кадры нарезаны из листов скриптом tools/slice_sprites.py в папку sprites/.
 // hero: sprites_hero.png -> run (7), attack (8), idle (6)
@@ -17,6 +19,7 @@ level4Image.src = "sprites/level4_map.png";
 // mob2: sprites_mob2.png -> idle/walk/squash/expr/hurt (по 6, розовый слайм)
 // mob3: sprites_mob3.png -> idle/walk/hurt (по 6), jump (7)
 // mob4: sprites_mob4.png -> idle/left/back/right (по 6)
+// mob5/mob6/mob7 и blood-предметы: отдельные кадры из файлов пятого уровня
 // coin: готовые кадры sprites_icons/coin1..11.png
 // star: sprites_star.png -> 32 кадра звезды
 // foam: два прозрачных кадра пены для водопадов
@@ -54,10 +57,15 @@ const mobFrames = {
     jump: loadFrames("mob3_jump", 7),
     hurt: loadFrames("mob3_hurt", 6)
   },
-  mob4: loadMobFrames("mob4", ["idle", "left", "back", "right"])
+  mob4: loadMobFrames("mob4", ["idle", "left", "back", "right"]),
+  mob5: loadMobFrames("mob5", ["left", "right"]),
+  mob6: { idle: loadFrames("mob6_idle", 7), walk: loadFrames("mob6_walk", 7), hurt: loadFrames("mob6_hurt", 7) },
+  mob7: { idle: loadFrames("mob7_idle", 8), walk: loadFrames("mob7_walk", 8), hurt: loadFrames("mob7_hurt", 8) }
 };
 
 const starFrames = loadFrames("star", 32);
+const bloodStarFrames = loadFrames("star_blood", 24);
+const bloodCoinFrames = loadFrames("coin_blood", 16);
 const foamFrames = loadFrames("foam", 2);
 const platformImage = new Image();
 platformImage.src = "sprites/platform.png";
@@ -359,7 +367,82 @@ const fourthScene = { image: level4Image, platforms: fourthPlatforms, bridges: f
   portal: { x: 1540, y: 245, w: 70, h: 110 },
   exit: { x: 1605, platformId: "flagLedge" },
   spawnX: 65, spawnY: 298, waterLeft: 335, waterRight: 1370, waterY: 855 };
-const scenes = [firstScene, secondScene, thirdScene, fourthScene];
+// Пятая карта: твёрдые поверхности соответствуют видимым островам и мостам.
+const fifthPlatforms = [
+  { id: "start", x: 0, y: 550, w: 215 },
+  { id: "startStep", x: 210, y: 570, w: 145 },
+  { id: "startCrate", x: 275, y: 515, w: 52 },
+  { id: "middleLeft", x: 410, y: 565, w: 335 },
+  { id: "leftMidIsland", x: 220, y: 425, w: 115 },
+  { id: "leftLadderTop", x: 340, y: 400, w: 200 },
+  { id: "highLeft", x: 145, y: 165, w: 305 },
+  { id: "upperLeftCorner", x: 55, y: 100, w: 100 },
+  { id: "upperLeftLow", x: 120, y: 245, w: 85 },
+  { id: "topRock1", x: 410, y: 50, w: 72 },
+  { id: "topRock2", x: 475, y: 30, w: 75 },
+  { id: "highBridge", x: 450, y: 205, w: 185 },
+  { id: "highStep", x: 600, y: 215, w: 70 },
+  { id: "topSpikes", x: 530, y: 100, w: 85 },
+  { id: "topMiddle", x: 680, y: 100, w: 210 },
+  { id: "middleIsland", x: 645, y: 310, w: 165 },
+  { id: "upperCenter", x: 860, y: 265, w: 325 },
+  { id: "center", x: 760, y: 435, w: 270 },
+  { id: "centerBridge", x: 1030, y: 475, w: 160 },
+  { id: "bridgeStep", x: 1005, y: 485, w: 70 },
+  { id: "midRight", x: 1190, y: 420, w: 190 },
+  { id: "rightMiddle", x: 1240, y: 580, w: 260 },
+  { id: "rightUpper", x: 1400, y: 370, w: 260 },
+  { id: "upperSmall", x: 1240, y: 235, w: 90 },
+  { id: "upperBridge", x: 1300, y: 230, w: 140 },
+  { id: "finish", x: 1440, y: 180, w: 253 },
+  { id: "highSpikeIsland", x: 1065, y: 80, w: 265 },
+  { id: "lowBoss", x: 700, y: 655, w: 285 },
+  { id: "lowerMiddle", x: 1055, y: 645, w: 180 },
+  { id: "lowerCrate", x: 1080, y: 585, w: 60 },
+  { id: "lowerLeft", x: 0, y: 755, w: 280 },
+  { id: "bottomLadder", x: 490, y: 740, w: 155 },
+  { id: "bottomMiddle", x: 865, y: 785, w: 90 },
+  { id: "bottomRight", x: 1150, y: 770, w: 230 },
+  { id: "bottomCrate", x: 1275, y: 715, w: 55 },
+  { id: "rightBottom", x: 1435, y: 745, w: 95 },
+  { id: "rightEdge", x: 1600, y: 530, w: 70 }
+];
+const fifthBridges = [
+  { x: 450, y: 205, w: 185 }, { x: 1030, y: 475, w: 160 },
+  { x: 1300, y: 230, w: 140 }
+];
+const fifthLadders = [
+  { x: 460, top: 400, bottom: 565 },
+  { x: 560, top: 565, bottom: 740 },
+  { x: 960, top: 265, bottom: 435 },
+  { x: 1300, top: 420, bottom: 580 },
+  { x: 1530, top: 180, bottom: 370 },
+  { x: 765, top: 100, bottom: 190 }
+];
+const fifthCollectibles = [
+  ...[[758,60],[801,67],[844,60],[290,130],[335,129],[380,129],
+      [281,389],[323,375],[365,364],[1239,380],[1281,366]]
+    .map(([x,y]) => ({x,y,kind:"coin",collected:false})),
+  {x:1337,y:350,kind:"star",collected:false}
+];
+const fifthEnemyDefs = [
+  {kind:"mob5",platformId:"upperCenter",startX:905,dir:1,speed:1.1,w:105,h:80,visualHeight:92},
+  {kind:"mob5",platformId:"lowBoss",startX:770,dir:-1,speed:1.1,w:105,h:80,visualHeight:92},
+  {kind:"mob7",platformId:"center",startX:835,dir:-1,speed:1.2,w:68,h:55,visualHeight:64},
+  {kind:"mob6",platformId:"rightMiddle",startX:1360,dir:-1,speed:1.2,w:68,h:55,visualHeight:64}
+];
+const fifthSpikes = [
+  {x:1060,y:232,w:62,h:30}, {x:1335,y:390,w:27,h:28},
+  {x:930,y:620,w:48,h:33}, {x:535,y:76,w:70,h:23},
+  {x:1080,y:50,w:225,h:29}, {x:493,y:535,w:27,h:28},
+  {x:780,y:473,w:170,h:55}, {x:1000,y:304,w:35,h:48},
+  {x:1280,y:620,w:175,h:60}
+];
+const fifthScene = {image:level5Image,platforms:fifthPlatforms,bridges:fifthBridges,
+  collectibles:fifthCollectibles,enemyDefs:fifthEnemyDefs,spikes:fifthSpikes,
+  ladders:fifthLadders,waterfalls:[],itemStyle:"blood",
+  spawnX:65,spawnY:468,waterLeft:0,waterRight:1693,waterY:790};
+const scenes = [firstScene, secondScene, thirdScene, fourthScene, fifthScene];
 let currentScene = firstScene;
 const totalCollectibles = scenes.reduce((total, scene) => total + scene.collectibles.length, 0);
 
@@ -500,8 +583,8 @@ overlayButton.addEventListener("click", () => {
 });
 
 window.addEventListener("keydown", event => {
-  // Чит разработчика: Shift + цифра карты 1–4 (верхний ряд или цифровой блок).
-  const sceneKey = /^(?:Digit|Numpad)([1-4])$/.exec(event.code);
+  // Чит разработчика: Shift + цифра карты 1–5 (верхний ряд или цифровой блок).
+  const sceneKey = /^(?:Digit|Numpad)([1-5])$/.exec(event.code);
   if (event.shiftKey && !event.ctrlKey && !event.altKey && !event.metaKey && sceneKey) {
     event.preventDefault();
     if (!event.repeat) jumpToScene(Number(sceneKey[1]) - 1);
@@ -882,7 +965,8 @@ function resolveVertical(previousBottom, carriedPlatform = null) {
 function drawCoin(item) {
   const bob = Math.sin(frame * 0.08 + item.x) * 4;
   const y = item.y + bob;
-  const frameImage = coinFrames[Math.floor(frame / 5) % coinFrames.length];
+  const frames = currentScene.itemStyle === "blood" ? bloodCoinFrames : coinFrames;
+  const frameImage = frames[Math.floor(frame / 5) % frames.length];
   if (frameImage && frameImage.complete && frameImage.naturalWidth > 0) {
     const dh = 48;
     const dw = dh * (frameImage.naturalWidth / frameImage.naturalHeight);
@@ -892,7 +976,8 @@ function drawCoin(item) {
 
 function drawStar(item) {
   const bob = Math.sin(frame * 0.07 + item.x) * 5;
-  const frameImage = starFrames[Math.floor(frame / 5) % starFrames.length];
+  const frames = currentScene.itemStyle === "blood" ? bloodStarFrames : starFrames;
+  const frameImage = frames[Math.floor(frame / 5) % frames.length];
   if (frameImage && frameImage.complete && frameImage.naturalWidth > 0) {
     const height = 60;
     const width = height * frameImage.naturalWidth / frameImage.naturalHeight;
@@ -959,15 +1044,23 @@ function drawEnemy(enemy) {
 
   if (enemy.state === "dying") {
     // Анимация смерти: hurt-кадры по порядку (боль -> головокружение -> лужа)
-    const hurtFrames = set.hurt ?? set.idle;
-    const idx = Math.min(hurtFrames.length - 1, Math.floor(enemy.deathTimer / 8));
-    drawFrameBottomCenter(hurtFrames[idx], cx, bottomY, dh, mob3Flip);
+    const hurtFrames = set.hurt ?? set.idle ?? (enemy.dir < 0 ? set.left : set.right);
+    const idx = Math.min(hurtFrames.length - 1, hurtFrames.length > 6
+      ? Math.floor(enemy.deathTimer * hurtFrames.length / 49) : Math.floor(enemy.deathTimer / 8));
+    const flip = mob3Flip || ((enemy.kind === "mob6" || enemy.kind === "mob7") && enemy.dir === 1);
+    drawFrameBottomCenter(hurtFrames[idx], cx, bottomY, dh, flip);
     return;
   }
 
-  if (enemy.kind === "mob4") {
+  if (enemy.kind === "mob5" || enemy.kind === "mob4") {
     const frames = enemy.dir < 0 ? set.left : set.right;
     drawFrameBottomCenter(frames[Math.floor(enemy.animOffset / 8) % frames.length], cx, bottomY, dh, false);
+    return;
+  }
+
+  if (enemy.kind === "mob6" || enemy.kind === "mob7") {
+    const frames = set.walk;
+    drawFrameBottomCenter(frames[Math.floor(enemy.animOffset / 8) % frames.length], cx, bottomY, dh, enemy.dir === 1);
     return;
   }
 

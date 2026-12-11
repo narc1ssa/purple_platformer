@@ -14,7 +14,7 @@ const tests=`
  assert.equal(currentScene,fourthScene);assert.equal(lives,2);assert.equal(coinCount,1);
  assert.equal(firstScene.collectibles[0].collected,true);assert.equal(ended,false);
  assert.equal(enemies.length,2);assert.equal(enemies[0].kind,'mob4');assert.equal(enemies[1].kind,'mob3');
- assert.equal(collectibles.length,12);assert.equal(totalCollectibles,44);
+ assert.equal(collectibles.length,12);assert.equal(totalCollectibles,56);
  draws.length=0;draw();assert.equal(draws[0],'sprites/level4_map.png');
  assert.equal(draws.filter(s=>s&&s.startsWith('sprites_icons/coin')).length,11);
  assert.ok(draws.some(s=>s&&s.startsWith('sprites/star_')));
@@ -70,8 +70,8 @@ const tests=`
  }
  // Walk and jump through the level using ordinary physics; no invincibility or teleportation.
  resetGame();setScene(fourthScene);enemies=[];
- const go=target=>{keys.right=true;for(let i=0;i<250&&player.x<target&&!ended;i++)update();keys.right=false;};
- const stop=()=>{for(let i=0;i<80&&!player.onGround&&!ended;i++)update();for(let i=0;i<12&&!ended;i++)update();};
+ const go=target=>{keys.right=true;for(let i=0;i<250&&player.x<target&&!ended&&currentScene===fourthScene;i++)update();keys.right=false;};
+ const stop=()=>{for(let i=0;i<80&&!player.onGround&&!ended&&currentScene===fourthScene;i++)update();for(let i=0;i<12&&!ended&&currentScene===fourthScene;i++)update();};
  const hop=target=>{assert.equal(player.onGround,true, 'takeoff x='+player.x+' y='+player.y);jump();go(target);stop();};
  for(let i=0;i<4;i++)update();
  go(365);stop();assert.equal(player.y+player.h,414);
@@ -81,7 +81,7 @@ const tests=`
  go(1000);stop();hop(1120);assert.equal(player.y+player.h,200);
  hop(1210);assert.equal(player.y+player.h,355);
  go(1300);stop();hop(1390);assert.equal(player.y+player.h,355);
- hop(1630);assert.equal(player.y+player.h,205);assert.equal(ended,true);assert.equal(lives,3);
+ hop(1630);assert.equal(currentScene,fifthScene);assert.equal(ended,false);assert.equal(lives,3);
  resetGame();assert.equal(currentScene,firstScene);assert.equal(c.collected,false);
 `;
 vm.runInNewContext(fs.readFileSync('game.js','utf8')+'\n'+tests,env);
