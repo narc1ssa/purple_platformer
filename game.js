@@ -7,6 +7,8 @@ const level2Image = new Image();
 level2Image.src = "уровень2.png";
 const level3Image = new Image();
 level3Image.src = "уровень3.png?v=2";
+const level4Image = new Image();
+level4Image.src = "sprites/level4_map.png";
 
 // Кадры нарезаны из листов скриптом tools/slice_sprites.py в папку sprites/.
 // hero: sprites_hero.png -> run (7), attack (8), idle (6)
@@ -14,6 +16,7 @@ level3Image.src = "уровень3.png?v=2";
 // mob1: sprites_mob1.png -> idle/walk/squash/jump/hurt (по 6, синий слайм)
 // mob2: sprites_mob2.png -> idle/walk/squash/expr/hurt (по 6, розовый слайм)
 // mob3: sprites_mob3.png -> idle/walk/hurt (по 6), jump (7)
+// mob4: sprites_mob4.png -> idle/left/back/right (по 6)
 // coin: готовые кадры sprites_icons/coin1..11.png
 // star: sprites_star.png -> 32 кадра звезды
 // foam: два прозрачных кадра пены для водопадов
@@ -50,7 +53,8 @@ const mobFrames = {
     walk: loadFrames("mob3_walk", 6),
     jump: loadFrames("mob3_jump", 7),
     hurt: loadFrames("mob3_hurt", 6)
-  }
+  },
+  mob4: loadMobFrames("mob4", ["idle", "left", "back", "right"])
 };
 
 const starFrames = loadFrames("star", 32);
@@ -287,7 +291,72 @@ const thirdScene = { image: level3Image, platforms: thirdPlatforms,
   bridges: thirdBridges, collectibles: thirdCollectibles, enemyDefs: thirdEnemyDefs,
   ladders: thirdLadders, spikes: thirdSpikes, waterfalls: thirdWaterfalls,
   spawnX: 65, spawnY: 296, waterLeft: 165, waterRight: 1475, waterY: 850 };
-const scenes = [firstScene, secondScene, thirdScene];
+// Четвёртый участок: поверхности нанесены по видимым островам, мостам и ящикам.
+const fourthPlatforms = [
+  { id: "start", x: 0, y: 380, w: 270 },
+  { id: "startBridge", x: 270, y: 414, w: 190 },
+  { id: "highLeft", x: 445, y: 290, w: 115 },
+  { id: "highConnector", x: 555, y: 340, w: 65 },
+  { id: "highMain", x: 620, y: 330, w: 215 },
+  { id: "highCrate", x: 660, y: 277, w: 52 },
+  { id: "highSpikes", x: 835, y: 365, w: 115 },
+  { id: "upperIsland", x: 925, y: 250, w: 170 },
+  { id: "starIsland", x: 1100, y: 200, w: 110 },
+  { id: "midRight", x: 1190, y: 355, w: 145 },
+  { id: "finishBridge", x: 1335, y: 380, w: 65 },
+  { id: "finish", x: 1400, y: 355, w: 293 },
+  { id: "leftLower", x: 400, y: 520, w: 230 },
+  { id: "lowerBridge", x: 630, y: 545, w: 65 },
+  { id: "lowerCenter", x: 680, y: 560, w: 295 },
+  { id: "lowerCrate", x: 696, y: 505, w: 65 },
+  { id: "rightLower", x: 1250, y: 560, w: 335 },
+  { id: "rightLedge", x: 1585, y: 580, w: 108 },
+  { id: "midStep", x: 1120, y: 445, w: 75 },
+  { id: "leftStep", x: 155, y: 665, w: 195 },
+  { id: "leftBottom", x: 0, y: 725, w: 205 },
+  { id: "lowLeft", x: 485, y: 770, w: 110 },
+  { id: "woodStep", x: 585, y: 745, w: 112 },
+  { id: "lowSpikes1", x: 745, y: 780, w: 140 },
+  { id: "lowIsland", x: 985, y: 755, w: 85 },
+  { id: "lowSpikes2", x: 1110, y: 780, w: 105 },
+  { id: "rightStep", x: 1330, y: 700, w: 60 },
+  { id: "rightBottom", x: 1370, y: 745, w: 110 },
+  { id: "bottomBridge", x: 1470, y: 790, w: 112 },
+  { id: "bottomRight", x: 1580, y: 790, w: 113 }
+];
+const fourthBridges = [
+  { x: 270, y: 414, w: 190 }, { x: 555, y: 340, w: 65 },
+  { x: 630, y: 545, w: 65 }, { x: 1335, y: 380, w: 65 },
+  { x: 1470, y: 790, w: 112 }
+];
+const fourthCollectibles = [
+  ...[[524,260],[575,260],[626,260],[970,215],[1022,215],[1073,215],
+      [1236,327],[1290,327],[1325,519],[1371,519],[1028,725]]
+    .map(([x,y]) => ({x,y,kind:"coin",collected:false})),
+  { x: 1130, y: 120, kind: "star", collected: false }
+];
+const fourthEnemyDefs = [
+  { kind: "mob4", platformId: "highMain", startX: 735, dir: -1, speed: 1.1, w: 96, h: 70, visualHeight: 74 },
+  { kind: "mob3", platformId: "leftLower", startX: 500, dir: 1, speed: 1.1, w: 96, h: 70, visualHeight: 74 }
+];
+const fourthSpikes = [
+  { x: 836, y: 310, w: 105, h: 53 }, { x: 852, y: 426, w: 72, h: 49 },
+  { x: 977, y: 337, w: 93, h: 55 },
+  { x: 897, y: 510, w: 68, h: 49 }, { x: 722, y: 650, w: 162, h: 50 },
+  { x: 758, y: 743, w: 115, h: 35 }, { x: 1125, y: 748, w: 80, h: 31 },
+  { x: 1255, y: 782, w: 98, h: 40 },
+  { x: 1042, y: 565, w: 80, h: 98 } // каменный противник на цепи
+];
+const fourthLadders = [
+  { x: 285, top: 520, bottom: 665 },
+  { x: 1500, top: 355, bottom: 560 },
+  { x: 1425, top: 560, bottom: 745 }
+];
+const fourthScene = { image: level4Image, platforms: fourthPlatforms, bridges: fourthBridges,
+  collectibles: fourthCollectibles, enemyDefs: fourthEnemyDefs, spikes: fourthSpikes,
+  ladders: fourthLadders, waterfalls: [{ x: 315, y: 724, w: 140, h: 85, phase: 0 }],
+  spawnX: 65, spawnY: 298, waterLeft: 335, waterRight: 1370, waterY: 855 };
+const scenes = [firstScene, secondScene, thirdScene, fourthScene];
 let currentScene = firstScene;
 const totalCollectibles = scenes.reduce((total, scene) => total + scene.collectibles.length, 0);
 
@@ -428,8 +497,8 @@ overlayButton.addEventListener("click", () => {
 });
 
 window.addEventListener("keydown", event => {
-  // Чит разработчика: Shift + цифра карты (верхний ряд или цифровой блок).
-  const sceneKey = /^(?:Digit|Numpad)([1-3])$/.exec(event.code);
+  // Чит разработчика: Shift + цифра карты 1–4 (верхний ряд или цифровой блок).
+  const sceneKey = /^(?:Digit|Numpad)([1-4])$/.exec(event.code);
   if (event.shiftKey && !event.ctrlKey && !event.altKey && !event.metaKey && sceneKey) {
     event.preventDefault();
     if (!event.repeat) jumpToScene(Number(sceneKey[1]) - 1);
@@ -584,10 +653,14 @@ function updateClimbing() {
   const feet = Math.max(ladder.top, Math.min(ladder.bottom, player.y + player.h + direction * 3));
   player.y = feet - player.h;
   if ((direction < 0 && feet <= ladder.top) || (direction > 0 && feet >= ladder.bottom)) {
-    player.climbing = null;
-    player.climbDirection = 0;
-    player.onGround = platforms.some(p => Math.abs(p.y - feet) < 0.01 &&
+    const supported = platforms.some(p => Math.abs(p.y - feet) < 0.01 &&
       player.x < p.x + p.w && player.x + player.w > p.x);
+    // Если верх лестницы заканчивается у стены без площадки, можно повиснуть и спрыгнуть.
+    if (supported) {
+      player.climbing = null;
+      player.climbDirection = 0;
+      player.onGround = true;
+    }
   }
   return true;
 }
@@ -874,8 +947,15 @@ function drawEnemy(enemy) {
 
   if (enemy.state === "dying") {
     // Анимация смерти: hurt-кадры по порядку (боль -> головокружение -> лужа)
-    const idx = Math.min(set.hurt.length - 1, Math.floor(enemy.deathTimer / 8));
-    drawFrameBottomCenter(set.hurt[idx], cx, bottomY, dh, mob3Flip);
+    const hurtFrames = set.hurt ?? set.idle;
+    const idx = Math.min(hurtFrames.length - 1, Math.floor(enemy.deathTimer / 8));
+    drawFrameBottomCenter(hurtFrames[idx], cx, bottomY, dh, mob3Flip);
+    return;
+  }
+
+  if (enemy.kind === "mob4") {
+    const frames = enemy.dir < 0 ? set.left : set.right;
+    drawFrameBottomCenter(frames[Math.floor(enemy.animOffset / 8) % frames.length], cx, bottomY, dh, false);
     return;
   }
 

@@ -19,7 +19,7 @@ const tests = `
   assert.equal(lives, 2); assert.equal(coinCount, 1);
   assert.equal(firstScene.collectibles[0].collected, true);
   assert.equal(player.x, 65); assert.equal(player.y, 296);
-  assert.equal(totalCollectibles, 32);
+  assert.equal(totalCollectibles, 44);
   draws.length=0; draw(); assert.equal(draws[0], 'уровень3.png?v=2');
   assert.equal(draws.filter(src => src && src.startsWith('sprites/foam_')).length, 3);
   assert.equal(collectibles.length, 17);
@@ -48,7 +48,7 @@ const tests = `
   }
   // Real movement and jumps can reach the flag at the right edge.
   resetGame(); setScene(thirdScene); enemies=[];
-  const go=target=>{keys.right=true; for(let i=0;i<400&&player.x<target&&!ended;i++)update();keys.right=false;};
+  const go=target=>{keys.right=true; for(let i=0;i<400&&player.x<target&&!ended&&currentScene===thirdScene;i++)update();keys.right=false;};
   const stop=()=>{for(let i=0;i<55&&!player.onGround&&!ended;i++)update();for(let i=0;i<15&&!ended;i++)update();};
   const hop=target=>{assert.equal(player.onGround,true);jump();go(target);stop();};
   for(let i=0;i<5;i++)update();
@@ -59,7 +59,7 @@ const tests = `
   hop(1010);assert.equal(player.y+player.h,197);
   go(1110);stop();hop(1380);assert.equal(player.y+player.h,286);
   hop(1520);assert.equal(player.y+player.h,279);
-  go(1640);assert.equal(ended,true);assert.equal(lives,3);
+  go(1640);assert.equal(currentScene,fourthScene);assert.equal(ended,false);assert.equal(lives,3);
   resetGame();assert.equal(currentScene,firstScene);assert.equal(coin.collected,false);
 `;
 vm.runInNewContext(fs.readFileSync('game.js','utf8')+'\n'+tests,env);

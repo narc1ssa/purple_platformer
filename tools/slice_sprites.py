@@ -14,6 +14,7 @@
       строки: idle / walk / squash / expr / hurt  -> mob2_<anim>_0..5.png
   sprites_mob3.png  (1560x1008) — 4 строки, в третьей 7 кадров:
       idle / walk / jump / hurt -> mob3_<anim>_<номер>.png
+  sprites_mob4.png (1774x887) — 4 строки по 6 кадров (front / left / back / right)
   sprites_icons/    — готовые кадры монеты, используются игрой напрямую.
   sprites_star.png  (2172x724) — сетка 8x4 -> star_0..31.png
 
@@ -271,6 +272,27 @@ def slice_mob3():
         save_set(frames, f"mob3_{animation}")
 
 
+# ---------------------------------------------------------------- mob4
+def slice_mob4():
+    """Строки имеют неодинаковый шаг: сохраняем отдельные ракурсы монстра."""
+    print("sprites_mob4.png")
+    img = load("sprites_mob4.png")
+    if img is None:
+        return
+    if img.size != (1774, 887):
+        raise ValueError(f"Неожиданный размер sprites_mob4.png: {img.size}")
+    rows = [
+        ("idle", 0, 230, [0, 279, 578, 906, 1222, 1505, 1774]),
+        ("left", 230, 439, [0, 300, 595, 914, 1216, 1522, 1774]),
+        ("back", 439, 652, [0, 291, 572, 882, 1191, 1494, 1774]),
+        ("right", 652, 887, [0, 310, 548, 864, 1183, 1487, 1774]),
+    ]
+    for anim, y0, y1, bounds in rows:
+        frames = [clean_edge_fragments(img.crop((x0, y0, x1, y1)))
+                  for x0, x1 in zip(bounds, bounds[1:])]
+        save_set(frames, f"mob4_{anim}")
+
+
 # ---------------------------------------------------------------- star
 def slice_star():
     """Нарезать 32 кадра звезды слева направо, сверху вниз."""
@@ -298,6 +320,7 @@ def main():
     slice_mob("sprites_mob1.png", "mob1")
     slice_mob("sprites_mob2.png", "mob2")
     slice_mob3()
+    slice_mob4()
     slice_star()
     total = len([f for f in os.listdir(OUT) if f.endswith(".png")])
     print(f"Готово: {total} файлов в sprites/")

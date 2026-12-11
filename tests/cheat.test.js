@@ -35,7 +35,10 @@ const checks = `
   assert.equal(key('Numpad3', {shiftKey: true}), true);
   assert.equal(currentScene, thirdScene);
   assert.equal(key('Digit2'), false); assert.equal(currentScene, thirdScene);
-  assert.equal(key('Digit4', {shiftKey: true}), false); assert.equal(currentScene, thirdScene);
+  assert.equal(key('Digit4', {shiftKey: true}), true); assert.equal(currentScene, fourthScene);
+  assert.equal(key('Numpad4', {shiftKey: true}), true); assert.equal(currentScene, fourthScene);
+  key('Digit3', {shiftKey: true}); assert.equal(currentScene, thirdScene);
+  assert.equal(key('Digit5', {shiftKey: true}), false); assert.equal(currentScene, thirdScene);
   assert.equal(key('Digit1', {shiftKey: true, ctrlKey: true}), false);
   assert.equal(currentScene, thirdScene);
   assert.equal(key('Digit2', {shiftKey: true, repeat: true}), true);
