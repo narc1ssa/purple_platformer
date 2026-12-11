@@ -3,6 +3,8 @@ const ctx = canvas.getContext("2d");
 
 const levelImage = new Image();
 levelImage.src = "уровень.png?v=2";
+const level2Image = new Image();
+level2Image.src = "уровень2.png";
 
 // Кадры нарезаны из листов скриптом tools/slice_sprites.py в папку sprites/.
 // hero: sprites_hero.png -> run (7), attack (8), idle (6)
@@ -52,7 +54,7 @@ const H = 929;
 
 // Границы белых прямоугольников из «платформы.png» (координаты 1693×929).
 // Платформы и ящик односторонние: сквозь них можно проходить сбоку и снизу.
-const platforms = [
+let platforms = [
   { id: "start", x: 0, y: 438, w: 268 },
   { id: "main", x: 263, y: 454, w: 617 },
   { id: "crate", x: 651, y: 403, w: 62 },
@@ -77,12 +79,12 @@ const platforms = [
 ];
 
 // Только деревянные участки, а не соседняя земля на той же высоте.
-const bridges = [
+let bridges = [
   { x: 263, w: 187, y: 454 },
   { x: 1314, w: 187, y: 532 }
 ];
 
-const collectibles = [
+let collectibles = [
   { x: 515, y: 363, collected: false, kind: "coin" },
   { x: 575, y: 363, collected: false, kind: "coin" },
   { x: 630, y: 363, collected: false, kind: "coin" },
@@ -114,11 +116,67 @@ const player = {
 
 // Враги патрулируют платформы: mob1 — синий слайм, mob2 — розовый слайм.
 // Каждый враг патрулирует только назначенную отмеченную платформу.
-const enemyDefs = [
+let enemyDefs = [
   { kind: "mob1", platformId: "main", startX: 700, dir: -1, speed: 1.4 },
   { kind: "mob2", platformId: "center", startX: 1100, dir: 1, speed: 1.2 },
   { kind: "mob1", platformId: "rightBridge", startX: 1450, dir: -1, speed: 1.5 }
 ];
+
+
+// Продолжение карты. Координаты соответствуют изображению 1692×930,
+// которое масштабируется на тот же игровой холст.
+const secondPlatforms = [
+  { id: "start", x: 0, y: 357, w: 171 },
+  { id: "leftBridge", x: 165, y: 421, w: 237 },
+  { id: "leftIsland", x: 330, y: 447, w: 165 },
+  { id: "upperLeft", x: 458, y: 332, w: 145 },
+  { id: "upperMiddle", x: 665, y: 255, w: 117 },
+  { id: "centerLow", x: 570, y: 520, w: 225 },
+  { id: "center", x: 785, y: 458, w: 230 },
+  { id: "crate", x: 952, y: 405, w: 62 },
+  { id: "upperRight", x: 930, y: 268, w: 160 },
+  { id: "rightBridge", x: 1014, y: 500, w: 122 },
+  { id: "rightIsland", x: 1134, y: 454, w: 160 },
+  { id: "mushroom", x: 1314, y: 350, w: 116 },
+  { id: "rightStep", x: 1288, y: 535, w: 100 },
+  { id: "finish", x: 1480, y: 442, w: 213 },
+  { id: "leftLedge", x: 0, y: 555, w: 240 },
+  { id: "waterfallLedge", x: 300, y: 555, w: 65 },
+  { id: "lowerLeftLedge", x: 0, y: 700, w: 85 },
+  { id: "lowerLeft", x: 370, y: 770, w: 100 },
+  { id: "lowerMiddle", x: 660, y: 775, w: 105 },
+  { id: "lowerRight", x: 1000, y: 750, w: 276 },
+  { id: "rightLedge", x: 1490, y: 660, w: 203 }
+];
+const secondBridges = [
+  { x: 165, y: 421, w: 237 },
+  { x: 1014, y: 500, w: 122 }
+];
+const secondCollectibles = [
+  { x: 250, y: 340, collected: false, kind: "coin" },
+  { x: 310, y: 340, collected: false, kind: "coin" },
+  { x: 640, y: 435, collected: false, kind: "coin" },
+  { x: 700, y: 435, collected: false, kind: "coin" },
+  { x: 1005, y: 190, collected: false, kind: "star" },
+  { x: 1365, y: 270, collected: false, kind: "coin" }
+];
+const secondEnemyDefs = [
+  { kind: "mob2", platformId: "centerLow", startX: 680, dir: -1, speed: 1.2 },
+  { kind: "mob1", platformId: "rightIsland", startX: 1185, dir: -1, speed: 1.4 }
+];
+const secondWaterfalls = [
+  { x: 180, y: 690, phase: 0 },
+  { x: 825, y: 700, phase: 1 },
+  { x: 1340, y: 690, phase: 0 }
+];
+
+const firstScene = { image: levelImage, platforms, bridges, collectibles, enemyDefs,
+  spawnX: 105, spawnY: 356, waterLeft: 187, waterRight: 1501 };
+const secondScene = { image: level2Image, platforms: secondPlatforms,
+  bridges: secondBridges, collectibles: secondCollectibles, enemyDefs: secondEnemyDefs,
+  waterfalls: secondWaterfalls, spawnX: 45, spawnY: 275, waterLeft: 200, waterRight: 1490 };
+let currentScene = firstScene;
+const totalCollectibles = firstScene.collectibles.length + secondScene.collectibles.length;
 
 let enemies = [];
 let projectiles = [];
@@ -166,7 +224,7 @@ const overlayButton = document.getElementById("overlayButton");
 
 function updateHud() {
   [...heartsEl.children].forEach((heart, i) => heart.classList.toggle("lost", i >= lives));
-  coinCountEl.textContent = `${coinCount} / ${collectibles.length}`;
+  coinCountEl.textContent = `${coinCount} / ${totalCollectibles}`;
 }
 
 function showOverlay(type) {
@@ -179,7 +237,7 @@ function showOverlay(type) {
   } else if (type === "win") {
     overlayEyebrow.textContent = "Победа";
     overlayTitle.textContent = "Уровень пройден!";
-    overlayText.textContent = `Собрано монет и звёзд: ${coinCount} из ${collectibles.length}`;
+    overlayText.textContent = `Собрано монет и звёзд: ${coinCount} из ${totalCollectibles}`;
     overlayButton.textContent = "Играть снова";
   } else {
     overlayEyebrow.textContent = "Попробуй снова";
@@ -194,6 +252,7 @@ function hideOverlay() {
 }
 
 function resetGame() {
+  setScene(firstScene);
   lives = 3;
   coinCount = 0;
   paused = false;
@@ -207,7 +266,9 @@ function resetGame() {
   player.attackCooldown = 0;
   enemies = makeEnemies();
   projectiles = [];
-  collectibles.forEach(item => item.collected = false);
+  for (const scene of [firstScene, secondScene]) {
+    scene.collectibles.forEach(item => item.collected = false);
+  }
   particles = [];
   updateHud();
   hideOverlay();
@@ -238,7 +299,7 @@ function togglePause() {
 
 pauseButton.addEventListener("click", togglePause);
 overlayButton.addEventListener("click", () => {
-  if (ended || lives <= 0 || coinCount === collectibles.length && player.x > 1570) {
+  if (ended || lives <= 0) {
     resetGame();
   } else if (paused) {
     paused = false;
@@ -403,7 +464,7 @@ function update() {
   if (player.x < 0) player.x = 0;
   if (player.x + player.w > W) player.x = W - player.w;
   // Проверяем после приземления, чтобы не задеть опоры у воды.
-  const overWater = player.x + player.w > 187 && player.x < 1501;
+  const overWater = player.x + player.w > currentScene.waterLeft && player.x < currentScene.waterRight;
   if ((!player.onGround && overWater && player.y + player.h >= 810) || player.y > H + 80) {
     loseLife(true);
     return;
@@ -483,9 +544,13 @@ function update() {
   particles = particles.filter(p => p.life > 0);
 
   const finish = platforms.find(p => p.id === "finish");
-  if (player.x > 1560 && player.onGround && player.y + player.h === finish.y) {
-    ended = true;
-    showOverlay("win");
+  if (player.x + player.w >= W && player.onGround && player.y + player.h === finish.y) {
+    if (currentScene === firstScene) {
+      setScene(secondScene);
+    } else {
+      ended = true;
+      showOverlay("win");
+    }
   }
 }
 
@@ -618,10 +683,33 @@ function drawProjectile(p) {
 }
 
 // Пена находится в фоне карты, поэтому прозрачные кадры рисуются поверх него.
-const waterfalls = [
+let waterfalls = [
   { x: 228, y: 668, phase: 0 },
   { x: 885, y: 710, phase: 1 }
 ];
+firstScene.waterfalls = waterfalls;
+
+// При переходе сохраняются жизни и собранные предметы, меняется только участок карты.
+function setScene(scene) {
+  currentScene = scene;
+  platforms = scene.platforms;
+  bridges = scene.bridges;
+  collectibles = scene.collectibles;
+  enemyDefs = scene.enemyDefs;
+  waterfalls = scene.waterfalls;
+  player.spawnX = scene.spawnX;
+  player.spawnY = scene.spawnY;
+  player.x = scene.spawnX;
+  player.y = scene.spawnY;
+  player.vx = 0;
+  player.vy = 0;
+  player.onGround = false;
+  player.attackTimer = 0;
+  player.attackCooldown = 0;
+  enemies = makeEnemies();
+  projectiles = [];
+  particles = [];
+}
 
 function drawWaterfallFoam() {
   for (const waterfall of waterfalls) {
@@ -634,7 +722,7 @@ function drawWaterfallFoam() {
 
 function draw() {
   ctx.clearRect(0, 0, W, H);
-  if (levelImage.complete && levelImage.naturalWidth > 0) ctx.drawImage(levelImage, 0, 0, W, H);
+  if (currentScene.image.complete && currentScene.image.naturalWidth > 0) ctx.drawImage(currentScene.image, 0, 0, W, H);
   else {
     ctx.fillStyle = "#70d0ee";
     ctx.fillRect(0, 0, W, H);

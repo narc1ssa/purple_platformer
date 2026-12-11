@@ -149,12 +149,13 @@ const checks = `
       assert.equal(enemy.y + enemy.h, enemy.platform.y);
     }
   }
-  // The finish is reachable at its new height, not from the lower bridge.
+  // The old finish leads to the second map only at the right edge.
   resetGame();
   Object.assign(player, {x: 1565, y: 532 - player.h, vy: 0});
-  update(); assert.equal(ended, false);
-  Object.assign(player, {x: 1565, y: 357 - player.h, vy: 0});
-  update(); assert.equal(ended, true);
+  update(); assert.equal(currentScene, firstScene);
+  Object.assign(player, {x: W - player.w, y: 357 - player.h, vy: 0});
+  update(); assert.equal(currentScene, secondScene);
+  assert.equal(ended, false);
   console.log('Platform, jump, water, enemy patrol and finish tests passed.');
 `;
 vm.runInNewContext(fs.readFileSync('game.js', 'utf8') + '\n' + checks, sandbox);
