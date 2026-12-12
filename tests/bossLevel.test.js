@@ -19,8 +19,14 @@ const tests=`
  assert.equal(boss.health,3);assert.equal(boss.maxHealth,3);assert.equal(boss.speed,1.9);
  assert.equal(boss.w,112);assert.equal(boss.h,96);assert.equal(boss.visualHeight,112);
  assert.equal(mobFrames.boss.walk.length,8);assert.equal(mobFrames.boss.open.length,6);assert.equal(mobFrames.boss.idle.length,4);
- draws.length=0;draw();assert.equal(draws[0],'sprites/level6_map.png');
+ draws.length=0;draw();assert.equal(draws[0],'sprites/level6_map.png?v=2');
  assert.ok(draws.some(x=>x&&x.startsWith('sprites/boss_')));
+ // The new background does not duplicate the independently animated collectibles.
+ assert.equal(draws.filter(x=>x&&x.startsWith('sprites/coin_blood_')).length,2);
+ assert.equal(draws.filter(x=>x&&x.startsWith('sprites/star_blood_')).length,1);
+ sixthCollectibles[0].collected=true;draws.length=0;draw();
+ assert.equal(draws.filter(x=>x&&x.startsWith('sprites/coin_blood_')).length,1);
+ sixthCollectibles[0].collected=false;
  // Sprites face the way indicated by the boss direction and animate while moving.
  boss.vx=3.8;boss.dir=1;boss.animOffset=0;draws.length=0;transforms.length=0;drawEnemy(boss);
  assert.equal(draws[0],'sprites/boss_walk_0.png');assert.equal(transforms.some(t=>t[0]===-1),false);

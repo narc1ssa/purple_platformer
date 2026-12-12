@@ -12,7 +12,7 @@ level4Image.src = "уровень4.png?v=2";
 const level5Image = new Image();
 level5Image.src = "уровень5.png?v=3";
 const level6Image = new Image();
-level6Image.src = "sprites/level6_map.png";
+level6Image.src = "sprites/level6_map.png?v=2";
 
 // Кадры нарезаны из листов скриптом tools/slice_sprites.py в папку sprites/.
 // hero: sprites_hero.png -> run (7), attack (8), idle (6)
