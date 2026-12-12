@@ -56,7 +56,7 @@ const checks = `
   key('Digit1', {shiftKey: true});
   assert.equal(currentScene, firstScene); assert.equal(lives, 3);
   assert.equal(ended, false); assert.equal(paused, false); assert.equal(coinCount, 1);
-  update(); assert.ok(player.y + player.h <= 438);
+  update(); assert.ok(player.y + player.h <= 453);
 `;
 vm.runInNewContext(fs.readFileSync('game.js','utf8')+'\n'+checks, env);
 console.log('Developer scene shortcuts and progress preservation tests passed.');

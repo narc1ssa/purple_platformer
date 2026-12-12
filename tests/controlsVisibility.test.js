@@ -18,7 +18,7 @@ const tests=`
  const start=player.x;key('keydown','ArrowRight');update();key('keyup','ArrowRight');
  assert.ok(player.x>start);
  key('keydown','KeyA');assert.equal(keys.left,true);key('keyup','KeyA');assert.equal(keys.left,false);
- Object.assign(player,{x:105,y:438-player.h,vx:0,vy:0,onGround:true});
+ Object.assign(player,{x:105,y:453-player.h,vx:0,vy:0,onGround:true});
  key('keydown','Space');assert.equal(player.vy,-player.jump);
  projectiles=[];player.attackCooldown=0;key('keydown','KeyJ');assert.equal(projectiles.length,1);
  key('keydown','Escape');assert.equal(paused,true);key('keydown','Escape');assert.equal(paused,false);

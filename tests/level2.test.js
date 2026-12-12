@@ -18,7 +18,7 @@ const test = `
   firstScene.collectibles[0].collected = true;
   coinCount = 1; lives = 2;
   // The previous goal is now the transition, and must not reset progress.
-  Object.assign(player, {x: W-player.w, y: 357-player.h, vx: 0, vy: 0});
+  Object.assign(player, {x: W-player.w, y: 372-player.h, vx: 0, vy: 0});
   update();
   assert.equal(currentScene, secondScene);
   assert.equal(ended, false); assert.equal(lives, 2); assert.equal(coinCount, 1);

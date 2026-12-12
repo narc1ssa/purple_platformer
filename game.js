@@ -87,33 +87,35 @@ const H = 929;
 // Границы белых прямоугольников из «платформы.png» (координаты 1693×929).
 // Верхние границы платформ; боковые грани каменных островков задаются отдельно.
 let platforms = [
-  { id: "start", x: 0, y: 438, w: 268 },
-  { id: "main", x: 263, y: 454, w: 617 },
+  { id: "start", x: 0, y: 453, w: 272 },
+  { id: "leftBridge", x: 270, y: 472, w: 182 },
+  { id: "main", x: 452, y: 469, w: 431 },
   { id: "crate", x: 651, y: 403, w: 62 },
-  { id: "upperLeft", x: 636, y: 227, w: 145 },
-  { id: "upperMiddle", x: 891, y: 213, w: 164 },
-  { id: "upperRight", x: 1092, y: 221, w: 143 },
-  { id: "upperStep", x: 1296, y: 306, w: 104 },
-  { id: "finish", x: 1501, y: 357, w: 192 },
-  { id: "middleStep", x: 871, y: 382, w: 132 },
-  { id: "rightStep", x: 1168, y: 433, w: 123 },
-  { id: "center", x: 987, y: 514, w: 326 },
-  { id: "rightBridge", x: 1314, y: 532, w: 379 },
-  { id: "waterfallStep", x: 880, y: 537, w: 69 },
-  { id: "leftUpperStep", x: 480, y: 595, w: 78 },
-  { id: "leftLowerStep", x: 426, y: 654, w: 85 },
-  { id: "leftLedge", x: 0, y: 663, w: 187 },
-  { id: "rightLedge", x: 1608, y: 690, w: 85 },
-  { id: "lowerRight", x: 1218, y: 736, w: 274 },
-  { id: "lowerMiddle", x: 662, y: 751, w: 98 },
-  { id: "lowerIsland", x: 1096, y: 757, w: 103 },
-  { id: "rightLowerStep", x: 1501, y: 785, w: 97 }
+  { id: "upperLeft", x: 646, y: 249, w: 135 },
+  { id: "upperMiddle", x: 890, y: 232, w: 163 },
+  { id: "upperRight", x: 1090, y: 236, w: 143 },
+  { id: "upperStep", x: 1293, y: 322, w: 109 },
+  { id: "finish", x: 1502, y: 372, w: 191 },
+  { id: "middleStep", x: 879, y: 402, w: 126 },
+  { id: "rightStep", x: 1179, y: 449, w: 109 },
+  { id: "center", x: 994, y: 537, w: 320 },
+  { id: "rightBridge", x: 1314, y: 543, w: 196 },
+  { id: "rightBridgeLedge", x: 1500, y: 546, w: 152 },
+  { id: "waterfallStep", x: 879, y: 560, w: 63 },
+  { id: "leftUpperStep", x: 483, y: 609, w: 74 },
+  { id: "leftLowerStep", x: 426, y: 668, w: 84 },
+  { id: "leftLedge", x: 0, y: 691, w: 193 },
+  { id: "rightLedge", x: 1617, y: 709, w: 76 },
+  { id: "lowerRight", x: 1217, y: 762, w: 274 },
+  { id: "lowerMiddle", x: 665, y: 779, w: 91 },
+  { id: "lowerIsland", x: 1100, y: 780, w: 89 },
+  { id: "rightLowerStep", x: 1501, y: 799, w: 98 }
 ];
 
-// Только деревянные участки, а не соседняя земля на той же высоте.
+// Мосты — отдельные опоры: вниз + пробел не проваливает соседнюю землю.
 let bridges = [
-  { x: 263, w: 187, y: 454 },
-  { x: 1314, w: 187, y: 532 }
+  platforms.find(p => p.id === "leftBridge"),
+  platforms.find(p => p.id === "rightBridge")
 ];
 
 let collectibles = [
@@ -130,7 +132,7 @@ let collectibles = [
 
 const player = {
   x: 105,
-  y: 356,
+  y: 371,
   w: 64,
   h: 82,
   vx: 0,
@@ -147,7 +149,7 @@ const player = {
   attackTimer: 0,
   attackCooldown: 0,
   spawnX: 105,
-  spawnY: 356
+  spawnY: 371
 };
 
 // Враги патрулируют платформы: mob1 — синий слайм, mob2 — розовый слайм.
@@ -273,7 +275,7 @@ const thirdWaterfalls = [
 ];
 
 const firstScene = { image: levelImage, platforms, bridges, collectibles, enemyDefs,
-  spawnX: 105, spawnY: 356, waterLeft: 187, waterRight: 1501 };
+  spawnX: 105, spawnY: 371, waterLeft: 187, waterRight: 1501 };
 const secondScene = { image: level2Image, platforms: secondPlatforms,
   bridges: secondBridges, collectibles: secondCollectibles, enemyDefs: secondEnemyDefs,
   waterfalls: secondWaterfalls, spawnX: 45, spawnY: 275, waterLeft: 200, waterRight: 1490 };
@@ -500,9 +502,10 @@ function markIslandSides(list, definitions) {
   }
 }
 markIslandSides(firstScene.platforms, [
-  ["start", 260], ["main", 150, {leftX:450}], ["upperLeft", 90], ["upperMiddle", 90],
+  ["start", 260], ["main", 150, {stepUp:4}], ["upperLeft", 90], ["upperMiddle", 90],
   ["upperRight", 90], ["upperStep", 70], ["finish", 360], ["middleStep", 100],
-  ["rightStep", 75], ["center", 130], ["waterfallStep", 65], ["leftUpperStep", 60],
+  ["rightStep", 75], ["center", 130], ["rightBridgeLedge", 160, {leftX:1510, right:false}],
+  ["waterfallStep", 65], ["leftUpperStep", 60],
   ["leftLowerStep", 70], ["leftLedge", 140], ["rightLedge", 120],
   ["lowerRight", 100], ["lowerMiddle", 90], ["lowerIsland", 80], ["rightLowerStep", 75]
 ]);
@@ -1245,6 +1248,12 @@ function resolveIslandSides(previousX, nextY) {
     // Проверяем высоту ног в момент пересечения грани, а не только в конце кадра.
     // Это оставляет возможность запрыгнуть сверху или пройти ниже края острова.
     const t = (edge - start) / dx;
+    // Небольшой перепад между соседними отмеченными поверхностями — не стена.
+    const step = player.y + player.h - p.y;
+    if (player.onGround && step > 0 && step <= (sides.stepUp ?? 0)) {
+      player.y -= step;
+      nextY -= step;
+    }
     const feet = player.y + player.h + (nextY - player.y) * t;
     if (player.y + player.h <= p.y || feet <= p.y || feet >= p.y + sides.depth) continue;
     limit = movingRight ? Math.min(limit, edge - player.w) : Math.max(limit, edge);
