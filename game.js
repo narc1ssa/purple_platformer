@@ -1439,15 +1439,15 @@ function drawHero() {
     frameImage = heroFrames.idle[Math.floor(frame / 18) % heroFrames.idle.length];
   }
 
-  // Высота спрайта чуть больше хитбокса, чтобы спрайт не выглядел мелким.
-  // Центр — по центру хитбокса, низ спрайта — у низа хитбокса + небольшой запас.
+  // Размер сохраняем прежним, но опираем нижний край кадра на ноги хитбокса.
+  // Тогда персонаж стоит на верхней границе платформы, а не проваливается в неё.
   const dh = player.h + 36;
   if (frameImage && frameImage.complete && frameImage.naturalWidth > 0) {
     const dw = dh * (frameImage.naturalWidth / frameImage.naturalHeight);
     ctx.save();
-    ctx.translate(player.x + player.w / 2, player.y + player.h / 2);
+    ctx.translate(player.x + player.w / 2, player.y + player.h);
     ctx.scale(player.climbing ? 1 : player.facing, 1);
-    ctx.drawImage(frameImage, -dw / 2, -dh / 2, dw, dh);
+    ctx.drawImage(frameImage, -dw / 2, -dh, dw, dh);
     ctx.restore();
   }
 }
