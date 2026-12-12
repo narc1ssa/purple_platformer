@@ -352,6 +352,20 @@ def slice_boss():
     save_set(balls, "boss_ball")
 
 
+# ---------------------------------------------------------------- heart
+def slice_heart():
+    """32 кадра сердца из четырёх строк, выровненные для плавного вращения."""
+    img = load("sprites_heart.png")
+    if img is None: return
+    if img.size != (1827, 861): raise ValueError("Неожиданный размер sprites_heart.png")
+    frames = []
+    for y0, y1 in [(0, 215), (215, 430), (430, 645), (645, 861)]:
+        row = row_components(img, y0, y1, 8)
+        if len(row) != 8: raise ValueError("Неверное число кадров сердца")
+        frames.extend(row)
+    save_set(frames, "heart")
+
+
 # ---------------------------------------------------------------- star
 def slice_star():
     """Нарезать 32 кадра звезды слева направо, сверху вниз."""
@@ -382,6 +396,7 @@ def main():
     slice_mob4()
     slice_level5()
     slice_boss()
+    slice_heart()
     slice_star()
     total = len([f for f in os.listdir(OUT) if f.endswith(".png")])
     print(f"Готово: {total} файлов в sprites/")

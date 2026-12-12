@@ -71,8 +71,7 @@ const starFrames = loadFrames("star", 32);
 const bloodStarFrames = loadFrames("star_blood", 24);
 const bloodCoinFrames = loadFrames("coin_blood", 16);
 const foamFrames = loadFrames("foam", 2);
-const healthPickupImage = new Image();
-healthPickupImage.src = "sprites/score_heart_0.png";
+const healthPickupFrames = loadFrames("heart", 32);
 const platformImage = new Image();
 platformImage.src = "sprites/platform.png";
 
@@ -1383,11 +1382,12 @@ function drawCoin(item) {
 }
 
 function drawHealthPickup(item) {
-  if (!healthPickupImage.complete || healthPickupImage.naturalWidth === 0) return;
+  const image = healthPickupFrames[Math.floor(frame / 5) % healthPickupFrames.length];
+  if (!image || !image.complete || image.naturalWidth === 0) return;
   const height = 42;
-  const width = height * healthPickupImage.naturalWidth / healthPickupImage.naturalHeight;
+  const width = height * image.naturalWidth / image.naturalHeight;
   const bob = Math.sin(frame * 0.07 + item.x) * 5;
-  ctx.drawImage(healthPickupImage, item.x - width / 2, item.y + bob - height / 2, width, height);
+  ctx.drawImage(image, item.x - width / 2, item.y + bob - height / 2, width, height);
 }
 
 function drawStar(item) {
