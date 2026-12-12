@@ -71,6 +71,8 @@ const starFrames = loadFrames("star", 32);
 const bloodStarFrames = loadFrames("star_blood", 24);
 const bloodCoinFrames = loadFrames("coin_blood", 16);
 const foamFrames = loadFrames("foam", 2);
+const healthPickupImage = new Image();
+healthPickupImage.src = "sprites/score_heart_0.png";
 const platformImage = new Image();
 platformImage.src = "sprites/platform.png";
 
@@ -305,6 +307,7 @@ const thirdLadders = [
 ];
 const thirdScene = { image: level3Image, platforms: thirdPlatforms,
   bridges: thirdBridges, collectibles: thirdCollectibles, enemyDefs: thirdEnemyDefs,
+  healthPickups: [{x: 390, y: 690, collected: false}],
   ladders: thirdLadders, spikes: thirdSpikes, waterfalls: thirdWaterfalls,
   spawnX: 65, spawnY: 296, waterLeft: 165, waterRight: 1475, waterY: 850 };
 // Четвёртый участок: поверхности нанесены по видимым островам, мостам и ящикам.
@@ -588,6 +591,7 @@ function resetGame() {
   projectiles = [];
   for (const scene of scenes) {
     scene.collectibles.forEach(item => item.collected = false);
+    (scene.healthPickups || []).forEach(item => item.collected = false);
   }
   particles = [];
   updateHud();
@@ -1291,6 +1295,17 @@ function update() {
     }
   });
 
+  // Сердечки восстанавливают жизнь, но не расходуются при полном здоровье.
+  for (const item of currentScene.healthPickups || []) {
+    if (item.collected || lives >= 3) continue;
+    const hit = {x: item.x - 21, y: item.y - 21, w: 42, h: 42};
+    if (rectsOverlap(player, hit)) {
+      item.collected = true;
+      lives++;
+      updateHud();
+    }
+  }
+
   particles.forEach(p => {
     p.x += p.vx;
     p.y += p.vy;
@@ -1365,6 +1380,14 @@ function drawCoin(item) {
     const dw = dh * (frameImage.naturalWidth / frameImage.naturalHeight);
     ctx.drawImage(frameImage, item.x - dw / 2, y - dh / 2, dw, dh);
   }
+}
+
+function drawHealthPickup(item) {
+  if (!healthPickupImage.complete || healthPickupImage.naturalWidth === 0) return;
+  const height = 42;
+  const width = height * healthPickupImage.naturalWidth / healthPickupImage.naturalHeight;
+  const bob = Math.sin(frame * 0.07 + item.x) * 5;
+  ctx.drawImage(healthPickupImage, item.x - width / 2, item.y + bob - height / 2, width, height);
 }
 
 function drawStar(item) {
@@ -1594,6 +1617,10 @@ function draw() {
       else drawCoin(item);
     }
   });
+
+  for (const item of currentScene.healthPickups || []) {
+    if (!item.collected) drawHealthPickup(item);
+  }
 
   enemies.forEach(enemy => {
     ctx.save();
