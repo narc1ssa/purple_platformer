@@ -212,57 +212,59 @@ const secondWaterfalls = [
 ];
 
 
-// Третий участок: все опоры рассчитаны по исходному изображению 1692×930.
+// Верхние границы белых прямоугольников из «уровень3_платформы.png».
+// Ящики остаются односторонними опорами, а движущиеся платформы сохраняют свои маршруты.
 const thirdPlatforms = [
-  { id: "start", x: 0, y: 378, w: 228 },
-  { id: "leftBridge", x: 228, y: 405, w: 96 },
-  { id: "leftStep", x: 315, y: 395, w: 70 },
-  { id: "leftUpper", x: 325, y: 303, w: 105 },
-  { id: "flowerIsland", x: 435, y: 316, w: 85 },
-  { id: "highLeft", x: 520, y: 160, w: 125 },
-  { id: "upperMiddle", x: 655, y: 232, w: 150 },
-  { id: "crystalIsland", x: 765, y: 272, w: 145 },
-  { id: "upperBridge", x: 905, y: 274, w: 98 },
-  { id: "upperTall", x: 995, y: 197, w: 130 },
-  { id: "upperRight", x: 1088, y: 278, w: 172 },
+  { id: "start", x: 0, y: 394, w: 227 },
+  { id: "leftBridge", x: 225, y: 404, w: 98 },
+  { id: "leftStep", x: 321, y: 400, w: 61 },
+  { id: "leftUpper", x: 331, y: 315, w: 112 },
+  { id: "flowerIsland", x: 439, y: 329, w: 79 },
+  { id: "highLeft", x: 520, y: 162, w: 112 },
+  { id: "upperMiddle", x: 654, y: 245, w: 143 },
+  { id: "crystalIsland", x: 770, y: 284, w: 138 },
+  { id: "upperBridge", x: 906, y: 279, w: 98 },
+  { id: "upperTall", x: 996, y: 203, w: 135 },
+  { id: "upperRight", x: 1092, y: 282, w: 168 },
   { id: "upperCrate", x: 1134, y: 238, w: 44 },
-  { id: "rightUpperStep", x: 1388, y: 286, w: 85 },
-  { id: "finish", x: 1510, y: 279, w: 183 },
-  { id: "center", x: 610, y: 444, w: 248 },
+  { id: "rightUpperStep", x: 1385, y: 292, w: 84 },
+  { id: "finish", x: 1510, y: 289, w: 165 },
+  { id: "rightHighStep", x: 1639, y: 358, w: 53 },
+  { id: "center", x: 613, y: 452, w: 248 },
   { id: "centerCrate", x: 718, y: 362, w: 48 },
-  { id: "waterfallPlatform", x: 526, y: 379, w: 116, moving: true, minY: 316, maxY: 444, startY: 379, startDir: -1, speed: 0.9, dir: -1 },
-  { id: "centerBridge", x: 850, y: 490, w: 96, moving: true, minY: 444, maxY: 816, startY: 490, startDir: 1, speed: 0.8, dir: 1 },
-  { id: "middlePlatform", x: 1031, y: 401, w: 93, moving: true, minY: 278, maxY: 538, startY: 401, startDir: -1, speed: 1, dir: -1 },
-  { id: "centerLow", x: 920, y: 538, w: 190 },
-  { id: "rightIsland", x: 1120, y: 485, w: 145 },
-  { id: "rightBridge", x: 1258, y: 478, w: 108, moving: true, minY: 445, maxY: 650, startY: 478, startDir: 1, speed: 0.9, dir: 1 },
-  { id: "rightLedge", x: 1400, y: 445, w: 293 },
-  { id: "leftLedge", x: 0, y: 510, w: 192 },
-  { id: "waterfallLeft", x: 238, y: 517, w: 78 },
-  { id: "lowerBridge", x: 342, y: 592, w: 110 },
-  { id: "lowerLeftStep", x: 281, y: 600, w: 70 },
-  { id: "lowerIsland", x: 452, y: 562, w: 98 },
-  { id: "bottomLeft", x: 318, y: 735, w: 145 },
-  { id: "bottomSlime", x: 462, y: 750, w: 98 },
-  { id: "bottomWaterfall", x: 832, y: 744, w: 78 },
-  { id: "bottomCenter", x: 730, y: 806, w: 125 },
-  { id: "bottomCoin1", x: 890, y: 816, w: 90 },
-  { id: "bottomCoin2", x: 1015, y: 800, w: 75 },
-  { id: "bottomStep", x: 1095, y: 740, w: 85 },
-  { id: "bottomRightStep", x: 1200, y: 790, w: 75 },
-  { id: "bottomRightBridge", x: 1272, y: 825, w: 175 },
-  { id: "rightLower", x: 1253, y: 650, w: 240 },
-  { id: "rightBottom", x: 1475, y: 725, w: 218 },
+  { id: "waterfallPlatform", x: 526, y: 379, w: 116, moving: true, minY: 315, maxY: 452, startY: 379, startDir: -1, speed: 0.9, dir: -1 },
+  { id: "centerBridge", x: 850, y: 490, w: 96, moving: true, minY: 452, maxY: 824, startY: 490, startDir: 1, speed: 0.8, dir: 1 },
+  { id: "middlePlatform", x: 1031, y: 401, w: 93, moving: true, minY: 282, maxY: 550, startY: 401, startDir: -1, speed: 1, dir: -1 },
+  { id: "centerLow", x: 923, y: 550, w: 190 },
+  { id: "rightIsland", x: 1125, y: 490, w: 140 },
+  { id: "rightBridge", x: 1258, y: 478, w: 108, moving: true, minY: 449, maxY: 665, startY: 478, startDir: 1, speed: 0.9, dir: 1 },
+  { id: "rightLedge", x: 1401, y: 449, w: 248 },
+  { id: "leftLedge", x: 57, y: 519, w: 127 },
+  { id: "waterfallLeft", x: 250, y: 527, w: 63 },
+  { id: "lowerBridge", x: 344, y: 598, w: 114 },
+  { id: "lowerLeftStep", x: 284, y: 610, w: 68 },
+  { id: "lowerIsland", x: 450, y: 571, w: 100 },
+  { id: "bottomLeft", x: 316, y: 739, w: 146 },
+  { id: "bottomSlime", x: 459, y: 758, w: 101 },
+  { id: "bottomWaterfall", x: 831, y: 746, w: 80 },
+  { id: "bottomCenter", x: 732, y: 822, w: 123 },
+  { id: "bottomCoin1", x: 892, y: 824, w: 90 },
+  { id: "bottomCoin2", x: 1021, y: 805, w: 68 },
+  { id: "bottomStep", x: 1096, y: 744, w: 85 },
+  { id: "bottomRightStep", x: 1203, y: 798, w: 71 },
+  { id: "bottomRightBridge", x: 1274, y: 822, w: 177 },
+  { id: "rightLower", x: 1253, y: 665, w: 239 },
+  { id: "rightBottom", x: 1466, y: 734, w: 226 },
   { id: "rightCrate", x: 1540, y: 675, w: 50 },
-  { id: "leftBottomLedge", x: 0, y: 628, w: 130 }
+  { id: "leftBottomLedge", x: 0, y: 640, w: 132 }
 ];
 const thirdBridges = [
-  { x: 228, y: 405, w: 96 },
-  { x: 905, y: 274, w: 98 },
+  thirdPlatforms.find(p => p.id === "leftBridge"),
+  thirdPlatforms.find(p => p.id === "upperBridge"),
   thirdPlatforms.find(p => p.id === "centerBridge"),
   thirdPlatforms.find(p => p.id === "rightBridge"),
-  { x: 342, y: 592, w: 110 },
-  { x: 1272, y: 825, w: 175 }
+  thirdPlatforms.find(p => p.id === "lowerBridge"),
+  thirdPlatforms.find(p => p.id === "bottomRightBridge")
 ];
 const thirdWaterfalls = [
   { x: 160, y: 705, w: 130, h: 70, phase: 0 },
@@ -302,8 +304,8 @@ const thirdSpikes = [
 ];
 // Видимые лестницы соединяют соседние травяные поверхности.
 const thirdLadders = [
-  { x: 1488, top: 279, bottom: 445 },
-  { x: 1385, top: 445, bottom: 650 }
+  { x: 1488, top: 289, bottom: 449 },
+  { x: 1385, top: 449, bottom: 665 }
 ];
 const thirdScene = { image: level3Image, platforms: thirdPlatforms,
   bridges: thirdBridges, collectibles: thirdCollectibles, enemyDefs: thirdEnemyDefs,

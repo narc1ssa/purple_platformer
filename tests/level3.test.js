@@ -36,9 +36,9 @@ const tests = `
   assert.equal(coinCount, afterCollection); assert.equal(currentScene, thirdScene);
   // Low islands still catch the player before the water check.
   resetGame(); setScene(thirdScene);
-  Object.assign(player, {x: 910, y: 816-player.h-3, vy: 8, onGround: false});
+  Object.assign(player, {x: 910, y: 824-player.h-3, vy: 8, onGround: false});
   const bottom=player.y+player.h; player.y+=player.vy; resolveVertical(bottom);
-  assert.equal(player.y+player.h,816); assert.equal(player.onGround,true);
+  assert.equal(player.y+player.h,824); assert.equal(player.onGround,true);
   enemies=[]; player.invincible=100;
   for (const bridge of bridges) {
     Object.assign(player, {x: bridge.x + Math.min(bridge.w/2, 32)-player.w/2,
@@ -49,16 +49,16 @@ const tests = `
   // Real movement and jumps can reach the flag at the right edge.
   resetGame(); setScene(thirdScene); enemies=[];
   const go=target=>{keys.right=true; for(let i=0;i<400&&player.x<target&&!ended&&currentScene===thirdScene;i++)update();keys.right=false;};
-  const stop=()=>{for(let i=0;i<55&&!player.onGround&&!ended;i++)update();for(let i=0;i<15&&!ended;i++)update();};
+  const stop=()=>{for(let i=0;i<55&&!player.onGround&&!ended;i++)update();for(let i=0;i<15&&!ended;i++)update();for(let i=0;i<80&&!player.onGround&&!ended;i++)update();};
   const hop=target=>{assert.equal(player.onGround,true);jump();go(target);stop();};
   for(let i=0;i<5;i++)update();
-  go(270);stop();assert.equal(player.y+player.h,395);
-  hop(350);assert.equal(player.y+player.h,303);
-  go(405);stop();hop(570);assert.equal(player.y+player.h,160);
-  go(690);stop();hop(780);go(900);stop();assert.equal(player.y+player.h,274);
-  hop(1010);assert.equal(player.y+player.h,197);
-  go(1110);stop();hop(1380);assert.equal(player.y+player.h,286);
-  hop(1520);assert.equal(player.y+player.h,279);
+  go(270);stop();assert.equal(player.y+player.h,404);
+  hop(350);assert.equal(player.y+player.h,315);
+  go(405);stop();hop(570);assert.equal(player.y+player.h,162);
+  go(690);stop();hop(780);hop(900);assert.equal(player.y+player.h,279);
+  hop(1010);assert.equal(player.y+player.h,203);
+  go(1110);stop();hop(1380);assert.equal(player.y+player.h,292);
+  hop(1520);assert.equal(player.y+player.h,289);
   go(1640);assert.equal(currentScene,fourthScene);assert.equal(ended,false);assert.equal(lives,3);
   resetGame();assert.equal(currentScene,firstScene);assert.equal(coin.collected,false);
 `;

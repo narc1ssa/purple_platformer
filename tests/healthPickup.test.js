@@ -11,7 +11,7 @@ const env={document:{getElementById:id=>els[id] ||= el()},window:{addEventListen
 const tests=`
  resetGame();setScene(thirdScene);
  assert.equal(thirdScene.healthPickups.length,1);
- const heart=thirdScene.healthPickups[0],bridge=thirdBridges.find(b=>b.x===342);
+ const heart=thirdScene.healthPickups[0],bridge=thirdBridges.find(b=>b.id==='lowerBridge');
  const island=thirdPlatforms.find(p=>p.id==='bottomLeft');
  const blue=enemies.find(e=>e.kind==='mob1'&&e.platform.id==='bottomSlime');
  assert.ok(blue);assert.ok(heart.x>=bridge.x&&heart.x<=bridge.x+bridge.w);
