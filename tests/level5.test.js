@@ -38,22 +38,22 @@ const tests=`
  // Every type can be defeated with projectiles and can hurt the hero.
  for(let n=0;n<4;n++){
   setScene(fifthScene);let e=enemies[n];player.invincible=10000;
-  projectiles.push({x:e.x+e.w/2,y:e.y+e.h/2,vx:0,life:10});update();assert.equal(e.state,'dying');
+  for(let hit=1;hit<=3;hit++){projectiles.push({x:e.x+e.w/2,y:e.y+e.h/2,vx:0,life:10});update();assert.equal(e.health,3-hit);assert.equal(e.state,hit===3?'dying':'patrol');}
   draws.length=0;drawEnemy(e);assert.ok(draws[0]);for(let i=0;i<50;i++)update();assert.equal(e.state,'dead');
   setScene(fifthScene);e=enemies[n];lives=3;
-  Object.assign(player,{x:e.x-60,y:e.y,vx:0,vy:0,invincible:0});update();
-  assert.equal(lives,2);assert.equal(player.x,fifthScene.spawnX);
+  const contactX=e.x-60;Object.assign(player,{x:contactX,y:e.y,vx:0,vy:0,invincible:0});update();
+  assert.equal(lives,2);assert.equal(player.x,contactX);
  }
  setScene(fifthScene);let e=enemies[2];lives=3;
  Object.assign(player,{x:e.x,y:e.y-player.h-2,vx:0,vy:8,invincible:0});update();
- assert.equal(e.state,'dying');assert.equal(lives,3);
+ assert.equal(e.state,'patrol');assert.equal(e.health,3);assert.equal(lives,2);
  // Blood items disappear and persist across life loss, then reset for a fresh game.
  setScene(fifthScene);enemies=[];const coin=collectibles[0],star=collectibles.find(i=>i.kind==='star');
  player.invincible=9999;
  for(const item of [coin,star]){Object.assign(player,{x:item.x-30,y:item.y-30,vx:0,vy:0});update();assert.equal(item.collected,true);}
  const count=coinCount;player.invincible=0;lives=3;loseLife();assert.equal(coinCount,count);assert.ok(coin.collected&&star.collected);
  // The lava and each upward spike are dangerous, without turning water into a platform.
- setScene(fifthScene);enemies=[];lives=3;Object.assign(player,{x:1000,y:720,vx:0,vy:8,invincible:99});
+ setScene(fifthScene);enemies=[];lives=3;Object.assign(player,{x:1000,y:720,vx:0,vy:8,invincible:0});
  update();assert.equal(lives,2);
  for(const spike of fifthSpikes.filter(s=>s.orientation!=='down')){
   setScene(fifthScene);enemies=[];lives=3;

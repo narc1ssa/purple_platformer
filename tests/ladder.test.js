@@ -64,9 +64,9 @@ fire('keyup','ArrowUp');
 place(ladder,ladder.bottom);fire('keydown','ArrowUp');update();let y=player.y;paused=true;update();assert.equal(player.y,y);
 paused=false;fire('keyup','ArrowUp');setScene(firstScene);assert.equal(player.climbing,null);
 assert.equal(firstScene.ladders,undefined);assert.equal(findLadder(-1),null);
-// Damage while climbing resets to spawn.
+// Damage while climbing leaves the hero in place and on the ladder.
 setScene(thirdScene);place(ladder,ladder.bottom);fire('keydown','ArrowUp');update();
-player.invincible=0;loseLife();assert.equal(player.climbing,null);assert.equal(player.x,thirdScene.spawnX);
+const beforeDamageX=player.x,beforeDamageY=player.y;player.invincible=0;loseLife();assert.equal(player.climbing,ladder);assert.equal(player.x,beforeDamageX);assert.equal(player.y,beforeDamageY);
 fire('keyup','ArrowUp');
 // Both keyboard aliases are released independently, including blur.
 fire('keydown','ArrowUp');fire('keydown','KeyW');fire('keyup','KeyW');assert.ok(upKeys.has('ArrowUp'));

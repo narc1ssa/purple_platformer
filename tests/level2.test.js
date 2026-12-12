@@ -49,7 +49,7 @@ const test = `
     update(); assert.ok(player.y + player.h > bridge.y);
   }
   Object.assign(player, {x: 500, y: 710, vx: 0, vy: 18, invincible: 100});
-  update(); assert.equal(lives, 1); assert.equal(player.x, secondScene.spawnX);
+  update(); assert.equal(lives, 2); assert.equal(player.invincible,99); assert.ok(player.onGround);
   assert.equal(currentScene, secondScene);
 
   // Restart returns to the first section and clears both sections' collectibles.

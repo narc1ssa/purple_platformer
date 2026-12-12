@@ -487,6 +487,7 @@ const totalCollectibles = scenes.reduce((total, scene) => total + scene.collecti
 let enemies = [];
 let projectiles = [];
 let bossProjectiles = [];
+let lastSafePosition = null;
 
 function makeEnemies() {
   return enemyDefs.map((def, i) => {
@@ -502,6 +503,8 @@ function makeEnemies() {
       dir: def.dir,
       speed: def.speed,
       visualHeight: def.visualHeight ?? 56,
+      ...(def.kind !== "boss" ? {health: ({mob3:2, mob4:2, mob5:3, mob6:3, mob7:3})[def.kind] ?? 1,
+        hitFlash: 0} : {}),
       ...(def.kind === "boss" ? {health: 3, maxHealth: 3, vy: 0, onGround: true,
         hitCooldown: 0, hitStun: 0, shotCooldown: 0, shotWindup: 0, turnTimer: 0, jumpDir: 0, airTicks: 0, airReverse: 0, dropDir: 0, dropActive: false, nav: null} : {}),
       platform: p,
@@ -585,23 +588,43 @@ function resetGame() {
   hideOverlay();
 }
 
-function loseLife(ignoreInvincibility = false) {
-  if (player.invincible > 0 && !ignoreInvincibility) return;
+function loseLife() {
+  if (ended || player.invincible > 0) return;
   lives -= 1;
   updateHud();
   if (lives <= 0) {
     ended = true;
     showOverlay("lose");
   } else {
-    player.x = player.spawnX;
-    player.y = player.spawnY;
-    player.vx = 0;
-    player.vy = 0;
-    player.climbing = null;
-    player.climbDirection = 0;
-    player.ladderGrabBlocked = false;
+    // Герой остаётся на месте и продолжает движение; защита длится 120 шагов (2 секунды).
     player.invincible = 120;
   }
+}
+
+// При падении в воду/лаву единственное исключение: вернуть на последнюю
+// безопасную опору, иначе продолжить игру за границами карты невозможно.
+function rememberSafePosition() {
+  if (!player.onGround || player.climbing) return;
+  const support = platforms.find(p => Math.abs(player.y + player.h - p.y) < 0.01 &&
+    player.x + player.w / 2 >= p.x && player.x + player.w / 2 <= p.x + p.w);
+  if (!support || (currentScene.spikes || []).some(s => s.orientation !== "down" &&
+      rectsOverlap(player, spikeHitbox(s))) || enemies.some(e => e.state === "patrol" && rectsOverlap(player, e))) return;
+  lastSafePosition = {platform: support, offset: player.x - support.x};
+}
+
+function rescueFromFall() {
+  if (lastSafePosition && platforms.includes(lastSafePosition.platform)) {
+    const p = lastSafePosition.platform;
+    player.x = Math.max(0, Math.min(W - player.w, p.x + lastSafePosition.offset));
+    player.y = p.y - player.h;
+    player.onGround = true;
+  } else {
+    player.x = player.spawnX;
+    player.y = player.spawnY;
+    player.onGround = false;
+  }
+  player.vx = 0; player.vy = 0;
+  player.climbing = null; player.climbDirection = 0; player.ladderGrabBlocked = false;
 }
 
 function togglePause() {
@@ -731,6 +754,7 @@ function dropThroughBridge() {
   if (!bridge) return false;
 
   // Ноги оказываются чуть ниже поверхности, поэтому при падении мост не ловит игрока снова.
+  rememberSafePosition();
   player.y += 1;
   player.vy = 1;
   player.onGround = false;
@@ -739,6 +763,7 @@ function dropThroughBridge() {
 
 function jump() {
   if (!paused && !ended && (player.onGround || player.climbing)) {
+    rememberSafePosition();
     if (player.climbing) player.ladderGrabBlocked = true;
     player.climbing = null;
     player.climbDirection = 0;
@@ -802,6 +827,14 @@ function attack() {
     vx: player.facing * 11,
     life: 55
   });
+}
+
+// Каждый кристалл или допустимый прыжок считается одним попаданием.
+function damageEnemy(enemy) {
+  if (enemy.state !== "patrol") return;
+  enemy.health--;
+  if (enemy.health <= 0) killEnemy(enemy);
+  else enemy.hitFlash = 12;
 }
 
 function killEnemy(enemy) {
@@ -1156,9 +1189,11 @@ function update() {
   // Проверяем после приземления, чтобы не задеть опоры у воды.
   const overWater = player.x + player.w > currentScene.waterLeft && player.x < currentScene.waterRight;
   if ((!player.onGround && overWater && player.y + player.h >= (currentScene.waterY ?? 810)) || player.y > H + 80) {
-    loseLife(true);
+    loseLife();
+    if (!ended) rescueFromFall();
     return;
   }
+  rememberSafePosition();
 
   // Фиолетовый портал возвращает к началу, сохраняя жизни и собранные предметы.
   if (currentScene.portal && rectsOverlap(player, currentScene.portal)) {
@@ -1177,6 +1212,7 @@ function update() {
   enemies.forEach(enemy => {
     if (enemy.state === "dead") return;
     enemy.animOffset++;
+    if (enemy.hitFlash > 0) enemy.hitFlash--;
     if (enemy.state === "dying") {
       enemy.deathTimer++;
       if (enemy.deathTimer > 48) enemy.state = "dead";
@@ -1198,8 +1234,8 @@ function update() {
     }
     if (rectsOverlap(player, enemy)) {
       const stomp = player.vy > 1 && (player.y + player.h - enemy.y) < 24;
-      if (stomp) {
-        killEnemy(enemy);
+      if (stomp && !["mob5", "mob6", "mob7"].includes(enemy.kind)) {
+        damageEnemy(enemy);
         player.vy = -11;
         player.onGround = false;
       } else {
@@ -1221,7 +1257,7 @@ function update() {
       const hit = { x: p.x - 11, y: p.y - 11, w: 22, h: 22 };
       if (rectsOverlap(hit, enemy)) {
         if (enemy.kind === "boss") hitBossFromBehind(enemy, p);
-        else killEnemy(enemy);
+        else damageEnemy(enemy);
         p.life = 0;
       }
     });
@@ -1500,6 +1536,7 @@ function setScene(scene) {
   enemies = makeEnemies();
   projectiles = [];
   bossProjectiles = [];
+  lastSafePosition = null;
   particles = [];
 }
 
@@ -1552,7 +1589,12 @@ function draw() {
     }
   });
 
-  enemies.forEach(drawEnemy);
+  enemies.forEach(enemy => {
+    ctx.save();
+    if (enemy.hitFlash > 0 && Math.floor(enemy.hitFlash / 3) % 2 === 0) ctx.globalAlpha = 0.45;
+    drawEnemy(enemy);
+    ctx.restore();
+  });
 
   projectiles.forEach(drawProjectile);
   bossProjectiles.forEach(p => {

@@ -32,7 +32,7 @@ const tests = `
   update(); assert.equal(coin.collected, true);
   const afterCollection=coinCount;
   Object.assign(player, {x: 580, y: 765, vx: 0, vy: 18, invincible: 100});
-  update(); assert.equal(lives, 1); assert.equal(coin.collected, true);
+  update(); assert.equal(lives, 2); assert.equal(coin.collected, true);
   assert.equal(coinCount, afterCollection); assert.equal(currentScene, thirdScene);
   // Low islands still catch the player before the water check.
   resetGame(); setScene(thirdScene);

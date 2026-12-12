@@ -33,13 +33,13 @@ const tests=`
  // Both enemies respond to projectiles and contact like other enemies.
  for(let n=0;n<2;n++){
    setScene(fourthScene);const e=enemies[n];
-   projectiles.push({x:e.x+e.w/2,y:e.y+e.h/2,vx:0,life:10});update();assert.equal(e.state,'dying');
+   for(let hit=1;hit<=2;hit++){projectiles.push({x:e.x+e.w/2,y:e.y+e.h/2,vx:0,life:10});update();assert.equal(e.health,2-hit);assert.equal(e.state,hit===2?'dying':'patrol');}
    draws.length=0;drawEnemy(e);assert.ok(draws[0]);
  }
  setScene(fourthScene);let e=enemies[0];player.invincible=0;lives=3;
- Object.assign(player,{x:e.x,y:e.y-player.h-2,vx:0,vy:8});update();assert.equal(e.state,'dying');assert.equal(lives,3);
- setScene(fourthScene);e=enemies[1];Object.assign(player,{x:e.x-60,y:e.y,vx:0,vy:0,invincible:0});
- update();assert.equal(lives,2);assert.equal(player.x,fourthScene.spawnX);
+ Object.assign(player,{x:e.x,y:e.y-player.h-2,vx:0,vy:8});update();assert.equal(e.state,'patrol');assert.equal(e.health,1);assert.equal(lives,3);
+ setScene(fourthScene);e=enemies[1];const contactX=e.x-60;Object.assign(player,{x:contactX,y:e.y,vx:0,vy:0,invincible:0});
+ update();assert.equal(lives,2);assert.equal(player.x,contactX);
  // A collectible disappears and progress survives a life loss.
  setScene(fourthScene);enemies=[];const c=collectibles[0];
  Object.assign(player,{x:c.x-30,y:c.y-30,vx:0,vy:0,invincible:0});update();assert.ok(c.collected);
@@ -51,7 +51,7 @@ const tests=`
    Object.assign(player,{x:s.x+s.w/2-player.w/2,y:spikeHitbox(s).y-player.h+1,vx:0,vy:0});update();assert.equal(lives,2);
  }
  setScene(fourthScene);enemies=[];lives=3;
- Object.assign(player,{x:700,y:790,vx:0,vy:18,invincible:10,onGround:false});update();assert.equal(lives,2);
+ Object.assign(player,{x:700,y:790,vx:0,vy:18,invincible:10,onGround:false});update();assert.equal(lives,3);
  // All bridges permit the existing drop command.
  for(const bridge of fourthBridges){
    setScene(fourthScene);enemies=[];player.invincible=10000;

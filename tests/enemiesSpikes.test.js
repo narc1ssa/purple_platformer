@@ -43,7 +43,7 @@ const tests = `
   resetGame(); setScene(thirdScene);
   const contact=enemies[0];
   Object.assign(player,{x:contact.x-60,y:contact.y,vx:0,vy:0,invincible:0});
-  update(); assert.equal(lives,2); assert.equal(player.x,thirdScene.spawnX);
+  update(); assert.equal(lives,2); assert.equal(player.x,contact.x+contact.speed-60);
 
   // Upward spikes deal exactly one heart and activate invulnerability.
   assert.equal(thirdSpikes.length, 6);
@@ -53,7 +53,7 @@ const tests = `
       y:spike.y+spike.h/2-player.h/2,vx:0,vy:0,invincible:0});
     putOnSpike(); update();
     assert.equal(lives,2,'spike did not deal damage: '+JSON.stringify(spike));
-    assert.equal(player.x,thirdScene.spawnX); assert.ok(player.invincible>0);
+    assert.equal(player.x,spike.x+spike.w/2-player.w/2); assert.ok(player.invincible>0);
     const inv=player.invincible;
     Object.assign(player,{x:spike.x+spike.w/2-player.w/2,
       y:spike.y+spike.h/2-player.h/2,vx:0,vy:0,invincible:inv});

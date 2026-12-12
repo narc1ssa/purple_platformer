@@ -69,14 +69,16 @@ const tests = `
   // The new enemy uses the same projectiles, stomps and contact damage as the others.
   setScene(thirdScene);enemy=enemies.find(e=>e.kind==='mob3');
   projectiles.push({x:enemy.x+enemy.w/2,y:enemy.y+enemy.h/2,vx:0,life:10});
-  update();assert.equal(enemy.state,'dying');
+  update();assert.equal(enemy.state,'patrol');assert.equal(enemy.health,1);
+  projectiles.push({x:enemy.x+enemy.w/2,y:enemy.y+enemy.h/2,vx:0,life:10});update();assert.equal(enemy.state,'dying');
   for(let i=0;i<50;i++)update();assert.equal(enemy.state,'dead');
   setScene(thirdScene);enemy=enemies.find(e=>e.kind==='mob3');
   Object.assign(player,{x:enemy.x,y:enemy.y-player.h-2,vx:0,vy:8,invincible:0});
-  update();assert.equal(enemy.state,'dying');assert.equal(lives,3);assert.ok(player.vy<0);
+  update();assert.equal(enemy.state,'patrol');assert.equal(enemy.health,1);assert.equal(lives,3);assert.ok(player.vy<0);
+  Object.assign(player,{x:enemy.x,y:enemy.y-player.h-2,vx:0,vy:8});update();assert.equal(enemy.state,'dying');
   setScene(thirdScene);enemy=enemies.find(e=>e.kind==='mob3');
   Object.assign(player,{x:enemy.x-60,y:enemy.y,vx:0,vy:0,invincible:0});
-  update();assert.equal(lives,2);assert.equal(player.x,thirdScene.spawnX);
+  update();assert.equal(lives,2);assert.equal(player.x,enemy.x-enemy.speed-60);
   resetGame();setScene(thirdScene);
   assert.equal(enemies.find(e=>e.kind==='mob3').state,'patrol');
 `;

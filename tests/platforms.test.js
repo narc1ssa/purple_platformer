@@ -65,7 +65,7 @@ const checks = `
   key('keydown', 'ArrowDown'); key('keydown', 'Space'); key('keyup', 'ArrowDown');
   for (let i = 0; i < 50 && lives === 3; i++) update();
   assert.equal(lives, 2);
-  assert.equal(player.x, player.spawnX);
+  assert.equal(player.x, 320); assert.equal(player.y+player.h,454);
 
   // A lower platform must still catch the player after the right bridge.
   resetGame(); enemies = [];
@@ -124,11 +124,11 @@ const checks = `
   assert.equal(player.y + player.h, 213);
   assert.equal(player.onGround, true);
 
-  // Water is not solid and costs a life, even during enemy-hit invincibility.
+  // Water rescues the hero, but cannot bypass the two-second invincibility.
   resetGame();
   Object.assign(player, {x: 300, y: 710, vy: 18, invincible: 100});
   update();
-  assert.equal(lives, 2);
+  assert.equal(lives, 3);
   assert.equal(player.x, player.spawnX);
   assert.equal(player.y, player.spawnY);
 
