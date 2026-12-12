@@ -15,7 +15,7 @@ const tests=`
  assert.equal(firstScene.collectibles[0].collected,true);assert.equal(ended,false);
  assert.equal(enemies.length,2);assert.equal(enemies[0].kind,'mob4');assert.equal(enemies[1].kind,'mob3');
  assert.equal(collectibles.length,12);assert.equal(totalCollectibles,59);
- draws.length=0;draw();assert.equal(draws[0],'sprites/level4_map.png');
+ draws.length=0;draw();assert.equal(draws[0],'уровень4.png?v=2');
  assert.equal(draws.filter(s=>s&&s.startsWith('sprites_icons/coin')).length,11);
  assert.ok(draws.some(s=>s&&s.startsWith('sprites/star_')));
  assert.ok(draws.some(s=>s&&s.startsWith('sprites/mob4_left_')));

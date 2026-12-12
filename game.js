@@ -2,13 +2,13 @@ const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
 
 const levelImage = new Image();
-levelImage.src = "уровень.png?v=2";
+levelImage.src = "уровень.png?v=3";
 const level2Image = new Image();
-level2Image.src = "уровень2.png";
+level2Image.src = "уровень2.png?v=2";
 const level3Image = new Image();
-level3Image.src = "уровень3.png?v=2";
+level3Image.src = "уровень3.png?v=3";
 const level4Image = new Image();
-level4Image.src = "sprites/level4_map.png";
+level4Image.src = "уровень4.png?v=2";
 const level5Image = new Image();
 level5Image.src = "уровень5.png?v=2";
 const level6Image = new Image();
