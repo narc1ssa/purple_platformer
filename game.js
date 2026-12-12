@@ -66,6 +66,7 @@ const mobFrames = {
   boss: { walk: loadFrames("boss_walk", 8), idle: loadFrames("boss_idle", 4), open: loadFrames("boss_open", 6) }
 };
 
+const bossBallFrames = loadFrames("boss_ball", 3);
 const starFrames = loadFrames("star", 32);
 const bloodStarFrames = loadFrames("star_blood", 24);
 const bloodCoinFrames = loadFrames("coin_blood", 16);
@@ -473,7 +474,7 @@ const sixthCollectibles = [
   {x:696,y:321,kind:"star",collected:false}
 ];
 const sixthEnemyDefs = [
-  {kind:"boss",platformId:"finish",startX:1200,dir:-1,speed:3.8,w:112,h:96,visualHeight:112}
+  {kind:"boss",platformId:"finish",startX:1200,dir:-1,speed:1.9,w:112,h:96,visualHeight:112}
 ];
 const sixthScene = {image:level6Image,platforms:sixthPlatforms,
   bridges:[{x:300,y:560,w:215}],collectibles:sixthCollectibles,enemyDefs:sixthEnemyDefs,
@@ -485,6 +486,7 @@ const totalCollectibles = scenes.reduce((total, scene) => total + scene.collecti
 
 let enemies = [];
 let projectiles = [];
+let bossProjectiles = [];
 
 function makeEnemies() {
   return enemyDefs.map((def, i) => {
@@ -501,7 +503,7 @@ function makeEnemies() {
       speed: def.speed,
       visualHeight: def.visualHeight ?? 56,
       ...(def.kind === "boss" ? {health: 3, maxHealth: 3, vy: 0, onGround: true,
-        hitCooldown: 0, hitStun: 0, turnTimer: 0, jumpDir: 0, airTicks: 0, airReverse: 0, dropDir: 0, dropActive: false, nav: null} : {}),
+        hitCooldown: 0, hitStun: 0, shotCooldown: 0, shotWindup: 0, turnTimer: 0, jumpDir: 0, airTicks: 0, airReverse: 0, dropDir: 0, dropActive: false, nav: null} : {}),
       platform: p,
       state: "patrol", // patrol | dying | dead
       deathTimer: 0,
@@ -806,6 +808,7 @@ function killEnemy(enemy) {
   if (enemy.state !== "patrol") return;
   enemy.state = "dying";
   enemy.deathTimer = 0;
+  if (enemy.kind === "boss") bossProjectiles = [];
   const color = enemy.kind === "mob1" ? "#5ec8ff" : enemy.kind === "mob3" ? "#b94dcc" : "#ff8fb5";
   for (let i = 0; i < 14; i++) {
     particles.push({
@@ -1017,6 +1020,70 @@ function updateBoss(boss) {
   }
 }
 
+// Платформы перекрывают обзор и полёт шара, даже при диагональном выстреле.
+function crossesPlatform(x1, y1, x2, y2) {
+  if (y1 === y2) return false;
+  return platforms.some(p => {
+    const t = (p.y - y1) / (y2 - y1);
+    if (t < 0 || t > 1) return false;
+    const x = x1 + (x2 - x1) * t;
+    return x >= p.x && x <= p.x + p.w;
+  });
+}
+
+function bossSeesPlayer(boss) {
+  const x = boss.x + boss.w / 2 + boss.dir * boss.w / 2;
+  const y = boss.y + boss.h * 0.4;
+  const targetX = player.x + player.w / 2, targetY = player.y + player.h / 2;
+  return (targetX - x) * boss.dir > 0 && !crossesPlatform(x, y, targetX, targetY);
+}
+
+function updateBossAttack(boss) {
+  if (boss.shotCooldown > 0) boss.shotCooldown--;
+  if (boss.hitStun || !bossSeesPlayer(boss)) { boss.shotWindup = 0; return; }
+  if (boss.shotCooldown > 0) return;
+  boss.shotWindup++;
+  if (boss.shotWindup < 30) return;
+  const x = boss.x + boss.w / 2 + boss.dir * boss.w / 2;
+  const y = boss.y + boss.h * 0.4;
+  const dx = player.x + player.w / 2 - x, dy = player.y + player.h / 2 - y;
+  const distance = Math.hypot(dx, dy);
+  bossProjectiles.push({x, y, vx: dx / distance * 7, vy: dy / distance * 7, life: 260});
+  boss.shotCooldown = 120;
+  boss.shotWindup = 0;
+}
+
+// Отрезок движения против расширенного прямоугольника: быстрый шар не пролетит сквозь героя.
+function segmentHitsRect(x1, y1, x2, y2, rect, radius) {
+  let start = 0, end = 1;
+  for (const [origin, delta, min, max] of [
+    [x1, x2 - x1, rect.x - radius, rect.x + rect.w + radius],
+    [y1, y2 - y1, rect.y - radius, rect.y + rect.h + radius]
+  ]) {
+    if (delta === 0) { if (origin < min || origin > max) return false; continue; }
+    let a = (min - origin) / delta, b = (max - origin) / delta;
+    if (a > b) [a, b] = [b, a];
+    start = Math.max(start, a); end = Math.min(end, b);
+    if (start > end) return false;
+  }
+  return true;
+}
+
+function updateBossProjectiles() {
+  for (const p of bossProjectiles) {
+    const x = p.x, y = p.y;
+    p.x += p.vx; p.y += p.vy; p.life--;
+    if (crossesPlatform(x, y, p.x, p.y)) { p.life = 0; continue; }
+    if (segmentHitsRect(x, y, p.x, p.y, player, 14)) {
+      p.life = 0;
+      loseLife();
+      if (ended) break;
+    }
+  }
+  bossProjectiles = bossProjectiles.filter(p => p.life > 0 &&
+    p.x > -40 && p.x < W + 40 && p.y > -40 && p.y < H + 40);
+}
+
 function hitBossFromBehind(boss, projectile) {
   if (boss.hitCooldown > 0) return false;
   const before = projectile.x - projectile.vx;
@@ -1116,6 +1183,7 @@ function update() {
     }
     if (enemy.kind === "boss") {
       updateBoss(enemy);
+      updateBossAttack(enemy);
       if (rectsOverlap(player, enemy)) loseLife(); // прыжком сверху босса не победить
       return;
     }
@@ -1138,6 +1206,10 @@ function update() {
       }
     }
   });
+
+  if (ended) return;
+  updateBossProjectiles();
+  if (ended) return;
 
   // Снаряды кристалла: летят по направлению взгляда героя.
   projectiles.forEach(p => {
@@ -1321,7 +1393,7 @@ function drawEnemy(enemy) {
   const mob3Flip = enemy.kind === "mob3" && enemy.dir === -1;
 
   if (enemy.kind === "boss") {
-    const frames = enemy.state === "dying" || enemy.hitStun > 0 ? set.open
+    const frames = enemy.state === "dying" || enemy.hitStun > 0 || enemy.shotWindup > 0 ? set.open
       : Math.abs(enemy.vx ?? 0) > 0.1 || !enemy.onGround ? set.walk : set.idle;
     const index = enemy.state === "dying" ? Math.min(frames.length - 1, Math.floor(enemy.deathTimer / 8))
       : Math.floor(enemy.animOffset / 8) % frames.length;
@@ -1426,6 +1498,7 @@ function setScene(scene) {
   player.attackCooldown = 0;
   enemies = makeEnemies();
   projectiles = [];
+  bossProjectiles = [];
   particles = [];
 }
 
@@ -1481,6 +1554,10 @@ function draw() {
   enemies.forEach(drawEnemy);
 
   projectiles.forEach(drawProjectile);
+  bossProjectiles.forEach(p => {
+    const image = bossBallFrames[Math.floor(frame / 7) % bossBallFrames.length];
+    drawFrameBottomCenter(image, p.x, p.y + 18, 36, p.vx < 0);
+  });
 
   particles.forEach(p => {
     ctx.globalAlpha = Math.min(1, p.life / 20);

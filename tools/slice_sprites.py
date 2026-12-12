@@ -347,6 +347,9 @@ def slice_boss():
     frames = row_components(img, 230, 470, 6)
     if len(frames) != 6: raise ValueError("Неверное число кадров boss_open")
     save_set(frames, "boss_open")
+    # Отдельные красные шары из нижней строки листа.
+    balls = [img.crop((x0, 810, x1, 910)) for x0, x1 in [(15, 120), (125, 230), (235, 345)]]
+    save_set(balls, "boss_ball")
 
 
 # ---------------------------------------------------------------- star

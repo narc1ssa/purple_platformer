@@ -16,7 +16,7 @@ const tests=`
  assert.equal(lives,2);assert.equal(coinCount,1);assert.ok(fifthScene.collectibles[0].collected);
  assert.equal(sixthScene.collectibles.length,3);assert.equal(totalCollectibles,59);
  assert.equal(enemies.length,1);let boss=enemies[0];assert.equal(boss.kind,'boss');
- assert.equal(boss.health,3);assert.equal(boss.maxHealth,3);
+ assert.equal(boss.health,3);assert.equal(boss.maxHealth,3);assert.equal(boss.speed,1.9);
  assert.equal(boss.w,112);assert.equal(boss.h,96);assert.equal(boss.visualHeight,112);
  assert.equal(mobFrames.boss.walk.length,8);assert.equal(mobFrames.boss.open.length,6);assert.equal(mobFrames.boss.idle.length,4);
  draws.length=0;draw();assert.equal(draws[0],'sprites/level6_map.png');
@@ -45,10 +45,10 @@ const tests=`
  // The same pursuit runs inside the live game update, in both directions.
  setScene(sixthScene);boss=enemies[0];
  Object.assign(player,{x:100,y:500-player.h,vx:0,vy:0,onGround:true,invincible:10000});
- for(let i=0;i<700;i++)update();
+ for(let i=0;i<1600;i++)update();
  assert.equal(boss.platform.id,'start');assert.ok(Math.abs(boss.x+boss.w/2-(player.x+player.w/2))<100);
  Object.assign(player,{x:1400,y:530-player.h,vx:0,vy:0,onGround:true,invincible:10000});
- for(let i=0;i<900;i++)update();
+ for(let i=0;i<1800;i++)update();
  assert.equal(boss.platform.id,'finish');assert.ok(Math.abs(boss.x+boss.w/2-(player.x+player.w/2))<100);
  assert.equal(lives,2);
  // Front-side projectile hits and standing on top never damage the boss.
