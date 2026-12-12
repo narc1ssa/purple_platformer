@@ -27,7 +27,11 @@ const tests = `
 vm.runInNewContext(fs.readFileSync('game.js','utf8')+'\n'+tests,env);
 const html=fs.readFileSync('index.html','utf8');
 assert.match(html,/<button class="pause-button" id="pauseButton" type="button" aria-label="Пауза"><img src="pause\.png" alt="" \/><\/button>/);
-assert.ok(html.includes('styles.css?v=5'));assert.ok(html.includes('game.js?v=28'));
+assert.ok(html.includes('styles.css?v=6'));assert.ok(html.includes('game.js?v=28'));
+// The visible image is 60% in each dimension; the larger button remains easy to tap.
+const css=fs.readFileSync('styles.css','utf8');
+assert.match(css,/\.pause-button img\s*\{[^}]*width:\s*60%;[^}]*height:\s*60%;/s);
+assert.match(css,/\.pause-button\s*\{[^}]*width:\s*clamp\(58px,\s*7vw,\s*82px\)/s);
 for(const [name,width,height] of [['уровень.png',1693,929],['уровень2.png',1692,930],
  ['уровень3.png',1692,930],['уровень4.png',1692,929],['pause.png',116,96]]) {
  const data=fs.readFileSync(name);assert.equal(data.readUInt32BE(16),width);assert.equal(data.readUInt32BE(20),height);

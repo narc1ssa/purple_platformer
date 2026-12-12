@@ -41,5 +41,5 @@ assert.match(css,/width:\s*clamp\(90px,\s*12vw,\s*170px\)/);
 assert.match(css,/max-width:\s*calc\(50vw - 42px\)/);
 assert.match(css,/gap:\s*clamp\(1px,\s*0\.25vw,\s*4px\)/);
 assert.match(css,/font-size:\s*clamp\(9px,\s*1\.6vw,\s*21px\)/);
-assert.ok(html.includes('styles.css?v=5'));
+assert.ok(html.includes('styles.css?v=6'));
 console.log('Score HUD: original artwork, live lives, collectibles, accessibility and reset verified.');
