@@ -85,7 +85,7 @@ const W = 1693;
 const H = 929;
 
 // Границы белых прямоугольников из «платформы.png» (координаты 1693×929).
-// Платформы и ящик односторонние: сквозь них можно проходить сбоку и снизу.
+// Верхние границы платформ; боковые грани каменных островков задаются отдельно.
 let platforms = [
   { id: "start", x: 0, y: 438, w: 268 },
   { id: "main", x: 263, y: 454, w: 617 },
@@ -489,6 +489,66 @@ const sixthScene = {image:level6Image,platforms:sixthPlatforms,
   bridges:[{x:300,y:560,w:215}],collectibles:sixthCollectibles,enemyDefs:sixthEnemyDefs,
   spikes:sixthSpikes,waterfalls:[],itemStyle:"blood",requiresBossDefeated:true,
   spawnX:65,spawnY:418,waterLeft:300,waterRight:1693,waterY:825};
+// Боковые грани островов. Высота задаёт видимую каменную часть у края;
+// мосты, ящики и движущиеся платформы сюда не входят и остаются проходимыми сбоку.
+// Для соседних частей одного острова внутренние грани отключены.
+function markIslandSides(list, definitions) {
+  for (const [id, depth, options = {}] of definitions) {
+    const p = list.find(platform => platform.id === id);
+    if (!p) throw new Error(`Не найдена платформа ${id}`);
+    p.islandSides = {depth, ...options};
+  }
+}
+markIslandSides(firstScene.platforms, [
+  ["start", 260], ["main", 150, {leftX:450}], ["upperLeft", 90], ["upperMiddle", 90],
+  ["upperRight", 90], ["upperStep", 70], ["finish", 360], ["middleStep", 100],
+  ["rightStep", 75], ["center", 130], ["waterfallStep", 65], ["leftUpperStep", 60],
+  ["leftLowerStep", 70], ["leftLedge", 140], ["rightLedge", 120],
+  ["lowerRight", 100], ["lowerMiddle", 90], ["lowerIsland", 80], ["rightLowerStep", 75]
+]);
+markIslandSides(secondPlatforms, [
+  ["start", 210], ["leftIsland", 115], ["upperLeft", 80], ["upperMiddle", 85],
+  ["centerLow", 60], ["center", 135], ["upperRight", 95], ["rightIsland", 135],
+  ["mushroom", 90], ["rightStep", 95], ["finish", 230], ["leftLedge", 135],
+  ["waterfallLedge", 95], ["lowerLeftLedge", 150], ["lowerLeft", 95],
+  ["lowerMiddle", 95], ["lowerRight", 100, {right:false}],
+  ["lowerRight2", 100, {left:false}], ["rightLedge", 160]
+]);
+markIslandSides(thirdPlatforms, [
+  ["start", 200], ["leftStep", 70], ["leftUpper", 95], ["flowerIsland", 70],
+  ["highLeft", 90], ["upperMiddle", 100], ["crystalIsland", 95],
+  ["upperTall", 150, {right:false}], ["upperRight", 110], ["rightUpperStep", 80], ["finish", 160],
+  ["rightHighStep", 80], ["center", 140], ["centerLow", 110], ["rightIsland", 130],
+  ["rightLedge", 190], ["leftLedge", 120], ["waterfallLeft", 90],
+  ["lowerLeftStep", 90], ["lowerIsland", 95], ["bottomLeft", 100],
+  ["bottomSlime", 95], ["bottomWaterfall", 65], ["bottomCenter", 100],
+  ["bottomCoin1", 65], ["bottomCoin2", 65], ["bottomStep", 75],
+  ["bottomRightStep", 65], ["rightLower", 110, {right:false}], ["rightBottom", 170], ["leftBottomLedge", 150]
+]);
+markIslandSides(fourthPlatforms, [
+  ["start", 220], ["highLeft", 100], ["highMain", 140], ["highSpikes", 80],
+  ["upperIsland", 110], ["starIsland", 80], ["midRight", 90], ["finish", 220],
+  ["flagLedge", 150], ["leftLower", 110], ["lowerCenter", 130], ["rightLower", 120],
+  ["rightLedge", 120], ["midStep", 75], ["leftStep", 120], ["leftBottom", 160],
+  ["lowLeft", 110], ["lowSpikes1", 100], ["lowIsland", 90], ["lowSpikes2", 95],
+  ["rightStep", 75], ["rightBottom", 110], ["bottomRight", 100]
+]);
+markIslandSides(fifthPlatforms, [
+  ["start", 160], ["startStep", 120], ["middleLeft", 145], ["leftMidIsland", 80],
+  ["leftLadderTop", 110], ["highLeft", 130], ["upperLeftCorner", 110], ["upperLeftLow", 110],
+  ["topRock1", 65], ["topRock2", 65], ["highStep", 75], ["topSpikes", 75],
+  ["topMiddle", 110], ["middleIsland", 95], ["upperCenter", 125], ["center", 120],
+  ["bridgeStep", 65], ["midRight", 110], ["rightMiddle", 120], ["rightUpper", 135],
+  ["upperSmall", 70], ["finish", 190], ["highSpikeIsland", 100], ["lowBoss", 130],
+  ["lowerMiddle", 110], ["lowerLeft", 150], ["bottomLadder", 100], ["bottomMiddle", 90],
+  ["bottomRight", 110], ["rightBottom", 100], ["rightEdge", 100]
+]);
+markIslandSides(sixthPlatforms, [
+  ["start", 180], ["leftIsland", 130], ["finish", 170], ["upperLeft", 90],
+  ["upperMiddle", 90], ["upperStep", 90], ["lowerLeft", 100], ["lowerSpikeLeft", 100],
+  ["lowerSpikeMiddle", 100], ["lowerSpikeRight", 100], ["lowerRight", 100]
+]);
+
 const scenes = [firstScene, secondScene, thirdScene, fourthScene, fifthScene, sixthScene];
 let currentScene = firstScene;
 const totalCollectibles = scenes.reduce((total, scene) => total + scene.collectibles.length, 0);
@@ -1167,6 +1227,31 @@ function spikeHitbox(spike) {
     w: spike.w * 0.9, h: spike.h * 0.9 };
 }
 
+// Горизонтальное столкновение только с внешней гранью острова. Ящики и мосты
+// остаются односторонними, а пройти под островом ниже его каменного края можно.
+function resolveIslandSides(previousX, nextY) {
+  const dx = player.x - previousX;
+  if (!dx) return;
+  let limit = player.x;
+  for (const p of platforms) {
+    const sides = p.islandSides;
+    if (!sides) continue;
+    const movingRight = dx > 0;
+    if (movingRight ? sides.left === false : sides.right === false) continue;
+    const edge = movingRight ? (sides.leftX ?? p.x) : (sides.rightX ?? p.x + p.w);
+    const start = movingRight ? previousX + player.w : previousX;
+    const end = start + dx;
+    if (movingRight ? !(start <= edge && end > edge) : !(start >= edge && end < edge)) continue;
+    // Проверяем высоту ног в момент пересечения грани, а не только в конце кадра.
+    // Это оставляет возможность запрыгнуть сверху или пройти ниже края острова.
+    const t = (edge - start) / dx;
+    const feet = player.y + player.h + (nextY - player.y) * t;
+    if (player.y + player.h <= p.y || feet <= p.y || feet >= p.y + sides.depth) continue;
+    limit = movingRight ? Math.min(limit, edge - player.w) : Math.max(limit, edge);
+  }
+  if (limit !== player.x) { player.x = limit; player.vx = 0; }
+}
+
 function update() {
   if (paused || ended) return;
 
@@ -1189,7 +1274,9 @@ function update() {
   if (!updateClimbing()) {
     player.vy += 0.72;
     if (player.vy > 18) player.vy = 18;
+    const previousX = player.x;
     player.x += player.vx;
+    resolveIslandSides(previousX, player.y + player.vy);
     const previousBottom = player.y + player.h;
     player.y += player.vy;
     player.onGround = false;

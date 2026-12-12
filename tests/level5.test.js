@@ -83,13 +83,15 @@ const tests=`
  go(160);stop();hop(245);assert.equal(player.y+player.h,425);
  hop(375);assert.equal(player.y+player.h,400);
  go(510);stop();hop(710);assert.equal(player.y+player.h,310);
- go(820);stop();assert.equal(player.y+player.h,435);
+ // The upper island now has a solid side: jump onto it instead of walking through.
+ hop(820);assert.equal(player.y+player.h,265);
+ // Descend the existing ladder to the central route.
+ go(925);stop();downKeys.add('KeyS');for(let i=0;i<90;i++)update();downKeys.clear();assert.equal(player.y+player.h,435);
  go(1020);stop();go(1120);stop();assert.equal(player.y+player.h,475);
  hop(1220);assert.equal(player.y+player.h,420);
  hop(1410);assert.equal(player.y+player.h,230);
- go(1498);stop();assert.equal(player.y+player.h,370);
- upKeys.add('KeyW');for(let i=0;i<90;i++)update();upKeys.clear();
- assert.equal(player.y+player.h,180);assert.ok(player.onGround);go(1640);
+ // The finish island also has a solid side, so jump up to its top.
+ hop(1480);assert.equal(player.y+player.h,180);go(1640);
  assert.equal(currentScene,sixthScene);assert.equal(ended,false);assert.equal(lives,3);
  resetGame();assert.equal(currentScene,firstScene);assert.equal(coin.collected,false);assert.equal(star.collected,false);
 `;
