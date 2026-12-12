@@ -10,7 +10,7 @@ level3Image.src = "уровень3.png?v=3";
 const level4Image = new Image();
 level4Image.src = "уровень4.png?v=2";
 const level5Image = new Image();
-level5Image.src = "уровень5.png?v=2";
+level5Image.src = "уровень5.png?v=3";
 const level6Image = new Image();
 level6Image.src = "sprites/level6_map.png";
 
