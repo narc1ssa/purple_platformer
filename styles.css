@@ -147,6 +147,11 @@ body {
   pointer-events: none;
 }
 
+/* Экранные кнопки скрыты на всех устройствах; клавиатура остаётся активной. */
+.touch-controls[hidden] {
+  display: none;
+}
+
 .move-controls {
   display: flex;
   gap: clamp(10px, 2vw, 24px);
