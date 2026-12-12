@@ -52,10 +52,10 @@ const tests=`
  player.invincible=9999;
  for(const item of [coin,star]){Object.assign(player,{x:item.x-30,y:item.y-30,vx:0,vy:0});update();assert.equal(item.collected,true);}
  const count=coinCount;player.invincible=0;lives=3;loseLife();assert.equal(coinCount,count);assert.ok(coin.collected&&star.collected);
- // The lava and each spike are dangerous, without turning water into a platform.
+ // The lava and each upward spike are dangerous, without turning water into a platform.
  setScene(fifthScene);enemies=[];lives=3;Object.assign(player,{x:1000,y:720,vx:0,vy:8,invincible:99});
  update();assert.equal(lives,2);
- for(const spike of fifthSpikes){
+ for(const spike of fifthSpikes.filter(s=>s.orientation!=='down')){
   setScene(fifthScene);enemies=[];lives=3;
   Object.assign(player,{x:spike.x+spike.w/2-player.w/2,y:spikeHitbox(spike).y-player.h+1,vx:0,vy:0,invincible:0});update();
   assert.equal(lives,2);assert.ok(player.invincible>0);

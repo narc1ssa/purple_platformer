@@ -38,12 +38,42 @@ const tests = `
   // Exercise the real physics update: overlap only with the old left edge is safe,
   // crossing the new boundary deals exactly one heart and grants invulnerability.
   resetGame();setScene(thirdScene);enemies=[];
-  const spike=thirdSpikes[0], hit=spikeHitbox(spike);
+  const spike=thirdSpikes.find(s=>s.orientation!=='down'), hit=spikeHitbox(spike);
   const position=(x,invincible=0)=>Object.assign(player,{x,y:hit.y+hit.h/2-player.h/2,
     vx:0,vy:0,invincible,onGround:false});
   position(hit.x-player.w-0.01);update();assert.equal(lives,3);
   position(hit.x-player.w+0.01);update();assert.equal(lives,2);assert.ok(player.invincible>0);
   const inv=player.invincible;position(hit.x-player.w+0.01,inv);update();assert.equal(lives,2);
+  // Every downward-facing group remains visible but does not hurt on overlap,
+  // regardless of which part of the player enters it, across all scenes.
+  for (const [scene, expected] of [[thirdScene,3],[fourthScene,3],[fifthScene,3],[sixthScene,2]]) {
+    const harmless=scene.spikes.filter(s=>s.orientation==='down');
+    assert.equal(harmless.length,expected);
+    for (const s of harmless) {
+      resetGame();setScene(scene);enemies=[];
+      const hit=spikeHitbox(s);
+      Object.assign(player,{x:hit.x+hit.w/2-player.w/2,y:hit.y+hit.h/2-player.h/2,
+        vx:0,vy:0,invincible:0,onGround:false});
+      assert.ok(rectsOverlap(player,hit));
+      update();assert.equal(lives,3,'downward spikes caused damage: '+JSON.stringify(s));
+      assert.equal(player.invincible,0);
+    }
+  }
+  // Upward-facing spikes still cost exactly one heart, including in the boss level.
+  // Isolate spike damage from lava when a hazard is very low on the map.
+  for (const scene of [thirdScene,fourthScene,fifthScene,sixthScene]) {
+    const waterY=scene.waterY;
+    scene.waterY=H+500;
+    for (const s of scene.spikes.filter(s=>s.orientation!=='down' && s.kind!=='crusher')) {
+      resetGame();setScene(scene);enemies=[];
+      const hit=spikeHitbox(s);
+      Object.assign(player,{x:hit.x+hit.w/2-player.w/2,y:hit.y+hit.h/2-player.h/2,
+        vx:0,vy:0,invincible:0,onGround:false});
+      update();assert.equal(lives,2,'upward spikes failed to hurt: '+JSON.stringify(s));
+      assert.ok(player.invincible>0);
+    }
+    scene.waterY=waterY;
+  }
   // Stone crusher remains dangerous all the way to its original outer edge.
   resetGame();setScene(fourthScene);enemies=[];
   const crusher=fourthSpikes.find(s=>s.kind==='crusher');assert.ok(crusher);
@@ -51,4 +81,4 @@ const tests = `
   update();assert.equal(lives,2);
 `;
 vm.runInNewContext(fs.readFileSync('game.js','utf8')+'\n'+tests,env);
-console.log('All spike hitboxes shrink 10% around their centers; damage and other hazards verified.');
+console.log('Downward spikes are harmless; upward spikes, hitboxes and other hazards verified.');

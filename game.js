@@ -285,12 +285,12 @@ const thirdEnemyDefs = [
   { kind: "mob3", platformId: "center", startX: 680, dir: 1, speed: 1.1, w: 96, h: 70, visualHeight: 74 }
 ];
 
-// Хитбоксы шипов: учитываем как наконечники сверху, так и шипы под островами.
+// Шипы, обращённые вниз, отмечены отдельно и не наносят урон.
 const thirdSpikes = [
-  { x: 1024, y: 334, w: 194, h: 28 }, // нижняя сторона верхнего острова
-  { x: 985, y: 615, w: 120, h: 26 }, // нижняя сторона центрального острова
+  { x: 1024, y: 334, w: 194, h: 28, orientation: "down" }, // нижняя сторона верхнего острова
+  { x: 985, y: 615, w: 120, h: 26, orientation: "down" }, // нижняя сторона центрального острова
   { x: 1281, y: 624, w: 62, h: 24 }, // верхний край правого нижнего острова
-  { x: 1320, y: 735, w: 96, h: 28 }, // нижняя сторона правого острова
+  { x: 1320, y: 735, w: 96, h: 28, orientation: "down" }, // нижняя сторона правого острова
   { x: 1483, y: 694, w: 58, h: 27 }, // слева от нижнего ящика
   { x: 1587, y: 694, w: 58, h: 27 } // справа от нижнего ящика
 ];
@@ -353,9 +353,9 @@ const fourthEnemyDefs = [
   { kind: "mob3", platformId: "leftLower", startX: 500, dir: 1, speed: 1.1, w: 96, h: 70, visualHeight: 74 }
 ];
 const fourthSpikes = [
-  { x: 836, y: 310, w: 105, h: 53 }, { x: 852, y: 426, w: 72, h: 49 },
-  { x: 977, y: 337, w: 93, h: 55 },
-  { x: 897, y: 510, w: 68, h: 49 }, { x: 722, y: 650, w: 162, h: 50 },
+  { x: 836, y: 310, w: 105, h: 53 }, { x: 852, y: 426, w: 72, h: 49, orientation: "down" },
+  { x: 977, y: 337, w: 93, h: 55, orientation: "down" },
+  { x: 897, y: 510, w: 68, h: 49 }, { x: 722, y: 650, w: 162, h: 50, orientation: "down" },
   { x: 758, y: 743, w: 115, h: 35 }, { x: 1125, y: 748, w: 80, h: 31 },
   { x: 1255, y: 782, w: 98, h: 40 },
   { x: 1042, y: 565, w: 80, h: 98, kind: "crusher" } // каменный противник на цепи — не шипы
@@ -439,8 +439,8 @@ const fifthSpikes = [
   {x:1060,y:232,w:62,h:30}, {x:1335,y:390,w:27,h:28},
   {x:930,y:620,w:48,h:33}, {x:535,y:76,w:70,h:23},
   {x:1080,y:50,w:225,h:29},
-  {x:780,y:473,w:170,h:55}, {x:1000,y:304,w:35,h:48},
-  {x:1280,y:620,w:175,h:60}
+  {x:780,y:473,w:170,h:55,orientation:"down"}, {x:1000,y:304,w:35,h:48,orientation:"down"},
+  {x:1280,y:620,w:175,h:60,orientation:"down"}
 ];
 const fifthScene = {image:level5Image,platforms:fifthPlatforms,bridges:fifthBridges,
   collectibles:fifthCollectibles,enemyDefs:fifthEnemyDefs,spikes:fifthSpikes,
@@ -466,7 +466,7 @@ const sixthPlatforms = [
 const sixthSpikes = [
   {x:150,y:700,w:180,h:48}, {x:470,y:725,w:490,h:57},
   {x:1135,y:715,w:190,h:58}, {x:1490,y:740,w:120,h:47},
-  {x:985,y:700,w:125,h:50}, {x:1365,y:720,w:130,h:45}
+  {x:985,y:700,w:125,h:50,orientation:"down"}, {x:1365,y:720,w:130,h:45,orientation:"down"}
 ];
 const sixthCollectibles = [
   {x:563,y:327,kind:"coin",collected:false},
@@ -1166,8 +1166,9 @@ function update() {
     return;
   }
 
-  // При касании шипов теряется одно сердце, как и при встрече с врагом.
-  if (player.invincible <= 0 && (currentScene.spikes || []).some(spike => rectsOverlap(player, spikeHitbox(spike)))) {
+  // Шипы снизу островов безопасны; остальные опасности снимают сердце.
+  if (player.invincible <= 0 && (currentScene.spikes || []).some(spike =>
+    spike.orientation !== "down" && rectsOverlap(player, spikeHitbox(spike)))) {
     loseLife();
     return;
   }

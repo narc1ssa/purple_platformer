@@ -45,9 +45,9 @@ const tests = `
   Object.assign(player,{x:contact.x-60,y:contact.y,vx:0,vy:0,invincible:0});
   update(); assert.equal(lives,2); assert.equal(player.x,thirdScene.spawnX);
 
-  // Every visible spike group deals exactly one heart and activates invulnerability.
+  // Upward spikes deal exactly one heart and activate invulnerability.
   assert.equal(thirdSpikes.length, 6);
-  for(const spike of thirdSpikes){
+  for(const spike of thirdSpikes.filter(s=>s.orientation!=='down')){
     resetGame(); setScene(thirdScene); enemies=[];
     const putOnSpike=()=>Object.assign(player,{x:spike.x+spike.w/2-player.w/2,
       y:spike.y+spike.h/2-player.h/2,vx:0,vy:0,invincible:0});
@@ -63,7 +63,7 @@ const tests = `
   }
   // Merely being beside spikes is safe; other scenes have no spike hazards.
   resetGame(); setScene(thirdScene); enemies=[];
-  const spike=thirdSpikes[0];
+  const spike=thirdSpikes.find(s=>s.orientation!=='down');
   Object.assign(player,{x:spike.x-player.w-1,y:spike.y-player.h/2,vx:0,vy:0,invincible:0});
   update();assert.equal(lives,3);
   resetGame();setScene(firstScene);enemies=[];

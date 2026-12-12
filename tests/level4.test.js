@@ -44,8 +44,8 @@ const tests=`
  setScene(fourthScene);enemies=[];const c=collectibles[0];
  Object.assign(player,{x:c.x-30,y:c.y-30,vx:0,vy:0,invincible:0});update();assert.ok(c.collected);
  const count=coinCount;loseLife();assert.ok(c.collected);assert.equal(coinCount,count);
- // Water and each spike deal a single heart and use invulnerability.
- for(const s of fourthSpikes){
+ // Water and each upward spike deal a single heart and use invulnerability.
+ for(const s of fourthSpikes.filter(s=>s.orientation!=='down')){
    setScene(fourthScene);enemies=[];lives=3;Object.assign(player,{x:s.x+s.w/2-player.w/2,y:spikeHitbox(s).y-player.h+1,vx:0,vy:0,invincible:0});
    update();assert.equal(lives,2);assert.ok(player.invincible>0);
    Object.assign(player,{x:s.x+s.w/2-player.w/2,y:spikeHitbox(s).y-player.h+1,vx:0,vy:0});update();assert.equal(lives,2);
