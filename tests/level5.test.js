@@ -10,7 +10,7 @@ const env={document:{getElementById:id=>els[id] ||= el()},window:{addEventListen
  requestAnimationFrame:noop,assert,draws,transforms,console};
 const tests=`
  resetGame();setScene(fourthScene);lives=2;coinCount=1;fourthScene.collectibles[0].collected=true;
- Object.assign(player,{x:fourthScene.exit.x,y:205-player.h,vx:0,vy:0,onGround:true});update();
+ Object.assign(player,{x:fourthScene.exit.x,y:207-player.h,vx:0,vy:0,onGround:true});update();
  assert.equal(currentScene,fifthScene);assert.equal(ended,false);assert.equal(lives,2);assert.equal(coinCount,1);
  assert.equal(player.x,65);assert.equal(player.y,468);assert.equal(fifthScene.collectibles.length,12);
  assert.equal(enemies.length,4);assert.deepEqual(Array.from(enemies,e=>e.kind),['mob5','mob5','mob7','mob6']);

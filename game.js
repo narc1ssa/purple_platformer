@@ -315,44 +315,44 @@ const thirdScene = { image: level3Image, platforms: thirdPlatforms,
   ladders: thirdLadders, spikes: thirdSpikes, waterfalls: thirdWaterfalls,
   spawnX: 65, spawnY: 296, waterLeft: 165, waterRight: 1475, waterY: 850 };
 // Четвёртый участок: поверхности нанесены по видимым островам, мостам и ящикам.
+// Верхние границы белых прямоугольников из «уровень4_платформы.png».
+// Ящики сохранены отдельными односторонними опорами.
 const fourthPlatforms = [
-  { id: "start", x: 0, y: 380, w: 270 },
-  { id: "startBridge", x: 270, y: 414, w: 190 },
-  { id: "highLeft", x: 445, y: 290, w: 115 },
-  { id: "highConnector", x: 555, y: 340, w: 65 },
-  { id: "highMain", x: 620, y: 330, w: 215 },
+  { id: "start", x: 0, y: 400, w: 278 },
+  { id: "startBridge", x: 270, y: 416, w: 191 },
+  { id: "highLeft", x: 449, y: 302, w: 111 },
+  { id: "highConnector", x: 552, y: 335, w: 66 },
+  { id: "highMain", x: 617, y: 340, w: 214 },
   { id: "highCrate", x: 660, y: 277, w: 52 },
-  { id: "highSpikes", x: 835, y: 365, w: 115 },
-  { id: "upperIsland", x: 925, y: 250, w: 170 },
-  { id: "starIsland", x: 1100, y: 200, w: 110 },
-  { id: "midRight", x: 1190, y: 355, w: 145 },
-  { id: "finishBridge", x: 1335, y: 380, w: 65 },
-  { id: "finish", x: 1400, y: 355, w: 293 },
-  { id: "flagLedge", x: 1575, y: 205, w: 118 },
-  { id: "leftLower", x: 400, y: 520, w: 230 },
-  { id: "lowerBridge", x: 630, y: 545, w: 65 },
-  { id: "lowerCenter", x: 680, y: 560, w: 295 },
+  { id: "highSpikes", x: 828, y: 373, w: 122 },
+  { id: "upperIsland", x: 927, y: 263, w: 170 },
+  { id: "starIsland", x: 1103, y: 203, w: 106 },
+  { id: "midRight", x: 1189, y: 370, w: 139 },
+  { id: "finishBridge", x: 1328, y: 377, w: 72 },
+  { id: "finish", x: 1400, y: 369, w: 292 },
+  { id: "flagLedge", x: 1569, y: 207, w: 123 },
+  { id: "leftLower", x: 405, y: 534, w: 227 },
+  { id: "lowerBridge", x: 632, y: 541, w: 60 },
+  { id: "lowerCenter", x: 685, y: 564, w: 294 },
   { id: "lowerCrate", x: 696, y: 505, w: 65 },
-  { id: "rightLower", x: 1250, y: 560, w: 335 },
-  { id: "rightLedge", x: 1585, y: 580, w: 108 },
-  { id: "midStep", x: 1120, y: 445, w: 75 },
-  { id: "leftStep", x: 155, y: 665, w: 195 },
-  { id: "leftBottom", x: 0, y: 725, w: 205 },
-  { id: "lowLeft", x: 485, y: 770, w: 110 },
-  { id: "woodStep", x: 585, y: 745, w: 112 },
-  { id: "lowSpikes1", x: 745, y: 780, w: 140 },
-  { id: "lowIsland", x: 985, y: 755, w: 85 },
-  { id: "lowSpikes2", x: 1110, y: 780, w: 105 },
-  { id: "rightStep", x: 1330, y: 700, w: 60 },
-  { id: "rightBottom", x: 1370, y: 745, w: 110 },
-  { id: "bottomBridge", x: 1470, y: 790, w: 112 },
-  { id: "bottomRight", x: 1580, y: 790, w: 113 }
+  { id: "rightLower", x: 1259, y: 572, w: 323 },
+  { id: "rightLedge", x: 1582, y: 599, w: 110 },
+  { id: "midStep", x: 1123, y: 453, w: 68 },
+  { id: "crusherTop", x: 1046, y: 598, w: 75 },
+  { id: "leftStep", x: 164, y: 678, w: 181 },
+  { id: "leftBottom", x: 0, y: 740, w: 208 },
+  { id: "lowLeft", x: 488, y: 783, w: 104 },
+  { id: "woodStep", x: 588, y: 751, w: 108 },
+  { id: "lowSpikes1", x: 749, y: 793, w: 137 },
+  { id: "lowIsland", x: 987, y: 773, w: 79 },
+  { id: "lowSpikes2", x: 1116, y: 796, w: 101 },
+  { id: "rightStep", x: 1333, y: 706, w: 61 },
+  { id: "rightBottom", x: 1372, y: 750, w: 103 },
+  { id: "bottomBridge", x: 1471, y: 794, w: 111 }
 ];
-const fourthBridges = [
-  { x: 270, y: 414, w: 190 }, { x: 555, y: 340, w: 65 },
-  { x: 630, y: 545, w: 65 }, { x: 1335, y: 380, w: 65 },
-  { x: 1470, y: 790, w: 112 }
-];
+const fourthBridges = ["startBridge", "highConnector", "lowerBridge", "finishBridge", "bottomBridge"]
+  .map(id => fourthPlatforms.find(p => p.id === id));
+
 const fourthCollectibles = [
   ...[[524,260],[575,260],[626,260],[970,215],[1022,215],[1073,215],
       [1236,327],[1290,327],[1325,519],[1371,519],[1028,725]]
@@ -372,16 +372,16 @@ const fourthSpikes = [
   { x: 1042, y: 565, w: 80, h: 98, kind: "crusher" } // каменный противник на цепи — не шипы
 ];
 const fourthLadders = [
-  { x: 285, top: 520, bottom: 665 },
-  { x: 1500, top: 355, bottom: 560 },
-  { x: 1425, top: 560, bottom: 745 }
+  { x: 285, top: 520, bottom: 678 },
+  { x: 1500, top: 369, bottom: 572 },
+  { x: 1425, top: 572, bottom: 750 }
 ];
 const fourthScene = { image: level4Image, platforms: fourthPlatforms, bridges: fourthBridges,
   collectibles: fourthCollectibles, enemyDefs: fourthEnemyDefs, spikes: fourthSpikes,
-  ladders: fourthLadders, waterfalls: [{ x: 315, y: 724, w: 140, h: 85, phase: 0 }],
+  ladders: fourthLadders, enemyBottomOffset: 0, waterfalls: [{ x: 315, y: 724, w: 140, h: 85, phase: 0 }],
   portal: { x: 1540, y: 245, w: 70, h: 110 },
   exit: { x: 1605, platformId: "flagLedge" },
-  spawnX: 65, spawnY: 298, waterLeft: 335, waterRight: 1370, waterY: 855 };
+  spawnX: 65, spawnY: 318, waterLeft: 335, waterRight: 1370, waterY: 855 };
 // Пятая карта: твёрдые поверхности соответствуют видимым островам и мостам.
 const fifthPlatforms = [
   { id: "start", x: 0, y: 550, w: 215 },
@@ -531,11 +531,11 @@ markIslandSides(thirdPlatforms, [
 ]);
 markIslandSides(fourthPlatforms, [
   ["start", 220], ["highLeft", 100], ["highMain", 140], ["highSpikes", 80],
-  ["upperIsland", 110], ["starIsland", 80], ["midRight", 90], ["finish", 220],
+  ["upperIsland", 110], ["starIsland", 80], ["midRight", 90], ["finish", 220, {stepUp:8}],
   ["flagLedge", 150], ["leftLower", 110], ["lowerCenter", 130], ["rightLower", 120],
   ["rightLedge", 120], ["midStep", 75], ["leftStep", 120], ["leftBottom", 160],
   ["lowLeft", 110], ["lowSpikes1", 100], ["lowIsland", 90], ["lowSpikes2", 95],
-  ["rightStep", 75], ["rightBottom", 110], ["bottomRight", 100]
+  ["rightStep", 75], ["rightBottom", 110]
 ]);
 markIslandSides(fifthPlatforms, [
   ["start", 160], ["startStep", 120], ["middleLeft", 145], ["leftMidIsland", 80],
@@ -1553,7 +1553,7 @@ function drawEnemy(enemy) {
   if (enemy.state === "dead") return;
   const set = mobFrames[enemy.kind];
   const cx = enemy.x + enemy.w / 2;
-  const bottomY = enemy.y + enemy.h + 6;
+  const bottomY = enemy.y + enemy.h + (currentScene.enemyBottomOffset ?? 6);
   const dh = enemy.visualHeight ?? 56;
   // Исходные кадры mob3 направлены вправо, в отличие от mob1 и mob2.
   const mob3Flip = enemy.kind === "mob3" && enemy.dir === -1;

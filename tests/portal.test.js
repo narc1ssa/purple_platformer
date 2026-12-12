@@ -13,10 +13,10 @@ const tests=`
  const portal=fourthScene.portal, flag=fourthScene.exit;
  assert.ok(portal && flag);
  // At the base of the stairs one can climb without touching the portal.
- Object.assign(player,{x:fourthLadders[1].x-player.w/2,y:355-player.h,vx:0,vy:0,onGround:true});
+ Object.assign(player,{x:fourthLadders[1].x-player.w/2,y:369-player.h,vx:0,vy:0,onGround:true});
  update();assert.equal(currentScene,fourthScene);
  // Walking into the glowing part returns to the first level without resetting progress.
- Object.assign(player,{x:1430,y:355-player.h,vx:0,vy:0,onGround:true,invincible:50});
+ Object.assign(player,{x:1430,y:369-player.h,vx:0,vy:0,onGround:true,invincible:50});
  keys.right=true;for(let i=0;i<50&&currentScene===fourthScene;i++)update();keys.right=false;
  assert.equal(currentScene,firstScene);assert.equal(player.x,firstScene.spawnX);assert.equal(player.y,firstScene.spawnY);
  assert.equal(lives,2);assert.equal(coinCount,2);assert.ok(firstScene.collectibles[0].collected);
@@ -27,12 +27,12 @@ const tests=`
  assert.equal(currentScene,firstScene);assert.equal(lives,2);
  // Beyond the edge on the lower floor isn't a win; the flag is on its upper ledge.
  setScene(fourthScene);enemies=[];
- Object.assign(player,{x:W-player.w,y:355-player.h,vx:0,vy:0,onGround:true});update();
+ Object.assign(player,{x:W-player.w,y:369-player.h,vx:0,vy:0,onGround:true});update();
  assert.equal(currentScene,fourthScene);assert.equal(ended,false);
  // The upper ledge does not end the game until the whole player passes the flag pole.
- Object.assign(player,{x:flag.x-10,y:205-player.h,vx:0,vy:0,onGround:true});update();
+ Object.assign(player,{x:flag.x-10,y:207-player.h,vx:0,vy:0,onGround:true});update();
  assert.equal(ended,false);assert.equal(currentScene,fourthScene);
- Object.assign(player,{x:flag.x,y:205-player.h,vx:0,vy:0,onGround:true});update();
+ Object.assign(player,{x:flag.x,y:207-player.h,vx:0,vy:0,onGround:true});update();
  assert.equal(currentScene,fifthScene);assert.equal(ended,false);assert.equal(lives,2);
  // A fresh game resets collected items normally.
  resetGame();assert.equal(currentScene,firstScene);assert.equal(fourthScene.collectibles[0].collected,false);
