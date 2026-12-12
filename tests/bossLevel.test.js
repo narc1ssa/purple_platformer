@@ -11,7 +11,7 @@ const env={document:{getElementById:id=>els[id] ||= el()},window:{addEventListen
  requestAnimationFrame:noop,assert,draws,transforms,console};
 const tests=`
  resetGame();setScene(fifthScene);lives=2;coinCount=1;fifthScene.collectibles[0].collected=true;
- Object.assign(player,{x:W-player.w,y:180-player.h,vx:0,vy:0,onGround:true,invincible:100});
+ Object.assign(player,{x:W-player.w,y:190-player.h,vx:0,vy:0,onGround:true,invincible:100});
  enemies=[];update();assert.equal(currentScene,sixthScene);assert.equal(ended,false);
  assert.equal(lives,2);assert.equal(coinCount,1);assert.ok(fifthScene.collectibles[0].collected);
  assert.equal(sixthScene.collectibles.length,3);assert.equal(totalCollectibles,62);

@@ -12,7 +12,7 @@ const tests=`
  resetGame();setScene(fourthScene);lives=2;coinCount=1;fourthScene.collectibles[0].collected=true;
  Object.assign(player,{x:fourthScene.exit.x,y:207-player.h,vx:0,vy:0,onGround:true});update();
  assert.equal(currentScene,fifthScene);assert.equal(ended,false);assert.equal(lives,2);assert.equal(coinCount,1);
- assert.equal(player.x,65);assert.equal(player.y,468);assert.equal(fifthScene.collectibles.length,12);
+ assert.equal(player.x,65);assert.equal(player.y,472);assert.equal(fifthScene.collectibles.length,12);
  assert.equal(enemies.length,4);assert.deepEqual(Array.from(enemies,e=>e.kind),['mob5','mob5','mob7','mob6']);
  assert.equal(fifthScene.itemStyle,'blood');assert.equal(bloodCoinFrames.length,16);assert.equal(bloodStarFrames.length,24);
  draws.length=0;draw();assert.equal(draws[0],'уровень5.png?v=3');
@@ -80,18 +80,18 @@ const tests=`
  const stop=()=>{for(let i=0;i<80&&!player.onGround&&!ended&&currentScene===fifthScene;i++)update();for(let i=0;i<12&&!ended&&currentScene===fifthScene;i++)update();};
  const hop=target=>{assert.equal(player.onGround,true,'takeoff '+player.x+' / '+(player.y+player.h));jump();go(target);stop();};
  for(let i=0;i<4;i++)update();
- go(160);stop();hop(245);assert.equal(player.y+player.h,425);
- hop(375);assert.equal(player.y+player.h,400);
- go(510);stop();hop(710);assert.equal(player.y+player.h,310);
+ go(160);stop();hop(245);assert.equal(player.y+player.h,427);
+ hop(375);assert.equal(player.y+player.h,405);
+ go(510);stop();hop(710);assert.equal(player.y+player.h,317);
  // The upper island now has a solid side: jump onto it instead of walking through.
- hop(820);assert.equal(player.y+player.h,265);
+ hop(820);assert.equal(player.y+player.h,272);
  // Descend the existing ladder to the central route.
- go(925);stop();downKeys.add('KeyS');for(let i=0;i<90;i++)update();downKeys.clear();assert.equal(player.y+player.h,435);
+ go(925);stop();downKeys.add('KeyS');for(let i=0;i<90;i++)update();downKeys.clear();assert.equal(player.y+player.h,442);
  go(1020);stop();go(1120);stop();assert.equal(player.y+player.h,475);
- hop(1220);assert.equal(player.y+player.h,420);
- hop(1410);assert.equal(player.y+player.h,230);
+ hop(1220);assert.equal(player.y+player.h,425);
+ hop(1410);assert.equal(player.y+player.h,233);
  // The finish island also has a solid side, so jump up to its top.
- hop(1480);assert.equal(player.y+player.h,180);go(1640);
+ hop(1480);assert.equal(player.y+player.h,190);go(1640);
  assert.equal(currentScene,sixthScene);assert.equal(ended,false);assert.equal(lives,3);
  resetGame();assert.equal(currentScene,firstScene);assert.equal(coin.collected,false);assert.equal(star.collected,false);
 `;

@@ -382,58 +382,62 @@ const fourthScene = { image: level4Image, platforms: fourthPlatforms, bridges: f
   portal: { x: 1540, y: 245, w: 70, h: 110 },
   exit: { x: 1605, platformId: "flagLedge" },
   spawnX: 65, spawnY: 318, waterLeft: 335, waterRight: 1370, waterY: 855 };
-// Пятая карта: твёрдые поверхности соответствуют видимым островам и мостам.
+// Верхние границы белых прямоугольников из «уровень5_платформы.png».
+// Ящики сохранены отдельными односторонними опорами.
 const fifthPlatforms = [
-  { id: "start", x: 0, y: 550, w: 215 },
-  { id: "startStep", x: 210, y: 570, w: 145 },
+  { id: "start", x: 0, y: 554, w: 214 },
+  { id: "startMiddle", x: 210, y: 572, w: 65 },
+  { id: "startStep", x: 275, y: 563, w: 75 },
   { id: "startCrate", x: 275, y: 515, w: 52 },
-  { id: "middleLeft", x: 410, y: 565, w: 335 },
-  { id: "leftMidIsland", x: 220, y: 425, w: 115 },
-  { id: "leftLadderTop", x: 340, y: 400, w: 200 },
-  { id: "highLeft", x: 145, y: 165, w: 305 },
-  { id: "upperLeftCorner", x: 55, y: 100, w: 100 },
-  { id: "upperLeftLow", x: 120, y: 245, w: 85 },
-  { id: "topRock1", x: 410, y: 50, w: 72 },
-  { id: "topRock2", x: 475, y: 30, w: 75 },
-  { id: "highBridge", x: 450, y: 205, w: 185 },
-  { id: "highStep", x: 600, y: 215, w: 70 },
-  { id: "topSpikes", x: 530, y: 100, w: 85 },
-  { id: "topMiddle", x: 680, y: 100, w: 210 },
-  { id: "middleIsland", x: 645, y: 310, w: 165 },
-  { id: "upperCenter", x: 860, y: 265, w: 325 },
-  { id: "center", x: 760, y: 435, w: 270 },
-  { id: "centerBridge", x: 1030, y: 475, w: 160 },
-  { id: "bridgeStep", x: 1005, y: 485, w: 70 },
-  { id: "midRight", x: 1190, y: 420, w: 190 },
-  { id: "rightMiddle", x: 1240, y: 580, w: 260 },
-  { id: "rightUpper", x: 1400, y: 370, w: 260 },
-  { id: "upperSmall", x: 1240, y: 235, w: 90 },
-  { id: "upperBridge", x: 1300, y: 230, w: 140 },
-  { id: "finish", x: 1440, y: 180, w: 253 },
-  { id: "highSpikeIsland", x: 1065, y: 80, w: 265 },
-  { id: "lowBoss", x: 700, y: 655, w: 285 },
-  { id: "lowerMiddle", x: 1055, y: 645, w: 180 },
+  { id: "middleLeft", x: 441, y: 568, w: 299 },
+  { id: "leftMidIsland", x: 228, y: 427, w: 107 },
+  { id: "leftLadderTop", x: 348, y: 405, w: 188 },
+  { id: "highLeft", x: 151, y: 171, w: 296 },
+  { id: "upperLeftCorner", x: 63, y: 111, w: 85 },
+  { id: "upperLeftLow", x: 122, y: 253, w: 73 },
+  { id: "topRock1", x: 413, y: 58, w: 65 },
+  { id: "topRock2", x: 473, y: 33, w: 70 },
+  { id: "highBridge", x: 449, y: 206, w: 154 },
+  { id: "highStep", x: 601, y: 222, w: 64 },
+  { id: "topSpikes", x: 533, y: 105, w: 80 },
+  { id: "topMiddle", x: 685, y: 104, w: 196 },
+  { id: "topSmall", x: 1010, y: 168, w: 54 },
+  { id: "middleIsland", x: 650, y: 317, w: 158 },
+  { id: "upperCenter", x: 867, y: 272, w: 315 },
+  { id: "center", x: 759, y: 442, w: 271 },
+  { id: "centerBridge", x: 1063, y: 475, w: 135 },
+  { id: "bridgeStep", x: 1007, y: 483, w: 69 },
+  { id: "midRight", x: 1194, y: 425, w: 184 },
+  { id: "rightMiddle", x: 1243, y: 582, w: 257 },
+  { id: "rightUpper", x: 1405, y: 374, w: 257 },
+  { id: "upperSmall", x: 1251, y: 242, w: 71 },
+  { id: "upperBridge", x: 1308, y: 233, w: 108 },
+  { id: "finish", x: 1447, y: 190, w: 220 },
+  { id: "highSpikeIsland", x: 1073, y: 86, w: 190 },
+  { id: "highSpikeRight", x: 1260, y: 105, w: 72 },
+  { id: "lowBoss", x: 706, y: 658, w: 278 },
+  { id: "lowerMiddle", x: 1059, y: 649, w: 174 },
   { id: "lowerCrate", x: 1080, y: 585, w: 60 },
-  { id: "lowerLeft", x: 0, y: 755, w: 280 },
-  { id: "bottomLadder", x: 490, y: 740, w: 155 },
-  { id: "bottomMiddle", x: 865, y: 785, w: 90 },
-  { id: "bottomRight", x: 1150, y: 770, w: 230 },
+  { id: "lowerLeft", x: 0, y: 759, w: 122 },
+  { id: "lowerLeftStep", x: 119, y: 771, w: 152 },
+  { id: "bottomLadder", x: 498, y: 736, w: 139 },
+  { id: "bottomMiddle", x: 869, y: 784, w: 85 },
+  { id: "bottomRight", x: 1152, y: 773, w: 225 },
   { id: "bottomCrate", x: 1275, y: 715, w: 55 },
-  { id: "rightBottom", x: 1435, y: 745, w: 95 },
-  { id: "rightEdge", x: 1600, y: 530, w: 70 }
+  { id: "rightBottom", x: 1436, y: 744, w: 83 },
+  { id: "rightEdge", x: 1604, y: 526, w: 54 }
 ];
-const fifthBridges = [
-  { x: 450, y: 205, w: 185 }, { x: 1030, y: 475, w: 160 },
-  { x: 1300, y: 230, w: 140 }
-];
+const fifthBridges = ["highBridge", "centerBridge", "upperBridge"]
+  .map(id => fifthPlatforms.find(p => p.id === id));
 const fifthLadders = [
-  { x: 460, top: 400, bottom: 565 },
-  { x: 560, top: 565, bottom: 740 },
-  { x: 960, top: 265, bottom: 435 },
-  { x: 1300, top: 420, bottom: 580 },
-  { x: 1530, top: 180, bottom: 370 },
-  { x: 765, top: 100, bottom: 190 }
+  { x: 460, top: 405, bottom: 568 },
+  { x: 560, top: 568, bottom: 736 },
+  { x: 960, top: 272, bottom: 442 },
+  { x: 1300, top: 425, bottom: 582 },
+  { x: 1530, top: 190, bottom: 374 },
+  { x: 765, top: 104, bottom: 190 }
 ];
+
 const fifthCollectibles = [
   ...[[758,60],[801,67],[844,60],[290,130],[335,129],[380,129],
       [281,389],[323,375],[365,364],[1239,380],[1281,366]]
@@ -455,8 +459,8 @@ const fifthSpikes = [
 ];
 const fifthScene = {image:level5Image,platforms:fifthPlatforms,bridges:fifthBridges,
   collectibles:fifthCollectibles,enemyDefs:fifthEnemyDefs,spikes:fifthSpikes,
-  ladders:fifthLadders,waterfalls:[],itemStyle:"blood",
-  spawnX:65,spawnY:468,waterLeft:0,waterRight:1693,waterY:790};
+  ladders:fifthLadders,enemyBottomOffset:0,waterfalls:[],itemStyle:"blood",
+  spawnX:65,spawnY:472,waterLeft:0,waterRight:1693,waterY:790};
 // Арена босса: односторонние поверхности по рисунку карты.
 const sixthPlatforms = [
   {id:"start",x:0,y:500,w:300},
@@ -538,13 +542,13 @@ markIslandSides(fourthPlatforms, [
   ["rightStep", 75], ["rightBottom", 110]
 ]);
 markIslandSides(fifthPlatforms, [
-  ["start", 160], ["startStep", 120], ["middleLeft", 145], ["leftMidIsland", 80],
+  ["start", 160, {stepUp:18}], ["startMiddle", 120], ["startStep", 120, {stepUp:9}], ["middleLeft", 145], ["leftMidIsland", 80],
   ["leftLadderTop", 110], ["highLeft", 130], ["upperLeftCorner", 110], ["upperLeftLow", 110],
-  ["topRock1", 65], ["topRock2", 65], ["highStep", 75], ["topSpikes", 75],
+  ["topRock1", 65], ["topRock2", 65], ["topSmall", 65], ["highStep", 75], ["topSpikes", 75],
   ["topMiddle", 110], ["middleIsland", 95], ["upperCenter", 125], ["center", 120],
   ["bridgeStep", 65], ["midRight", 110], ["rightMiddle", 120], ["rightUpper", 135],
-  ["upperSmall", 70], ["finish", 190], ["highSpikeIsland", 100], ["lowBoss", 130],
-  ["lowerMiddle", 110], ["lowerLeft", 150], ["bottomLadder", 100], ["bottomMiddle", 90],
+  ["upperSmall", 70], ["finish", 190], ["highSpikeIsland", 100], ["highSpikeRight", 80], ["lowBoss", 130],
+  ["lowerMiddle", 110], ["lowerLeft", 150], ["lowerLeftStep", 150], ["bottomLadder", 100], ["bottomMiddle", 90],
   ["bottomRight", 110], ["rightBottom", 100], ["rightEdge", 100]
 ]);
 markIslandSides(sixthPlatforms, [
@@ -593,6 +597,7 @@ enemies = makeEnemies();
 const keys = { left: false, right: false };
 const downKeys = new Set();
 const upKeys = new Set();
+let spaceJumpHeld = false;
 let lives = 3;
 let coinCount = 0;
 let paused = false;
@@ -741,6 +746,7 @@ window.addEventListener("keydown", event => {
     if (!event.repeat && !player.climbing && !findLadder(-1)) jump();
   }
   if (event.code === "Space" && !event.repeat) {
+    spaceJumpHeld = true;
     if (!downKeys.size || !dropThroughBridge()) jump();
   }
   if (event.code === "KeyJ" || event.code === "KeyX" || event.code === "KeyF") attack();
@@ -753,6 +759,10 @@ window.addEventListener("keyup", event => {
   if (event.code === "ArrowRight" || event.code === "KeyD") keys.right = false;
   if (event.code === "ArrowDown" || event.code === "KeyS") downKeys.delete(event.code);
   if (event.code === "ArrowUp" || event.code === "KeyW") upKeys.delete(event.code);
+  if (event.code === "Space") spaceJumpHeld = false;
+  // Короткое нажатие помогает попасть на ящики под нависающими платформами.
+  if ((event.code === "Space" || event.code === "ArrowUp" || event.code === "KeyW") &&
+      !spaceJumpHeld && !upKeys.size) shortenJump();
 });
 
 window.addEventListener("blur", () => {
@@ -760,6 +770,7 @@ window.addEventListener("blur", () => {
   keys.right = false;
   downKeys.clear();
   upKeys.clear();
+  spaceJumpHeld = false;
 });
 
 function bindTouch(id, key) {
@@ -793,6 +804,7 @@ jumpButton.addEventListener("pointerdown", event => {
 function releaseTouchUp() {
   jumpButton.classList.remove("active");
   upKeys.delete("touch");
+  if (!spaceJumpHeld && !upKeys.size) shortenJump();
 }
 jumpButton.addEventListener("pointerup", releaseTouchUp);
 jumpButton.addEventListener("pointercancel", releaseTouchUp);
@@ -835,6 +847,17 @@ function dropThroughBridge() {
   player.vy = 1;
   player.onGround = false;
   return true;
+}
+
+// На пятой карте над ящиками есть острова: короткое нажатие даёт низкий
+// прыжок рядом с ящиком, а удержание сохраняет прежнюю полную высоту.
+function shortenJump() {
+  if (paused || ended || player.climbing || currentScene !== fifthScene || player.vy >= -11) return;
+  const feet = player.y + player.h;
+  const nearCrate = fifthPlatforms.some(p => /Crate$/.test(p.id) &&
+    player.x + player.w > p.x - 12 && player.x < p.x + p.w + 12 &&
+    feet > p.y - 45 && feet < p.y + 105);
+  if (nearCrate) player.vy = -11;
 }
 
 function jump() {
@@ -1680,6 +1703,7 @@ function jumpToScene(index) {
   keys.right = false;
   downKeys.clear();
   upKeys.clear();
+  spaceJumpHeld = false;
   setScene(scene);
   player.invincible = 0;
   hideOverlay();
