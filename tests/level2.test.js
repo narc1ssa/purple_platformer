@@ -27,7 +27,7 @@ const test = `
   assert.equal(firstScene.collectibles[0].collected, true);
   assert.equal(collectibles, secondScene.collectibles);
   draws.length = 0; draw();
-  assert.equal(draws[0], 'уровень2.png?v=2');
+  assert.equal(draws[0], 'уровень2-high.png?v=1');
   assert.equal(draws.filter(src => src && src.startsWith('sprites/foam_')).length, 3);
   assert.equal(enemies.length, 2);
 

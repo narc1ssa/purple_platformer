@@ -4,15 +4,15 @@ const ctx = canvas.getContext("2d");
 const levelImage = new Image();
 levelImage.src = "уровень_high.png?v=1";
 const level2Image = new Image();
-level2Image.src = "уровень2.png?v=2";
+level2Image.src = "уровень2-high.png?v=1";
 const level3Image = new Image();
-level3Image.src = "уровень3.png?v=3";
+level3Image.src = "уровень3-high.png?v=1";
 const level4Image = new Image();
-level4Image.src = "уровень4.png?v=2";
+level4Image.src = "уровень4-high.png?v=1";
 const level5Image = new Image();
-level5Image.src = "уровень5.png?v=3";
+level5Image.src = "уровень5-high.png?v=1";
 const level6Image = new Image();
-level6Image.src = "sprites/level6_map.png?v=2";
+level6Image.src = "sprites/level6_map-high.png?v=1";
 
 // Кадры нарезаны из листов скриптом tools/slice_sprites.py в папку sprites/.
 // hero: sprites_hero.png -> run (7), attack (8), idle (6)
