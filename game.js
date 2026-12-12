@@ -193,7 +193,11 @@ const secondCollectibles = [
   { x: 640, y: 435, collected: false, kind: "coin" },
   { x: 700, y: 435, collected: false, kind: "coin" },
   { x: 1005, y: 190, collected: false, kind: "star" },
-  { x: 1365, y: 270, collected: false, kind: "coin" }
+  { x: 1365, y: 270, collected: false, kind: "coin" },
+  // Нижние островки: по монете над каждым маленьким и звезда над большим.
+  { x: 420, y: 730, collected: false, kind: "coin" },
+  { x: 710, y: 735, collected: false, kind: "coin" },
+  { x: 1140, y: 705, collected: false, kind: "star" }
 ];
 const secondEnemyDefs = [
   { kind: "mob2", platformId: "centerLow", startX: 680, dir: -1, speed: 1.2 },

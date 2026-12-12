@@ -14,7 +14,7 @@ const tests=`
  Object.assign(player,{x:W-player.w,y:180-player.h,vx:0,vy:0,onGround:true,invincible:100});
  enemies=[];update();assert.equal(currentScene,sixthScene);assert.equal(ended,false);
  assert.equal(lives,2);assert.equal(coinCount,1);assert.ok(fifthScene.collectibles[0].collected);
- assert.equal(sixthScene.collectibles.length,3);assert.equal(totalCollectibles,59);
+ assert.equal(sixthScene.collectibles.length,3);assert.equal(totalCollectibles,62);
  assert.equal(enemies.length,1);let boss=enemies[0];assert.equal(boss.kind,'boss');
  assert.equal(boss.health,3);assert.equal(boss.maxHealth,3);assert.equal(boss.speed,1.9);
  assert.equal(boss.w,112);assert.equal(boss.h,96);assert.equal(boss.visualHeight,112);

@@ -14,7 +14,7 @@ const tests = `
  assert.equal(secondScene.image.src,'уровень2.png?v=2');
  assert.equal(thirdScene.image.src,'уровень3.png?v=3');
  assert.equal(fourthScene.image.src,'уровень4.png?v=2');
- assert.equal(totalCollectibles,59);
+ assert.equal(totalCollectibles,62);
  // A real click freezes and then resumes the game without resetting progress.
  resetGame();coinCount=2;lives=2;const previousScene=currentScene;
  handlers['pauseButton:click']();assert.equal(paused,true);
@@ -27,7 +27,7 @@ const tests = `
 vm.runInNewContext(fs.readFileSync('game.js','utf8')+'\n'+tests,env);
 const html=fs.readFileSync('index.html','utf8');
 assert.match(html,/<button class="pause-button" id="pauseButton" type="button" aria-label="Пауза"><img src="pause\.png" alt="" \/><\/button>/);
-assert.ok(html.includes('styles.css?v=7'));assert.ok(html.includes('game.js?v=28'));
+assert.ok(html.includes('styles.css?v=7'));assert.ok(html.includes('game.js?v=29'));
 // The visible image is 60% in each dimension; the larger button remains easy to tap.
 const css=fs.readFileSync('styles.css','utf8');
 assert.match(css,/\.pause-button img\s*\{[^}]*width:\s*60%;[^}]*height:\s*60%;/s);

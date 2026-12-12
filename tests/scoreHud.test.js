@@ -15,7 +15,7 @@ const env = {document:{getElementById:id=>els[id] ||= el()},window:{addEventList
 const tests = `
  resetGame();assert.equal(heartsEl.ariaLabel,'Жизни: 3 из 3');
  assert.deepEqual([...heartsEl.children].map(h=>h.lost),[false,false,false]);
- assert.equal(coinCountEl.textContent,'0');assert.equal(coinCountEl.ariaLabel,'Собрано предметов: 0 из 59');
+ assert.equal(coinCountEl.textContent,'0');assert.equal(coinCountEl.ariaLabel,'Собрано предметов: 0 из 62');
  loseLife();assert.equal(heartsEl.ariaLabel,'Жизни: 2 из 3');
  assert.deepEqual([...heartsEl.children].map(h=>h.lost),[false,false,true]);
  player.invincible=0;loseLife();assert.deepEqual([...heartsEl.children].map(h=>h.lost),[false,true,true]);
@@ -23,8 +23,8 @@ const tests = `
  enemies=[];const item=collectibles[0];
  Object.assign(player,{x:item.x-30,y:item.y-30,vx:0,vy:0,invincible:0});update();
  assert.ok(item.collected);assert.equal(coinCountEl.textContent,'1');
- assert.equal(coinCountEl.ariaLabel,'Собрано предметов: 1 из 59');
- coinCount=59;updateHud();assert.equal(coinCountEl.textContent,'59');
+ assert.equal(coinCountEl.ariaLabel,'Собрано предметов: 1 из 62');
+ coinCount=62;updateHud();assert.equal(coinCountEl.textContent,'62');
  resetGame();assert.equal(coinCountEl.textContent,'0');
  assert.deepEqual([...heartsEl.children].map(h=>h.lost),[false,false,false]);
 `;
