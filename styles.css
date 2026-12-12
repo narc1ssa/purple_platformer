@@ -47,8 +47,8 @@ body {
   display: grid;
   grid-template-columns: 43% 57%;
   align-items: center;
-  width: clamp(180px, 24vw, 340px);
-  max-width: calc(100vw - 84px);
+  width: clamp(90px, 12vw, 170px);
+  max-width: calc(50vw - 42px);
 }
 
 .score-avatar {
@@ -61,7 +61,7 @@ body {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: clamp(2px, 0.5vw, 8px);
+  gap: clamp(1px, 0.25vw, 4px);
   padding-left: 2%;
 }
 
@@ -88,12 +88,12 @@ body {
   align-items: center;
   gap: 2%;
   color: white;
-  font-size: clamp(18px, 3.2vw, 42px);
+  font-size: clamp(9px, 1.6vw, 21px);
   line-height: 1;
   font-weight: 900;
-  -webkit-text-stroke: clamp(1px, 0.16vw, 3px) #171315;
+  -webkit-text-stroke: clamp(0.5px, 0.08vw, 1.5px) #171315;
   paint-order: stroke fill;
-  text-shadow: 0 2px 0 #171315;
+  text-shadow: 0 1px 0 #171315;
 }
 
 .score-coin {

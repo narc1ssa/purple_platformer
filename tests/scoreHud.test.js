@@ -35,4 +35,11 @@ for(const name of ['avatar','heart_0','heart_1','heart_2','coin','multiply']) {
  assert.ok(fs.existsSync(path));assert.ok(html.includes(path));
 }
 assert.ok(!html.includes('coin-mini'));assert.ok(!html.includes('0 / 9'));
+// The width, spacing and text all scale by one half, including on small screens.
+const css=fs.readFileSync('styles.css','utf8');
+assert.match(css,/width:\s*clamp\(90px,\s*12vw,\s*170px\)/);
+assert.match(css,/max-width:\s*calc\(50vw - 42px\)/);
+assert.match(css,/gap:\s*clamp\(1px,\s*0\.25vw,\s*4px\)/);
+assert.match(css,/font-size:\s*clamp\(9px,\s*1\.6vw,\s*21px\)/);
+assert.ok(html.includes('styles.css?v=4'));
 console.log('Score HUD: original artwork, live lives, collectibles, accessibility and reset verified.');
