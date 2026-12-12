@@ -10,7 +10,7 @@ level3Image.src = "уровень3.png?v=2";
 const level4Image = new Image();
 level4Image.src = "sprites/level4_map.png";
 const level5Image = new Image();
-level5Image.src = "sprites/level5_map.png";
+level5Image.src = "уровень5.png?v=2";
 const level6Image = new Image();
 level6Image.src = "sprites/level6_map.png";
 
@@ -438,7 +438,7 @@ const fifthEnemyDefs = [
 const fifthSpikes = [
   {x:1060,y:232,w:62,h:30}, {x:1335,y:390,w:27,h:28},
   {x:930,y:620,w:48,h:33}, {x:535,y:76,w:70,h:23},
-  {x:1080,y:50,w:225,h:29}, {x:493,y:535,w:27,h:28},
+  {x:1080,y:50,w:225,h:29},
   {x:780,y:473,w:170,h:55}, {x:1000,y:304,w:35,h:48},
   {x:1280,y:620,w:175,h:60}
 ];

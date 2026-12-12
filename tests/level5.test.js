@@ -15,7 +15,8 @@ const tests=`
  assert.equal(player.x,65);assert.equal(player.y,468);assert.equal(fifthScene.collectibles.length,12);
  assert.equal(enemies.length,4);assert.deepEqual(Array.from(enemies,e=>e.kind),['mob5','mob5','mob7','mob6']);
  assert.equal(fifthScene.itemStyle,'blood');assert.equal(bloodCoinFrames.length,16);assert.equal(bloodStarFrames.length,24);
- draws.length=0;draw();assert.equal(draws[0],'sprites/level5_map.png');
+ draws.length=0;draw();assert.equal(draws[0],'уровень5.png?v=2');
+ assert.ok(!fifthSpikes.some(s=>s.x===493&&s.y===535),'removed spike must not remain hazardous');
  assert.equal(draws.filter(x=>x&&x.startsWith('sprites/coin_blood_')).length,11);
  assert.equal(draws.filter(x=>x&&x.startsWith('sprites/star_blood_')).length,1);
  // Both distinct directional boss animations and the mirrored side-views of smaller mobs.
