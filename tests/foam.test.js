@@ -16,7 +16,7 @@ const sandbox = {
 };
 const test = `
   frame = 0; draws.length = 0; draw();
-  assert.ok(draws[0].src.startsWith('уровень.png'));
+  assert.ok(draws[0].src.startsWith('уровень_high.png'));
   assert.equal(draws[1].src, 'sprites/foam_0.png');
   assert.equal(draws[1].args.join(','), '228,668,171,90');
   assert.equal(draws[2].src, 'sprites/foam_1.png');

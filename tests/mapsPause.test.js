@@ -3,18 +3,23 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const handlers = {}, elements = {}, noop = () => {};
-const context = new Proxy({}, {get: () => noop});
+const draws = [];
+const context = new Proxy({drawImage: (image, ...args) => draws.push({src:image.src,args})}, {get: (o, p) => o[p] || noop});
 const el = id => elements[id] ||= {children:[],classList:{add:noop,remove:noop,toggle:noop},
  addEventListener:(event,fn)=>{handlers[id+':'+event]=fn;},getContext:()=>context};
 const env = {document:{getElementById:el},window:{addEventListener:noop},
  Image:class {constructor(){this.complete=true;this.naturalWidth=1692;this.naturalHeight=929;}},
- requestAnimationFrame:noop,assert,handlers};
+ requestAnimationFrame:noop,assert,handlers,draws};
 const tests = `
- assert.equal(firstScene.image.src,'уровень.png?v=3');
+ assert.equal(firstScene.image.src,'уровень_high.png?v=1');
  assert.equal(secondScene.image.src,'уровень2.png?v=2');
  assert.equal(thirdScene.image.src,'уровень3.png?v=3');
  assert.equal(fourthScene.image.src,'уровень4.png?v=2');
  assert.equal(totalCollectibles,62);
+ // The 2× source image is drawn at the existing world size, keeping collisions aligned.
+ resetGame();draws.length=0;draw();
+ assert.equal(draws[0].src,'уровень_high.png?v=1');
+ assert.equal(draws[0].args.join(','),[0,0,W,H].join(','));
  // A real click freezes and then resumes the game without resetting progress.
  resetGame();coinCount=2;lives=2;const previousScene=currentScene;
  handlers['pauseButton:click']();assert.equal(paused,true);
@@ -27,12 +32,12 @@ const tests = `
 vm.runInNewContext(fs.readFileSync('game.js','utf8')+'\n'+tests,env);
 const html=fs.readFileSync('index.html','utf8');
 assert.match(html,/<button class="pause-button" id="pauseButton" type="button" aria-label="Пауза"><img src="pause\.png" alt="" \/><\/button>/);
-assert.ok(html.includes('styles.css?v=7'));assert.ok(html.includes('game.js?v=41'));
+assert.ok(html.includes('styles.css?v=7'));assert.ok(html.includes('game.js?v=42'));
 // The visible image is 60% in each dimension; the larger button remains easy to tap.
 const css=fs.readFileSync('styles.css','utf8');
 assert.match(css,/\.pause-button img\s*\{[^}]*width:\s*60%;[^}]*height:\s*60%;/s);
 assert.match(css,/\.pause-button\s*\{[^}]*width:\s*clamp\(58px,\s*7vw,\s*82px\)/s);
-for(const [name,width,height] of [['уровень.png',1693,929],['уровень2.png',1692,930],
+for(const [name,width,height] of [['уровень_high.png',3386,1858],['уровень.png',1693,929],['уровень2.png',1692,930],
  ['уровень3.png',1692,930],['уровень4.png',1692,929],['pause.png',116,96]]) {
  const data=fs.readFileSync(name);assert.equal(data.readUInt32BE(16),width);assert.equal(data.readUInt32BE(20),height);
 }

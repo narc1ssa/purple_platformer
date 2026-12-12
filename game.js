@@ -2,7 +2,7 @@ const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
 
 const levelImage = new Image();
-levelImage.src = "уровень.png?v=3";
+levelImage.src = "уровень_high.png?v=1";
 const level2Image = new Image();
 level2Image.src = "уровень2.png?v=2";
 const level3Image = new Image();
