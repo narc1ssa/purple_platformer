@@ -18,9 +18,9 @@ const tests=`
  const go=x=>{keys.right=true;for(let i=0;i<150&&player.x<x&&lives===3;i++)update();keys.right=false;};
  const stop=()=>{for(let i=0;i<80&&!player.onGround&&lives===3;i++)update();};
  go(420);assert.equal(player.onGround,true);jump();go(680);stop();
- assert.equal(lives,3);assert.equal(player.y+player.h,775);assert.equal(newItems[1].collected,true);
+ assert.equal(lives,3);assert.equal(player.y+player.h,791);assert.equal(newItems[1].collected,true);
  go(720);assert.equal(player.onGround,true);jump();go(1015);stop();
- assert.equal(lives,3);assert.equal(player.y+player.h,750);
+ assert.equal(lives,3);assert.equal(player.y+player.h,767);
  go(1105);assert.equal(newItems[2].collected,true);assert.equal(coinCount,3);
  assert.equal(coinCountEl.textContent,'3');
  // Progress survives losing a heart and returning to the level; restart clears it.

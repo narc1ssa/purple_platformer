@@ -159,34 +159,35 @@ let enemyDefs = [
 ];
 
 
-// Продолжение карты. Координаты соответствуют изображению 1692×930,
-// которое масштабируется на тот же игровой холст.
+// Верхние границы белых прямоугольников из «уровень2_платформы.png».
+// Ящик оставлен отдельной односторонней опорой: на него можно запрыгнуть.
 const secondPlatforms = [
-  { id: "start", x: 0, y: 357, w: 171 },
-  { id: "leftBridge", x: 165, y: 421, w: 237 },
-  { id: "leftIsland", x: 330, y: 447, w: 165 },
-  { id: "upperLeft", x: 458, y: 332, w: 145 },
-  { id: "upperMiddle", x: 665, y: 255, w: 117 },
-  { id: "centerLow", x: 570, y: 520, w: 225 },
-  { id: "center", x: 785, y: 458, w: 230 },
+  { id: "start", x: 0, y: 378, w: 172 },
+  { id: "leftBridge", x: 166, y: 419, w: 233 },
+  { id: "leftIsland", x: 330, y: 450, w: 157 },
+  { id: "upperLeft", x: 463, y: 337, w: 135 },
+  { id: "upperMiddle", x: 672, y: 267, w: 103 },
+  { id: "centerLow", x: 571, y: 532, w: 218 },
+  { id: "center", x: 789, y: 469, w: 227 },
   { id: "crate", x: 952, y: 405, w: 62 },
-  { id: "upperRight", x: 930, y: 268, w: 160 },
-  { id: "rightBridge", x: 1014, y: 500, w: 122 },
-  { id: "rightIsland", x: 1134, y: 454, w: 160 },
-  { id: "mushroom", x: 1314, y: 350, w: 116 },
-  { id: "rightStep", x: 1288, y: 535, w: 100 },
-  { id: "finish", x: 1480, y: 442, w: 213 },
-  { id: "leftLedge", x: 0, y: 555, w: 240 },
-  { id: "waterfallLedge", x: 300, y: 555, w: 65 },
-  { id: "lowerLeftLedge", x: 0, y: 700, w: 85 },
-  { id: "lowerLeft", x: 370, y: 770, w: 100 },
-  { id: "lowerMiddle", x: 660, y: 775, w: 105 },
-  { id: "lowerRight", x: 1000, y: 750, w: 276 },
-  { id: "rightLedge", x: 1490, y: 660, w: 203 }
+  { id: "upperRight", x: 930, y: 277, w: 159 },
+  { id: "rightBridge", x: 1013, y: 509, w: 125 },
+  { id: "rightIsland", x: 1131, y: 463, w: 168 },
+  { id: "mushroom", x: 1317, y: 365, w: 106 },
+  { id: "rightStep", x: 1290, y: 550, w: 98 },
+  { id: "finish", x: 1473, y: 452, w: 219 },
+  { id: "leftLedge", x: 72, y: 573, w: 166 },
+  { id: "waterfallLedge", x: 304, y: 569, w: 57 },
+  { id: "lowerLeftLedge", x: 0, y: 710, w: 80 },
+  { id: "lowerLeft", x: 372, y: 777, w: 97 },
+  { id: "lowerMiddle", x: 662, y: 791, w: 98 },
+  { id: "lowerRight", x: 1000, y: 767, w: 135 },
+  { id: "lowerRight2", x: 1139, y: 763, w: 140 },
+  { id: "rightLedge", x: 1491, y: 679, w: 201 }
 ];
 const secondBridges = [
-  { x: 165, y: 421, w: 237 },
-  { x: 1014, y: 500, w: 122 }
+  secondPlatforms.find(p => p.id === "leftBridge"),
+  secondPlatforms.find(p => p.id === "rightBridge")
 ];
 const secondCollectibles = [
   { x: 250, y: 340, collected: false, kind: "coin" },

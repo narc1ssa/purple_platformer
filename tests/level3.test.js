@@ -13,7 +13,7 @@ const env = {document: {getElementById: id => elements[id] ||= el()}, window: {a
 const tests = `
   resetGame(); setScene(secondScene); lives=2; coinCount=1;
   firstScene.collectibles[0].collected=true;
-  Object.assign(player, {x: W-player.w, y: 442-player.h, vx: 0, vy: 0});
+  Object.assign(player, {x: W-player.w, y: 452-player.h, vx: 0, vy: 0});
   update();
   assert.equal(currentScene, thirdScene); assert.equal(ended, false);
   assert.equal(lives, 2); assert.equal(coinCount, 1);
