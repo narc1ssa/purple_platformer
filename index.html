@@ -4,17 +4,28 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
     <title>Skybound Adventure</title>
-    <link rel="stylesheet" href="styles.css?v=2" />
+    <link rel="stylesheet" href="styles.css?v=3" />
   </head>
   <body>
     <main class="game-shell">
       <canvas id="game" width="1693" height="929" aria-label="Игра-платформер Skybound Adventure"></canvas>
 
       <section class="hud" aria-label="Состояние игры">
-        <div class="hearts" id="hearts" aria-label="Жизни">
-          <span>♥</span><span>♥</span><span>♥</span>
+        <div class="score-display">
+          <img class="score-avatar" src="sprites/score_avatar.png" alt="" />
+          <div class="score-details">
+            <div class="hearts" id="hearts" aria-label="Жизни: 3 из 3">
+              <img src="sprites/score_heart_0.png" alt="" />
+              <img src="sprites/score_heart_1.png" alt="" />
+              <img src="sprites/score_heart_2.png" alt="" />
+            </div>
+            <div class="coin-count">
+              <img class="score-coin" src="sprites/score_coin.png" alt="" />
+              <img class="score-multiply" src="sprites/score_multiply.png" alt="" />
+              <strong id="coinCount" aria-label="Собрано предметов: 0">0</strong>
+            </div>
+          </div>
         </div>
-        <div class="coin-count"><span class="coin-mini"></span><strong id="coinCount">0 / 9</strong></div>
         <button class="pause-button" id="pauseButton" type="button" aria-label="Пауза">Ⅱ</button>
       </section>
 
@@ -38,6 +49,6 @@
       </div>
     </main>
 
-    <script src="game.js?v=26"></script>
+    <script src="game.js?v=27"></script>
   </body>
 </html>

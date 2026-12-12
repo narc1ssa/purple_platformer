@@ -538,7 +538,9 @@ const overlayButton = document.getElementById("overlayButton");
 
 function updateHud() {
   [...heartsEl.children].forEach((heart, i) => heart.classList.toggle("lost", i >= lives));
-  coinCountEl.textContent = `${coinCount} / ${totalCollectibles}`;
+  heartsEl.ariaLabel = `Жизни: ${lives} из 3`;
+  coinCountEl.textContent = String(coinCount);
+  coinCountEl.ariaLabel = `Собрано предметов: ${coinCount} из ${totalCollectibles}`;
 }
 
 function showOverlay(type) {

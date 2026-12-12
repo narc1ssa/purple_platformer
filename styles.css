@@ -43,54 +43,69 @@ body {
   filter: drop-shadow(0 5px 8px rgba(41, 57, 91, 0.28));
 }
 
-.hearts {
-  display: flex;
-  gap: clamp(3px, 0.5vw, 7px);
-  padding: 7px 10px;
-  border-radius: 18px;
-  background: rgba(73, 121, 180, 0.38);
-  backdrop-filter: blur(4px);
-  color: #ff4f66;
-  font-size: clamp(22px, 3.2vh, 38px);
-  line-height: 1;
-  -webkit-text-stroke: clamp(1px, 0.15vw, 3px) #7c183a;
-  paint-order: stroke fill;
+.score-display {
+  display: grid;
+  grid-template-columns: 43% 57%;
+  align-items: center;
+  width: clamp(180px, 24vw, 340px);
+  max-width: calc(100vw - 84px);
 }
 
-.hearts span {
-  transition: 180ms ease;
+.score-avatar {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.score-details {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(2px, 0.5vw, 8px);
+  padding-left: 2%;
+}
+
+.hearts {
+  display: flex;
+  align-items: center;
+  gap: 1%;
+}
+
+.hearts img {
+  display: block;
+  width: 32%;
+  height: auto;
+  transition: filter 180ms ease, opacity 180ms ease;
 }
 
 .hearts .lost {
-  color: rgba(100, 101, 133, 0.65);
-  -webkit-text-stroke-color: #555878;
-  transform: scale(0.78);
+  filter: grayscale(1) brightness(0.6);
+  opacity: 0.55;
 }
 
 .coin-count {
-  margin-left: clamp(10px, 2vw, 28px);
   display: flex;
   align-items: center;
-  gap: 8px;
-  min-width: clamp(110px, 14vw, 172px);
-  height: clamp(42px, 6vh, 66px);
-  padding: 7px clamp(12px, 1.5vw, 22px);
-  border: 3px solid rgba(255, 255, 255, 0.7);
-  border-radius: 999px;
-  background: linear-gradient(180deg, rgba(78, 143, 213, 0.96), rgba(65, 106, 178, 0.96));
+  gap: 2%;
   color: white;
-  font-size: clamp(18px, 2.2vh, 30px);
-  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.18), 0 5px 0 rgba(48, 73, 132, 0.3);
+  font-size: clamp(18px, 3.2vw, 42px);
+  line-height: 1;
+  font-weight: 900;
+  -webkit-text-stroke: clamp(1px, 0.16vw, 3px) #171315;
+  paint-order: stroke fill;
+  text-shadow: 0 2px 0 #171315;
 }
 
-.coin-mini {
-  width: clamp(25px, 3.5vh, 42px);
-  height: clamp(25px, 3.5vh, 42px);
-  flex: 0 0 auto;
-  border: 3px solid #f58213;
-  border-radius: 50%;
-  background: radial-gradient(circle at 38% 35%, #fff6a4 0 8%, #ffc91b 20%, #ff9f19 62%, #f07712 64%);
-  box-shadow: inset 0 0 0 3px #ffe64d, 0 2px 3px rgba(50, 64, 125, 0.25);
+.score-coin {
+  display: block;
+  width: 32%;
+  height: auto;
+}
+
+.score-multiply {
+  display: block;
+  width: 14%;
+  height: auto;
 }
 
 .pause-button {
