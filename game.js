@@ -24,7 +24,7 @@ level6Image.src = "sprites/level6_map-high.png?v=1";
 // mob5/mob6/mob7 и blood-предметы: отдельные кадры из файлов пятого уровня
 // coin: готовые кадры sprites_icons/coin1..11.png
 // star: sprites_star.png -> 32 кадра звезды
-// foam: два прозрачных кадра пены для водопадов
+// foam: прозрачные кадры пены для водяных и лавовых водопадов
 function loadFrames(prefix, count) {
   const frames = [];
   for (let i = 0; i < count; i++) {
@@ -71,6 +71,11 @@ const starFrames = loadFrames("star", 32);
 const bloodStarFrames = loadFrames("star_blood", 24);
 const bloodCoinFrames = loadFrames("coin_blood", 16);
 const foamFrames = loadFrames("foam", 2);
+const lavaFoamFrames = ["пена3.png", "пена4.png"].map(src => {
+  const img = new Image();
+  img.src = src;
+  return img;
+});
 const healthPickupFrames = loadFrames("heart", 32);
 const platformImage = new Image();
 platformImage.src = "sprites/platform.png";
@@ -461,7 +466,13 @@ const fifthSpikes = [
 ];
 const fifthScene = {image:level5Image,platforms:fifthPlatforms,bridges:fifthBridges,
   collectibles:fifthCollectibles,enemyDefs:fifthEnemyDefs,spikes:fifthSpikes,
-  ladders:fifthLadders,enemyBottomOffset:0,waterfalls:[],itemStyle:"blood",
+  ladders:fifthLadders,enemyBottomOffset:0,foamFrames:lavaFoamFrames,
+  waterfalls:[
+    {x:300,y:674,w:150,h:118,phase:0}, // левый водопад
+    {x:940,y:754,w:150,h:118,phase:1}, // центральный водопад
+    {x:1451,y:640,w:150,h:118,phase:0}, // правый: верхний каскад
+    {x:1451,y:780,w:150,h:118,phase:1}  // правый: нижний каскад
+  ],itemStyle:"blood",
   spawnX:65,spawnY:472,waterLeft:0,waterRight:1693,waterY:790};
 // Арена босса: односторонние поверхности по рисунку карты.
 const sixthPlatforms = [
@@ -495,7 +506,11 @@ const sixthEnemyDefs = [
 ];
 const sixthScene = {image:level6Image,platforms:sixthPlatforms,
   bridges:[{x:300,y:560,w:215}],collectibles:sixthCollectibles,enemyDefs:sixthEnemyDefs,
-  spikes:sixthSpikes,waterfalls:[],itemStyle:"blood",requiresBossDefeated:true,
+  spikes:sixthSpikes,foamFrames:lavaFoamFrames,
+  waterfalls:[
+    {x:600,y:685,w:150,h:118,phase:0}, // левый водопад
+    {x:1160,y:416,w:150,h:118,phase:1} // лава у входа в логово
+  ],itemStyle:"blood",requiresBossDefeated:true,
   spawnX:65,spawnY:418,waterLeft:300,waterRight:1693,waterY:825};
 // Боковые грани островов. Высота задаёт видимую каменную часть у края;
 // мосты, ящики и движущиеся платформы сюда не входят и остаются проходимыми сбоку.
@@ -1713,8 +1728,9 @@ function jumpToScene(index) {
 }
 
 function drawWaterfallFoam() {
+  const frames = currentScene.foamFrames ?? foamFrames;
   for (const waterfall of waterfalls) {
-    const image = foamFrames[(Math.floor(frame / 12) + waterfall.phase) % foamFrames.length];
+    const image = frames[(Math.floor(frame / 12) + waterfall.phase) % frames.length];
     if (image && image.complete && image.naturalWidth > 0) {
       ctx.drawImage(image, waterfall.x, waterfall.y, waterfall.w ?? 171, waterfall.h ?? 90);
     }
