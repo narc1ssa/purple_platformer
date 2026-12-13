@@ -127,7 +127,9 @@ let collectibles = [
   { x: 1075, y: 150, collected: false, kind: "coin" },
   { x: 1400, y: 385, collected: false, kind: "star" },
   { x: 1230, y: 665, collected: false, kind: "coin" },
-  { x: 1568, y: 665, collected: false, kind: "coin" }
+  { x: 1568, y: 665, collected: false, kind: "coin" },
+  // Звезда над маленьким нижним островком.
+  { x: 710, y: 735, collected: false, kind: "star" }
 ];
 
 const player = {

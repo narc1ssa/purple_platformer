@@ -11,7 +11,7 @@ const tests=`
  resetGame();setScene(secondScene);enemies=[];
  const newItems=secondCollectibles.slice(-3);
  assert.deepEqual(Array.from(newItems,item=>item.kind),['coin','coin','star']);
- assert.equal(secondCollectibles.length,9);assert.equal(totalCollectibles,62);
+ assert.equal(secondCollectibles.length,9);assert.equal(totalCollectibles,63);
  const ground=secondPlatforms.find(p=>p.id==='lowerLeft');
  Object.assign(player,{x:388,y:ground.y-player.h,vx:0,vy:0,onGround:true,invincible:0});
  update();assert.equal(newItems[0].collected,true);assert.equal(coinCount,1);
