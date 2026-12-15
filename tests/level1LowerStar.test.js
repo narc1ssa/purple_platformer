@@ -21,12 +21,13 @@ const checks=`
  frame=0;calls.length=0;drawStar(star);assert.equal(calls.length,1);
  assert.equal(calls[0].src,'sprites/star_0.png');assert.equal(calls[0].args[1],star.y+Math.sin(star.x)*5-30);
  frame=5;calls.length=0;drawStar(star);assert.equal(calls[0].src,'sprites/star_1.png');
- // Reach it using actual drop-through and jump physics, without falling into water.
+ // Reach it using actual drop-through and walking physics, without falling into water.
  Object.assign(player,{x:380,y:472-player.h,vx:0,vy:0,onGround:true,invincible:0});
  assert.equal(dropThroughBridge(),true);keys.right=true;
  for(let i=0;i<100&&(!player.onGround||i===0)&&lives===3;i++)update();
- keys.right=false;assert.equal(player.y+player.h,668);assert.equal(lives,3);assert.equal(star.collected,false);
- jump();keys.right=true;
+ keys.right=false;assert.equal(player.y+player.h,609);assert.equal(lives,3);assert.equal(star.collected,false);
+ // Walk off the ledge under the now-passable main island toward the star.
+ keys.right=true;
  for(let i=0;i<100&&player.x<680&&lives===3;i++)update();
  keys.right=false;for(let i=0;i<100&&!player.onGround&&lives===3;i++)update();
  assert.equal(lives,3);assert.ok(player.onGround);assert.equal(player.y+player.h,island.y);

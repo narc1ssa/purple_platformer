@@ -523,7 +523,8 @@ function markIslandSides(list, definitions) {
   }
 }
 markIslandSides(firstScene.platforms, [
-  ["start", 260], ["main", 150, {stepUp:4}], ["upperLeft", 90], ["upperMiddle", 90],
+  ["start", 260], ["main", 150, {left:false, right:false, stepUp:4}],
+  ["upperLeft", 90], ["upperMiddle", 90],
   ["upperRight", 90], ["upperStep", 70], ["finish", 360], ["middleStep", 100],
   ["rightStep", 75], ["center", 130], ["rightBridgeLedge", 160, {leftX:1510, right:false}],
   ["waterfallStep", 65], ["leftUpperStep", 60],
@@ -1283,7 +1284,7 @@ function resolveIslandSides(previousX, nextY) {
     const sides = p.islandSides;
     if (!sides) continue;
     const movingRight = dx > 0;
-    if (movingRight ? sides.left === false : sides.right === false) continue;
+    const sidePassable = movingRight ? sides.left === false : sides.right === false;
     const edge = movingRight ? (sides.leftX ?? p.x) : (sides.rightX ?? p.x + p.w);
     const start = movingRight ? previousX + player.w : previousX;
     const end = start + dx;
@@ -1297,6 +1298,7 @@ function resolveIslandSides(previousX, nextY) {
       player.y -= step;
       nextY -= step;
     }
+    if (sidePassable) continue;
     const feet = player.y + player.h + (nextY - player.y) * t;
     if (player.y + player.h <= p.y || feet <= p.y || feet >= p.y + sides.depth) continue;
     limit = movingRight ? Math.min(limit, edge - player.w) : Math.max(limit, edge);
