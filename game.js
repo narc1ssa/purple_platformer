@@ -562,7 +562,9 @@ markIslandSides(fifthPlatforms, [
   ["start", 160, {stepUp:18}], ["startMiddle", 120], ["startStep", 120, {stepUp:9}], ["middleLeft", 145], ["leftMidIsland", 80],
   ["leftLadderTop", 110], ["highLeft", 130], ["upperLeftCorner", 110], ["upperLeftLow", 110],
   ["topRock1", 65], ["topRock2", 65], ["topSmall", 65], ["highStep", 75], ["topSpikes", 75],
-  ["topMiddle", 110], ["middleIsland", 95], ["upperCenter", 125], ["center", 120],
+  ["topMiddle", 110], ["middleIsland", 95],
+  // С соседнего островка можно пройти под платформой и спуститься вниз.
+  ["upperCenter", 125, {left:false}], ["center", 120],
   ["bridgeStep", 65], ["midRight", 110], ["rightMiddle", 120], ["rightUpper", 135],
   ["upperSmall", 70], ["finish", 190], ["highSpikeIsland", 100], ["highSpikeRight", 80], ["lowBoss", 130],
   ["lowerMiddle", 110], ["lowerLeft", 150], ["lowerLeftStep", 150], ["bottomLadder", 100], ["bottomMiddle", 90],

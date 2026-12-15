@@ -83,7 +83,7 @@ const tests=`
  go(160);stop();hop(245);assert.equal(player.y+player.h,427);
  hop(375);assert.equal(player.y+player.h,405);
  go(510);stop();hop(710);assert.equal(player.y+player.h,317);
- // The upper island now has a solid side: jump onto it instead of walking through.
+ // The upper island remains reachable by jumping from the middle island.
  hop(820);assert.equal(player.y+player.h,272);
  // Descend the existing ladder to the central route.
  go(925);stop();downKeys.add('KeyS');for(let i=0;i<90;i++)update();downKeys.clear();assert.equal(player.y+player.h,442);
