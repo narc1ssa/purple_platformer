@@ -535,7 +535,7 @@ markIslandSides(secondPlatforms, [
   ["start", 210], ["leftIsland", 115], ["upperLeft", 80], ["upperMiddle", 85],
   ["centerLow", 60], ["center", 135], ["upperRight", 95], ["rightIsland", 135],
   // Верхний выход без боковых стен: под ним нужен прыжок к нижнему уступу.
-  ["mushroom", 90], ["rightStep", 95], ["leftLedge", 135],
+  ["mushroom", 90], ["rightStep", 95], ["leftLedge", 135, {right:false}],
   ["waterfallLedge", 95], ["lowerLeftLedge", 150], ["lowerLeft", 95],
   ["lowerMiddle", 95], ["lowerRight", 100, {right:false}],
   ["lowerRight2", 100, {left:false}], ["rightLedge", 160]
