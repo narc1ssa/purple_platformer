@@ -755,7 +755,7 @@ window.addEventListener("keydown", event => {
     if (!event.repeat) jumpToScene(Number(sceneKey[1]) - 1);
     return;
   }
-  if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Space", "KeyA", "KeyD", "KeyW", "KeyS", "KeyJ", "KeyX", "KeyF"].includes(event.code)) {
+  if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Space", "KeyA", "KeyD", "KeyW", "KeyS", "KeyJ", "KeyX", "KeyF", "AltLeft", "AltRight"].includes(event.code)) {
     event.preventDefault();
   }
   if (event.code === "ArrowLeft" || event.code === "KeyA") keys.left = true;
@@ -769,7 +769,7 @@ window.addEventListener("keydown", event => {
     spaceJumpHeld = true;
     if (!downKeys.size || !dropThroughBridge()) jump();
   }
-  if (event.code === "KeyJ" || event.code === "KeyX" || event.code === "KeyF") attack();
+  if (["KeyJ", "KeyX", "KeyF", "AltLeft", "AltRight"].includes(event.code)) attack();
   if (event.code === "Escape" || event.code === "KeyP") togglePause();
   if (event.code === "Enter" && ended) resetGame();
 });
