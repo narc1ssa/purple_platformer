@@ -18,7 +18,7 @@ const tests = `
  assert.equal(totalCollectibles,84);
  // Every 2× source image is drawn at world size, keeping the platforms aligned.
  const images=['уровень_high.png?v=1','уровень2-high.png?v=1','уровень3-high.png?v=1',
-  'уровень4-high.png?v=1','уровень5-high.png?v=1','sprites/level6_map-high.png?v=1','sprites/roboworld_map.png?v=1'];
+  'уровень4-high.png?v=1','уровень5-high.png?v=1','sprites/level6_map-high.png?v=1','sprites/roboworld_map.png?v=2'];
  for (let i=0;i<scenes.length;i++) {
   setScene(scenes[i]);draws.length=0;draw();
   assert.equal(draws[0].src,images[i]);
@@ -37,7 +37,7 @@ const tests = `
 vm.runInNewContext(fs.readFileSync('game.js','utf8')+'\n'+tests,env);
 const html=fs.readFileSync('index.html','utf8');
 assert.match(html,/<button class="pause-button" id="pauseButton" type="button" aria-label="Пауза"><img src="pause\.png" alt="" \/><\/button>/);
-assert.ok(html.includes('styles.css?v=7'));assert.ok(html.includes('game.js?v=52'));
+assert.ok(html.includes('styles.css?v=7'));assert.ok(html.includes('game.js?v=53'));
 // The visible image is 60% in each dimension; the larger button remains easy to tap.
 const css=fs.readFileSync('styles.css','utf8');
 assert.match(css,/\.pause-button img\s*\{[^}]*width:\s*60%;[^}]*height:\s*60%;/s);

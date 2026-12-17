@@ -14,7 +14,7 @@ level5Image.src = "уровень5-high.png?v=1";
 const level6Image = new Image();
 level6Image.src = "sprites/level6_map-high.png?v=1";
 const roboImage = new Image();
-roboImage.src = "sprites/roboworld_map.png?v=1";
+roboImage.src = "sprites/roboworld_map.png?v=2";
 
 // Кадры нарезаны из листов скриптом tools/slice_sprites.py в папку sprites/.
 // hero: sprites_hero.png -> run (7), attack (8), idle (6)
@@ -69,6 +69,8 @@ const mobFrames = {
   boss: { walk: loadFrames("boss_walk", 8), idle: loadFrames("boss_idle", 4), open: loadFrames("boss_open", 6) }
 };
 
+const roboSpringFrames = loadFrames("robo_spring", 8);
+const roboChainFrames = loadFrames("robo_chain", 3);
 const roboCoinFrames = loadFrames("robo_coin", 22);
 const roboStarFrames = loadFrames("robo_star", 24);
 const bossBallFrames = loadFrames("boss_ball", 3);
@@ -584,6 +586,12 @@ const roboLadders = [
   {id:"towerLower",x:3055*roboScale,top:554*roboScale,bottom:731*roboScale},
   {id:"towerRight",x:3100*roboScale,top:282*roboScale,bottom:591*roboScale}
 ];
+// Decorative animated elements replace the matching static drawings on the map.
+const roboSprings = [
+  {x:1323*roboScale, bottom:476*roboScale, width:105*roboScale},
+  {x:2197*roboScale, bottom:506*roboScale, width:85*roboScale}
+];
+const roboChains = [508,2380,3724].map(x=>({x:x*roboScale,top:50*roboScale,width:124*roboScale}));
 const roboScene = {image:roboImage,width:3960*roboScale,platforms:roboPlatforms,
   bridges:[roboPlatforms.find(p=>p.id==="upperBridge"),roboPlatforms.find(p=>p.id==="upperBridge2")],
   collectibles:roboCollectibles,enemyDefs:roboEnemyDefs,spikes:roboSpikes,waterfalls:[],
@@ -1830,6 +1838,29 @@ function drawWaterfallFoam() {
   }
 }
 
+// Frames share a bottom anchor for springs and a top anchor for chains, so the
+// compression/extension animation stays attached to the existing structures.
+function drawRoboMachinery() {
+  if (currentScene !== roboScene) return;
+  const springCycle = Math.floor(frame / 7) % 14;
+  const springIndex = springCycle < 8 ? springCycle : 14 - springCycle;
+  const chainCycle = Math.floor(frame / 14) % 4;
+  const chainIndex = chainCycle < 3 ? chainCycle : 1;
+  const spring = roboSpringFrames[springIndex], chain = roboChainFrames[chainIndex];
+  if (spring && spring.complete && spring.naturalWidth > 0) {
+    for (const object of roboSprings) {
+      const height=object.width*spring.naturalHeight/spring.naturalWidth;
+      ctx.drawImage(spring,object.x-object.width/2,object.bottom-height,object.width,height);
+    }
+  }
+  if (chain && chain.complete && chain.naturalWidth > 0) {
+    for (const object of roboChains) {
+      const height=object.width*chain.naturalHeight/chain.naturalWidth;
+      ctx.drawImage(chain,object.x-object.width/2,object.top,object.width,height);
+    }
+  }
+}
+
 function draw() {
   ctx.clearRect(0, 0, W, H);
   ctx.save();
@@ -1842,6 +1873,7 @@ function draw() {
   }
 
   drawWaterfallFoam();
+  drawRoboMachinery();
   if (platformImage.complete && platformImage.naturalWidth > 0) {
     for (const p of platforms) {
       if (p.moving) ctx.drawImage(platformImage, p.x, p.y, p.w,
