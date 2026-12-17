@@ -527,6 +527,8 @@ const roboPlatforms = [
   roboRect("start",0,563,328), roboRect("startStep",328,575,182),
   roboRect("leftHigh",105,291,358), roboRect("coinLeft",535,434,196),
   roboRect("starLeft",688,254,241), roboRect("upper1",1156,194,265),
+  // The walkway over the ladder continues onto the factory tower at the same height.
+  roboRect("upperFactory",1421,194,259),
   roboRect("spikeLeft",962,458,244), roboRect("springLeft",1206,476,474),
   roboRect("centerLeft",638,634,458),
   roboRect("bottomLeft",130,807,525), roboRect("bottomCenter",1007,813,313),
