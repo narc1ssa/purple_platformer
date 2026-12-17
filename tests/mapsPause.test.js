@@ -15,14 +15,14 @@ const tests = `
  assert.equal(secondScene.image.src,'уровень2-high.png?v=1');
  assert.equal(thirdScene.image.src,'уровень3-high.png?v=1');
  assert.equal(fourthScene.image.src,'уровень4-high.png?v=1');
- assert.equal(totalCollectibles,63);
+ assert.equal(totalCollectibles,84);
  // Every 2× source image is drawn at world size, keeping the platforms aligned.
  const images=['уровень_high.png?v=1','уровень2-high.png?v=1','уровень3-high.png?v=1',
-  'уровень4-high.png?v=1','уровень5-high.png?v=1','sprites/level6_map-high.png?v=1'];
+  'уровень4-high.png?v=1','уровень5-high.png?v=1','sprites/level6_map-high.png?v=1','sprites/roboworld_map.png?v=1'];
  for (let i=0;i<scenes.length;i++) {
   setScene(scenes[i]);draws.length=0;draw();
   assert.equal(draws[0].src,images[i]);
-  assert.equal(draws[0].args.join(','),[0,0,W,H].join(','));
+  assert.equal(draws[0].args.join(','),[0,0,scenes[i].width ?? W,H].join(','));
  }
  setScene(firstScene);
  // A real click freezes and then resumes the game without resetting progress.
@@ -37,7 +37,7 @@ const tests = `
 vm.runInNewContext(fs.readFileSync('game.js','utf8')+'\n'+tests,env);
 const html=fs.readFileSync('index.html','utf8');
 assert.match(html,/<button class="pause-button" id="pauseButton" type="button" aria-label="Пауза"><img src="pause\.png" alt="" \/><\/button>/);
-assert.ok(html.includes('styles.css?v=7'));assert.ok(html.includes('game.js?v=49'));
+assert.ok(html.includes('styles.css?v=7'));assert.ok(html.includes('game.js?v=50'));
 // The visible image is 60% in each dimension; the larger button remains easy to tap.
 const css=fs.readFileSync('styles.css','utf8');
 assert.match(css,/\.pause-button img\s*\{[^}]*width:\s*60%;[^}]*height:\s*60%;/s);

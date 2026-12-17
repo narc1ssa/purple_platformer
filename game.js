@@ -13,6 +13,8 @@ const level5Image = new Image();
 level5Image.src = "уровень5-high.png?v=1";
 const level6Image = new Image();
 level6Image.src = "sprites/level6_map-high.png?v=1";
+const roboImage = new Image();
+roboImage.src = "sprites/roboworld_map.png?v=1";
 
 // Кадры нарезаны из листов скриптом tools/slice_sprites.py в папку sprites/.
 // hero: sprites_hero.png -> run (7), attack (8), idle (6)
@@ -63,9 +65,12 @@ const mobFrames = {
   mob5: loadMobFrames("mob5", ["left", "right"]),
   mob6: { idle: loadFrames("mob6_idle", 7), walk: loadFrames("mob6_walk", 7), hurt: loadFrames("mob6_hurt", 7) },
   mob7: { idle: loadFrames("mob7_idle", 8), walk: loadFrames("mob7_walk", 8), hurt: loadFrames("mob7_hurt", 8) },
+  robot1: { left: loadFrames("robot1_left", 9), right: loadFrames("robot1_right", 9), death: loadFrames("robot1_death", 9) },
   boss: { walk: loadFrames("boss_walk", 8), idle: loadFrames("boss_idle", 4), open: loadFrames("boss_open", 6) }
 };
 
+const roboCoinFrames = loadFrames("robo_coin", 22);
+const roboStarFrames = loadFrames("robo_star", 24);
 const bossBallFrames = loadFrames("boss_ball", 3);
 const starFrames = loadFrames("star", 32);
 const bloodStarFrames = loadFrames("star_blood", 24);
@@ -512,6 +517,55 @@ const sixthScene = {image:level6Image,platforms:sixthPlatforms,
     {x:1160,y:416,w:150,h:118,phase:1} // лава у входа в логово
   ],itemStyle:"blood",requiresBossDefeated:true,
   spawnX:65,spawnY:418,waterLeft:300,waterRight:1693,waterY:825};
+// Roboworld map is wider than the viewport. All coordinates below are measured
+// on the supplied 3960×941 image and scaled uniformly to the game's height.
+const roboScale = 929 / 941;
+const roboRect = (id, x, y, w) => ({id, x:x*roboScale, y:y*roboScale, w:w*roboScale});
+const roboPlatforms = [
+  roboRect("start",0,563,328), roboRect("startStep",328,575,182),
+  roboRect("leftHigh",105,291,358), roboRect("coinLeft",535,434,196),
+  roboRect("starLeft",688,254,241), roboRect("upper1",1156,194,265),
+  roboRect("spikeLeft",962,458,244), roboRect("centerLeft",638,634,458),
+  roboRect("bottomLeft",130,807,525), roboRect("bottomCenter",1007,813,313),
+  roboRect("bottomFactory",1320,834,464),
+  roboRect("mid1",1358,618,458), roboRect("midStep",1816,643,158),
+  roboRect("upper2",1680,240,262), roboRect("upper3",1991,259,238),
+  roboRect("spikeMiddle",1890,488,212), roboRect("springMiddle",2102,506,195),
+  roboRect("upperBridge",2229,309,190), roboRect("starBridge",2419,309,221),
+  roboRect("conveyor1",2294,526,454), roboRect("lower1",2340,727,242),
+  roboRect("midRight",2656,368,241), roboRect("rightCenter",2745,554,300),
+  roboRect("bottomRight",2745,731,415), roboRect("highRight",3126,282,252),
+  roboRect("conveyor2",3122,510,461), roboRect("lowerRight",3192,715,374),
+  roboRect("upperBridge2",3486,354,160), roboRect("spikeRight",3646,306,213),
+  roboRect("finish",3545,650,415)
+];
+const roboCollectibles = [
+  ...[[602,402],[663,402],[1217,163],[1281,163],[1438,586],[1500,586],
+      [2079,225],[2145,225],[2463,682],[2529,682],[2730,340],[2792,340],[2856,340],
+      [3312,484],[3378,484],[3446,484]].map(([x,y])=>({x:x*roboScale,y:y*roboScale,kind:"coin",collected:false})),
+  ...[[816,194],[1100,374],[2004,414],[2507,255],[3747,240]]
+      .map(([x,y])=>({x:x*roboScale,y:y*roboScale,kind:"star",collected:false}))
+];
+const roboEnemyDefs = [
+  {kind:"robot1",platformId:"coinLeft",startX:575*roboScale,dir:1,speed:1.3},
+  {kind:"robot1",platformId:"centerLeft",startX:850*roboScale,dir:-1,speed:1.5},
+  {kind:"robot1",platformId:"mid1",startX:1600*roboScale,dir:1,speed:1.4},
+  {kind:"robot1",platformId:"conveyor1",startX:2400*roboScale,dir:1,speed:1.6},
+  {kind:"robot1",platformId:"conveyor2",startX:3280*roboScale,dir:-1,speed:1.5},
+  {kind:"robot1",platformId:"finish",startX:3750*roboScale,dir:-1,speed:1.4}
+];
+const roboSpikes = [
+  [1000,414,191,44],[1915,445,175,43],[2815,677,210,54],
+  [3372,672,160,43],[3675,269,170,37]
+].map(([x,y,w,h])=>({x:x*roboScale,y:y*roboScale,w:w*roboScale,h:h*roboScale}));
+const roboScene = {image:roboImage,width:3960*roboScale,platforms:roboPlatforms,
+  bridges:[roboPlatforms.find(p=>p.id==="upperBridge"),roboPlatforms.find(p=>p.id==="upperBridge2")],
+  collectibles:roboCollectibles,enemyDefs:roboEnemyDefs,spikes:roboSpikes,waterfalls:[],
+  ladders:[{x:1580*roboScale,top:618*roboScale,bottom:834*roboScale},
+    {x:3055*roboScale,top:554*roboScale,bottom:731*roboScale}],
+  itemStyle:"robo",enemyBottomOffset:0,spawnX:65,spawnY:563*roboScale-82,
+  waterLeft:0,waterRight:3960*roboScale,waterY:865*roboScale};
+
 // Боковые грани островов. Высота задаёт видимую каменную часть у края;
 // мосты, ящики и движущиеся платформы сюда не входят и остаются проходимыми сбоку.
 // Для соседних частей одного острова внутренние грани отключены.
@@ -577,7 +631,7 @@ markIslandSides(sixthPlatforms, [
   ["lowerSpikeMiddle", 100], ["lowerSpikeRight", 100], ["lowerRight", 100]
 ]);
 
-const scenes = [firstScene, secondScene, thirdScene, fourthScene, fifthScene, sixthScene];
+const scenes = [firstScene, secondScene, thirdScene, fourthScene, fifthScene, sixthScene, roboScene];
 let currentScene = firstScene;
 const totalCollectibles = scenes.reduce((total, scene) => total + scene.collectibles.length, 0);
 
@@ -748,8 +802,8 @@ overlayButton.addEventListener("click", () => {
 });
 
 window.addEventListener("keydown", event => {
-  // Чит разработчика: Shift + цифра карты 1–6 (верхний ряд или цифровой блок).
-  const sceneKey = /^(?:Digit|Numpad)([1-6])$/.exec(event.code);
+  // Чит разработчика: Shift + цифра карты 1–7 (верхний ряд или цифровой блок).
+  const sceneKey = /^(?:Digit|Numpad)([1-7])$/.exec(event.code);
   if (event.shiftKey && !event.ctrlKey && !event.altKey && !event.metaKey && sceneKey) {
     event.preventDefault();
     if (!event.repeat) jumpToScene(Number(sceneKey[1]) - 1);
@@ -1338,7 +1392,7 @@ function update() {
   }
 
   if (player.x < 0) player.x = 0;
-  if (player.x + player.w > W) player.x = W - player.w;
+  if (player.x + player.w > (currentScene.width ?? W)) player.x = (currentScene.width ?? W) - player.w;
   // Проверяем после приземления, чтобы не задеть опоры у воды.
   const overWater = player.x + player.w > currentScene.waterLeft && player.x < currentScene.waterRight;
   if ((!player.onGround && overWater && player.y + player.h >= (currentScene.waterY ?? 810)) || player.y > H + 80) {
@@ -1415,7 +1469,7 @@ function update() {
       }
     });
   });
-  projectiles = projectiles.filter(p => p.life > 0 && p.x > -30 && p.x < W + 30);
+  projectiles = projectiles.filter(p => p.life > 0 && p.x > -30 && p.x < (currentScene.width ?? W) + 30);
 
   collectibles.forEach(item => {
     if (item.collected) return;
@@ -1460,7 +1514,7 @@ function update() {
   const finish = currentScene.exit
     ? platforms.find(p => p.id === currentScene.exit.platformId)
     : platforms.find(p => p.id === "finish");
-  const passedFinish = currentScene.exit ? player.x >= currentScene.exit.x : player.x + player.w >= W;
+  const passedFinish = currentScene.exit ? player.x >= currentScene.exit.x : player.x + player.w >= (currentScene.width ?? W);
   const canExit = !currentScene.requiresBossDefeated || enemies.some(e => e.kind === "boss" && e.state === "dead");
   if (canExit && passedFinish && player.onGround && player.y + player.h === finish.y) {
     const nextScene = scenes[scenes.indexOf(currentScene) + 1];
@@ -1516,7 +1570,7 @@ function resolveVertical(previousBottom, carriedPlatform = null) {
 function drawCoin(item) {
   const bob = Math.sin(frame * 0.08 + item.x) * 4;
   const y = item.y + bob;
-  const frames = currentScene.itemStyle === "blood" ? bloodCoinFrames : coinFrames;
+  const frames = currentScene.itemStyle === "robo" ? roboCoinFrames : currentScene.itemStyle === "blood" ? bloodCoinFrames : coinFrames;
   const frameImage = frames[Math.floor(frame / 5) % frames.length];
   if (frameImage && frameImage.complete && frameImage.naturalWidth > 0) {
     const dh = 48;
@@ -1536,7 +1590,7 @@ function drawHealthPickup(item) {
 
 function drawStar(item) {
   const bob = Math.sin(frame * 0.07 + item.x) * 5;
-  const frames = currentScene.itemStyle === "blood" ? bloodStarFrames : starFrames;
+  const frames = currentScene.itemStyle === "robo" ? roboStarFrames : currentScene.itemStyle === "blood" ? bloodStarFrames : starFrames;
   const frameImage = frames[Math.floor(frame / 5) % frames.length];
   if (frameImage && frameImage.complete && frameImage.naturalWidth > 0) {
     const height = 60;
@@ -1602,6 +1656,12 @@ function drawEnemy(enemy) {
   // Исходные кадры mob3 направлены вправо, в отличие от mob1 и mob2.
   const mob3Flip = enemy.kind === "mob3" && enemy.dir === -1;
 
+  if (enemy.kind === "robot1") {
+    const frames = enemy.state === "dying" ? set.death : enemy.dir < 0 ? set.left : set.right;
+    const index = enemy.state === "dying" ? Math.min(frames.length-1, Math.floor(enemy.deathTimer * frames.length / 49)) : Math.floor(enemy.animOffset / 8) % frames.length;
+    drawFrameBottomCenter(frames[index], cx, bottomY, dh, false);
+    return;
+  }
   if (enemy.kind === "boss") {
     const frames = enemy.state === "dying" || enemy.hitStun > 0 || enemy.shotWindup > 0 ? set.open
       : Math.abs(enemy.vx ?? 0) > 0.1 || !enemy.onGround ? set.walk : set.idle;
@@ -1743,7 +1803,10 @@ function drawWaterfallFoam() {
 
 function draw() {
   ctx.clearRect(0, 0, W, H);
-  if (currentScene.image.complete && currentScene.image.naturalWidth > 0) ctx.drawImage(currentScene.image, 0, 0, W, H);
+  ctx.save();
+  const cameraX = Math.max(0, Math.min((currentScene.width ?? W) - W, player.x + player.w / 2 - W / 2));
+  ctx.translate(-cameraX, 0);
+  if (currentScene.image.complete && currentScene.image.naturalWidth > 0) ctx.drawImage(currentScene.image, 0, 0, currentScene.width ?? W, H);
   else {
     ctx.fillStyle = "#70d0ee";
     ctx.fillRect(0, 0, W, H);
@@ -1791,6 +1854,7 @@ function draw() {
   ctx.globalAlpha = 1;
 
   drawHero();
+  ctx.restore();
   drawBossHealth();
 }
 

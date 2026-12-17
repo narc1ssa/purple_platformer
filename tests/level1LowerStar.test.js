@@ -13,7 +13,7 @@ const checks=`
  resetGame();enemies=[];
  const island=firstScene.platforms.find(p=>p.id==='lowerMiddle');
  const star=firstScene.collectibles.find(item=>item.kind==='star' && item.x===710 && item.y===735);
- assert.ok(star);assert.equal(firstScene.collectibles.length,10);assert.equal(totalCollectibles,63);
+ assert.ok(star);assert.equal(firstScene.collectibles.length,10);assert.equal(totalCollectibles,84);
  assert.ok(star.x>island.x && star.x<island.x+island.w);
  assert.ok(star.y+30<island.y,'the star is visibly above the marked top');
  assert.equal(firstScene.collectibles.filter(item=>item.kind==='star').length,2);
@@ -32,7 +32,7 @@ const checks=`
  keys.right=false;for(let i=0;i<100&&!player.onGround&&lives===3;i++)update();
  assert.equal(lives,3);assert.ok(player.onGround);assert.equal(player.y+player.h,island.y);
  assert.ok(star.collected);assert.equal(coinCount,1);assert.equal(coinCountEl.textContent,'1');
- assert.equal(coinCountEl.ariaLabel,'Собрано предметов: 1 из 63');
+ assert.equal(coinCountEl.ariaLabel,'Собрано предметов: 1 из 84');
  // Collected progress survives damage and scene changes; restarting clears it.
  player.invincible=0;loseLife();assert.equal(lives,2);assert.ok(star.collected);
  setScene(secondScene);setScene(firstScene);assert.ok(star.collected);assert.equal(coinCount,1);

@@ -19,7 +19,7 @@ const tests = `
   assert.equal(lives, 2); assert.equal(coinCount, 1);
   assert.equal(firstScene.collectibles[0].collected, true);
   assert.equal(player.x, 65); assert.equal(player.y, 296);
-  assert.equal(totalCollectibles, 63);
+  assert.equal(totalCollectibles, 84);
   draws.length=0; draw(); assert.equal(draws[0], 'уровень3-high.png?v=1');
   assert.equal(draws.filter(src => src && src.startsWith('sprites/foam_')).length, 3);
   assert.equal(collectibles.length, 17);

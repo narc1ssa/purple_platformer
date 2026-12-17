@@ -16,7 +16,7 @@ const tests=`
  const blue=enemies.find(e=>e.kind==='mob1'&&e.platform.id==='bottomSlime');
  assert.ok(blue);assert.ok(heart.x>=bridge.x&&heart.x<=bridge.x+bridge.w);
  assert.ok(heart.y>bridge.y&&heart.x>=island.x&&heart.x<=island.x+island.w&&heart.y<island.y);
- assert.equal(totalCollectibles,63);assert.equal(coinCount,0);
+ assert.equal(totalCollectibles,84);assert.equal(coinCount,0);
  draws.length=0;draw();
  assert.equal(healthPickupFrames.length,32);
  let painted=draws.filter(d=>d.src&&d.src.startsWith('sprites/heart_'));

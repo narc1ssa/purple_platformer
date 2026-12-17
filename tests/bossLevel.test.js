@@ -14,7 +14,7 @@ const tests=`
  Object.assign(player,{x:W-player.w,y:190-player.h,vx:0,vy:0,onGround:true,invincible:100});
  enemies=[];update();assert.equal(currentScene,sixthScene);assert.equal(ended,false);
  assert.equal(lives,2);assert.equal(coinCount,1);assert.ok(fifthScene.collectibles[0].collected);
- assert.equal(sixthScene.collectibles.length,3);assert.equal(totalCollectibles,63);
+ assert.equal(sixthScene.collectibles.length,3);assert.equal(totalCollectibles,84);
  assert.equal(enemies.length,1);let boss=enemies[0];assert.equal(boss.kind,'boss');
  assert.equal(boss.health,3);assert.equal(boss.maxHealth,3);assert.equal(boss.speed,1.9);
  assert.equal(boss.w,112);assert.equal(boss.h,96);assert.equal(boss.visualHeight,112);
@@ -84,7 +84,7 @@ const tests=`
  // Contact and repeated projectiles after the third hit cannot award extra damage.
  for(let i=0;i<50;i++)update();assert.equal(boss.state,'dead');assert.equal(boss.health,0);
  Object.assign(player,{x:W-player.w,y:530-player.h,vx:0,vy:0,onGround:true,invincible:100});update();
- assert.equal(ended,true);
+ assert.equal(ended,false);assert.equal(currentScene,roboScene);
  // Front/back checks also work for the opposite facing direction and a hit cooldown.
  resetGame();setScene(sixthScene);boss=enemies[0];boss.dir=-1;
  assert.equal(hitBossFromBehind(boss,{x:boss.x-2,vx:11}),false);assert.equal(boss.health,3);
