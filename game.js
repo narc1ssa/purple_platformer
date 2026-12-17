@@ -537,6 +537,7 @@ const roboPlatforms = [
   roboRect("midRight",2656,368,241), roboRect("rightCenter",2745,554,300),
   roboRect("bottomRight",2745,731,415), roboRect("highRight",3126,282,252),
   roboRect("conveyor2",3122,510,461), roboRect("lowerRight",3192,715,374),
+  roboRect("rightLadderStep",3075,591,51),
   roboRect("upperBridge2",3486,354,160), roboRect("spikeRight",3646,306,213),
   roboRect("finish",3545,650,415)
 ];
@@ -573,11 +574,20 @@ const roboSpikes = [
   [1000,414,191,44],[1915,445,175,43],[2815,677,210,54],
   [3372,672,160,43],[3675,269,170,37]
 ].map(([x,y,w,h])=>({x:x*roboScale,y:y*roboScale,w:w*roboScale,h:h*roboScale}));
+// Visible ladders, measured on the source image. The ladder over lava ends
+// just above the hazard; its unsupported end remains climbable in either direction.
+const roboLadders = [
+  {id:"hangingLeft",x:1440*roboScale,top:194*roboScale,bottom:415*roboScale},
+  {id:"factory",x:1590*roboScale,top:618*roboScale,bottom:834*roboScale},
+  {id:"lava",x:2570*roboScale,top:727*roboScale,bottom:850*roboScale},
+  {id:"towerUpper",x:3055*roboScale,top:405*roboScale,bottom:554*roboScale},
+  {id:"towerLower",x:3055*roboScale,top:554*roboScale,bottom:731*roboScale},
+  {id:"towerRight",x:3100*roboScale,top:282*roboScale,bottom:591*roboScale}
+];
 const roboScene = {image:roboImage,width:3960*roboScale,platforms:roboPlatforms,
   bridges:[roboPlatforms.find(p=>p.id==="upperBridge"),roboPlatforms.find(p=>p.id==="upperBridge2")],
   collectibles:roboCollectibles,enemyDefs:roboEnemyDefs,spikes:roboSpikes,waterfalls:[],
-  ladders:[{x:1580*roboScale,top:618*roboScale,bottom:834*roboScale},
-    {x:3055*roboScale,top:554*roboScale,bottom:731*roboScale}],
+  ladders:roboLadders,
   itemStyle:"robo",enemyBottomOffset:0,spawnX:65,spawnY:563*roboScale-82,
   waterLeft:0,waterRight:3960*roboScale,waterY:865*roboScale};
 
