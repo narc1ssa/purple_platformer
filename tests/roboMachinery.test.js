@@ -7,7 +7,7 @@ const ctx=new Proxy({drawImage:(image,...args)=>draws.push({src:image.src,args})
 const el=()=>({children:[],classList:{add:noop,remove:noop,toggle:noop},addEventListener:noop,getContext:()=>ctx});
 const env={document:{getElementById:id=>els[id] ||= el()},window:{addEventListener:noop},
  Image:class {constructor(){this.complete=true;}set src(v){this._src=v;
-  this.naturalWidth=v.includes('robo_spring')?217:v.includes('robo_chain')?130:100;
+  this.naturalWidth=v.includes('robo_spring')?218:v.includes('robo_chain')?130:100;
   this.naturalHeight=v.includes('robo_spring')?444:v.includes('robo_chain')?268:100;}
   get src(){return this._src;}},requestAnimationFrame:noop,assert,draws};
 const checks=`
@@ -19,7 +19,7 @@ const checks=`
  let d=run(0);assert.equal(d.length,5);
  for(let i=0;i<2;i++){
   assert.equal(d[i].src,'sprites/robo_spring_0.png');
-  assert.ok(close(d[i].args[0]+d[i].args[2]/2,roboSprings[i].x));
+  assert.ok(close(d[i].args[0]+d[i].args[2]/2,roboSprings[i].center));
   assert.ok(close(d[i].args[1]+d[i].args[3],roboSprings[i].bottom));
  }
  for(let i=0;i<3;i++){
@@ -27,11 +27,11 @@ const checks=`
   assert.ok(close(d[i+2].args[0]+d[i+2].args[2]/2,roboChains[i].x));
   assert.ok(close(d[i+2].args[1],roboChains[i].top));
  }
- assert.equal(run(7)[0].src,'sprites/robo_spring_1.png');
- d=run(14);assert.equal(d[0].src,'sprites/robo_spring_2.png');assert.equal(d[2].src,'sprites/robo_chain_1.png');
- d=run(28);assert.equal(d[0].src,'sprites/robo_spring_4.png');assert.equal(d[2].src,'sprites/robo_chain_2.png');
- d=run(49);assert.equal(d[0].src,'sprites/robo_spring_7.png');assert.equal(d[2].src,'sprites/robo_chain_1.png');
- assert.equal(run(56)[0].src,'sprites/robo_spring_6.png');
+ assert.equal(run(7)[0].src,'sprites/robo_spring_0.png');
+ d=run(14);assert.equal(d[0].src,'sprites/robo_spring_0.png');assert.equal(d[2].src,'sprites/robo_chain_1.png');
+ d=run(28);assert.equal(d[0].src,'sprites/robo_spring_0.png');assert.equal(d[2].src,'sprites/robo_chain_2.png');
+ d=run(49);assert.equal(d[0].src,'sprites/robo_spring_0.png');assert.equal(d[2].src,'sprites/robo_chain_1.png');
+ assert.equal(run(56)[0].src,'sprites/robo_spring_0.png');
  // Drawn in the world after the background and before collectibles, only here.
  frame=14;draws.length=0;draw();
  assert.equal(draws[0].src,'карта2.png?v=2');

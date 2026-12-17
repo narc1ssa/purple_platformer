@@ -588,11 +588,17 @@ const roboLadders = [
   {id:"towerLower",x:3055*roboScale,top:554*roboScale,bottom:731*roboScale},
   {id:"towerRight",x:3100*roboScale,top:282*roboScale,bottom:591*roboScale}
 ];
-// Decorative animated elements replace the matching static drawings on the map.
+// Animated springs and chains replace the matching static drawings on the map.
+// The frame canvases are 218×444, bottom-aligned. Each value is the top of
+// the visible orange cap, so collisions follow the artwork at every pose.
+const roboSpringFrameTops = [297,258,220,181,140,106,54,6];
 const roboSprings = [
-  {x:1323*roboScale, bottom:476*roboScale, width:105*roboScale},
-  {x:2197*roboScale, bottom:506*roboScale, width:85*roboScale}
-];
+  {center:1323*roboScale, bottom:476*roboScale, width:105*roboScale},
+  {center:2197*roboScale, bottom:506*roboScale, width:85*roboScale}
+].map((spring, i) => ({...spring, id:`roboSpring${i+1}`, isSpring:true,
+  x:spring.center-spring.width/2, w:spring.width, frameIndex:0, ticks:0,
+  y:spring.bottom-(444-roboSpringFrameTops[0])*spring.width/218}));
+roboPlatforms.push(...roboSprings);
 const roboChains = [508,2380,3724].map(x=>({x:x*roboScale,top:50*roboScale,width:124*roboScale}));
 const roboScene = {image:roboImage,width:3960*roboScale,platforms:roboPlatforms,
   bridges:[roboPlatforms.find(p=>p.id==="upperBridge"),roboPlatforms.find(p=>p.id==="upperBridge2")],
@@ -797,7 +803,7 @@ function rememberSafePosition() {
   if (!player.onGround || player.climbing) return;
   const support = platforms.find(p => Math.abs(player.y + player.h - p.y) < 0.01 &&
     player.x + player.w / 2 >= p.x && player.x + player.w / 2 <= p.x + p.w);
-  if (!support || (currentScene.spikes || []).some(s => s.orientation !== "down" &&
+  if (!support || support.isSpring || (currentScene.spikes || []).some(s => s.orientation !== "down" &&
       rectsOverlap(player, spikeHitbox(s))) || enemies.some(e => e.state === "patrol" && rectsOverlap(player, e))) return;
   lastSafePosition = {platform: support, offset: player.x - support.x};
 }
@@ -1417,6 +1423,7 @@ function update() {
     player.vx *= 0.72;
   }
 
+  updateRoboSprings();
   const carriedPlatform = movePlatforms();
   if (!updateClimbing()) {
     player.vy += 0.72;
@@ -1563,6 +1570,25 @@ function update() {
       ended = true;
       showOverlay("win");
     }
+  }
+}
+
+// A spring extends only while the hero stands on its cap. The player follows
+// the cap each time the pose changes; leaving it lets the spring compress again.
+function updateRoboSprings() {
+  if (currentScene !== roboScene) return;
+  for (const spring of roboSprings) {
+    const riding = player.onGround && !player.climbing &&
+      Math.abs(player.y + player.h - spring.y) < 0.01 &&
+      player.x < spring.x + spring.w && player.x + player.w > spring.x;
+    const target = riding ? roboSpringFrameTops.length - 1 : 0;
+    if (spring.frameIndex === target) { spring.ticks = 0; continue; }
+    if (++spring.ticks < 4) continue;
+    spring.ticks = 0;
+    const oldY = spring.y;
+    spring.frameIndex += Math.sign(target - spring.frameIndex);
+    spring.y = spring.bottom - (444 - roboSpringFrameTops[spring.frameIndex]) * spring.width / 218;
+    if (riding) player.y += spring.y - oldY;
   }
 }
 
@@ -1779,6 +1805,11 @@ firstScene.waterfalls = waterfalls;
 
 // При переходе сохраняются жизни и собранные предметы, меняется только участок карты.
 function setScene(scene) {
+  for (const spring of roboSprings) {
+    spring.frameIndex = 0;
+    spring.ticks = 0;
+    spring.y = spring.bottom - (444 - roboSpringFrameTops[0]) * spring.width / 218;
+  }
   currentScene = scene;
   platforms = scene.platforms;
   for (const p of platforms) {
@@ -1844,15 +1875,14 @@ function drawWaterfallFoam() {
 // compression/extension animation stays attached to the existing structures.
 function drawRoboMachinery() {
   if (currentScene !== roboScene) return;
-  const springCycle = Math.floor(frame / 7) % 14;
-  const springIndex = springCycle < 8 ? springCycle : 14 - springCycle;
   const chainCycle = Math.floor(frame / 14) % 4;
   const chainIndex = chainCycle < 3 ? chainCycle : 1;
-  const spring = roboSpringFrames[springIndex], chain = roboChainFrames[chainIndex];
-  if (spring && spring.complete && spring.naturalWidth > 0) {
-    for (const object of roboSprings) {
+  const chain = roboChainFrames[chainIndex];
+  for (const object of roboSprings) {
+    const spring = roboSpringFrames[object.frameIndex];
+    if (spring && spring.complete && spring.naturalWidth > 0) {
       const height=object.width*spring.naturalHeight/spring.naturalWidth;
-      ctx.drawImage(spring,object.x-object.width/2,object.bottom-height,object.width,height);
+      ctx.drawImage(spring,object.x,object.bottom-height,object.width,height);
     }
   }
   if (chain && chain.complete && chain.naturalWidth > 0) {
