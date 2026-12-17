@@ -34,7 +34,7 @@ const checks=`
  assert.equal(run(56)[0].src,'sprites/robo_spring_6.png');
  // Drawn in the world after the background and before collectibles, only here.
  frame=14;draws.length=0;draw();
- assert.equal(draws[0].src,'sprites/roboworld_map.png?v=2');
+ assert.equal(draws[0].src,'карта2.png?v=2');
  assert.equal(draws.filter(d=>d.src.startsWith('sprites/robo_spring_')).length,2);
  assert.equal(draws.filter(d=>d.src.startsWith('sprites/robo_chain_')).length,3);
  assert.ok(draws.findIndex(d=>d.src.startsWith('sprites/robo_spring_'))<draws.findIndex(d=>d.src.startsWith('sprites/robo_coin_')));

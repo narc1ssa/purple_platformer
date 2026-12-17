@@ -14,7 +14,7 @@ level5Image.src = "уровень5-high.png?v=1";
 const level6Image = new Image();
 level6Image.src = "sprites/level6_map-high.png?v=1";
 const roboImage = new Image();
-roboImage.src = "sprites/roboworld_map.png?v=2";
+roboImage.src = "карта2.png?v=2";
 
 // Кадры нарезаны из листов скриптом tools/slice_sprites.py в папку sprites/.
 // hero: sprites_hero.png -> run (7), attack (8), idle (6)

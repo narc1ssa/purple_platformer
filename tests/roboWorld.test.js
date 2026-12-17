@@ -10,7 +10,7 @@ const env={document:{getElementById:el},window:{addEventListener:(type,fn)=>list
  requestAnimationFrame:noop,assert,draws,translates,listeners};
 const checks=`
  resetGame();setScene(roboScene);
- assert.equal(scenes[6],roboScene);assert.equal(roboScene.image.src,'sprites/roboworld_map.png?v=2');
+ assert.equal(scenes[6],roboScene);assert.equal(roboScene.image.src,'карта2.png?v=2');
  assert.equal(roboScene.width,3960*roboScale);assert.equal(roboCollectibles.length,21);
  assert.equal(roboCoinFrames.length,22);assert.equal(roboStarFrames.length,24);
  assert.equal(enemies.length,6);assert.ok(enemies.every(e=>e.kind==='robot1'));
@@ -37,7 +37,7 @@ const checks=`
  resetGame();assert.equal(item.collected,false);assert.equal(coinCount,0);
  // Camera follows the player without stretching the source or moving the HUD.
  setScene(roboScene);player.x=2500;draws.length=0;translates.length=0;draw();
- assert.equal(draws[0].src,'sprites/roboworld_map.png?v=2');
+ assert.equal(draws[0].src,'карта2.png?v=2');
  assert.equal(draws[0].args.join(","),[0,0,roboScene.width,H].join(","));
  assert.equal(translates[0][0],-(player.x+player.w/2-W/2));
  // Crystals remain alive and travel beyond the old right edge.
