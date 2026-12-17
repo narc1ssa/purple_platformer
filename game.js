@@ -525,7 +525,8 @@ const roboPlatforms = [
   roboRect("start",0,563,328), roboRect("startStep",328,575,182),
   roboRect("leftHigh",105,291,358), roboRect("coinLeft",535,434,196),
   roboRect("starLeft",688,254,241), roboRect("upper1",1156,194,265),
-  roboRect("spikeLeft",962,458,244), roboRect("centerLeft",638,634,458),
+  roboRect("spikeLeft",962,458,244), roboRect("springLeft",1206,476,474),
+  roboRect("centerLeft",638,634,458),
   roboRect("bottomLeft",130,807,525), roboRect("bottomCenter",1007,813,313),
   roboRect("bottomFactory",1320,834,464),
   roboRect("mid1",1358,618,458), roboRect("midStep",1816,643,158),
@@ -539,6 +540,20 @@ const roboPlatforms = [
   roboRect("upperBridge2",3486,354,160), roboRect("spikeRight",3646,306,213),
   roboRect("finish",3545,650,415)
 ];
+// Crates and barrels are one-way surfaces: their tops support the player, but
+// their sides stay passable just like the crates on the previous maps.
+const roboObjectTops = [
+  ["upperCrate",118,210,104], ["upperRedBarrel",239,205,68], ["upperBlueBarrel",327,213,59],
+  ["startCrate",325,502,83], ["startMetalCrate",414,520,70],
+  ["centerBlueBarrel",855,555,47], ["centerRedBarrel",900,555,70],
+  ["springCrate",1395,415,85],
+  ["bottomBlueBarrel",1272,747,62], ["bottomRedBarrel",1343,745,69], ["bottomCrate",1428,750,97],
+  ["factoryUpperCrate",1692,155,82], ["factoryUpperRedBarrel",1784,170,64],
+  ["factoryUpperBlueBarrel",1858,176,54],
+  ["rightMetalCrate",2734,519,69], ["rightRedBarrel",2810,474,62],
+  ["rightBlueBarrel",2877,474,55], ["rightCrate",2937,487,80]
+].map(([id,x,y,w]) => roboRect(id,x,y,w));
+roboPlatforms.push(...roboObjectTops);
 const roboCollectibles = [
   ...[[602,402],[663,402],[1217,163],[1281,163],[1438,586],[1500,586],
       [2079,225],[2145,225],[2463,682],[2529,682],[2730,340],[2792,340],[2856,340],
@@ -923,15 +938,19 @@ function dropThroughBridge() {
   return true;
 }
 
-// На пятой карте над ящиками есть острова: короткое нажатие даёт низкий
-// прыжок рядом с ящиком, а удержание сохраняет прежнюю полную высоту.
+// Короткий прыжок помогает попасть на объекты под нависающими платформами;
+// удержание клавиши сохраняет обычный полный прыжок.
 function shortenJump() {
-  if (paused || ended || player.climbing || currentScene !== fifthScene || player.vy >= -11) return;
+  if (paused || ended || player.climbing) return;
   const feet = player.y + player.h;
-  const nearCrate = fifthPlatforms.some(p => /Crate$/.test(p.id) &&
+  const candidates = currentScene === fifthScene ? fifthPlatforms.filter(p => /Crate$/.test(p.id))
+    : currentScene === roboScene ? roboObjectTops : [];
+  const minVelocity = currentScene === roboScene ? -13 : -11;
+  if (player.vy >= minVelocity) return;
+  const nearObject = candidates.some(p =>
     player.x + player.w > p.x - 12 && player.x < p.x + p.w + 12 &&
-    feet > p.y - 45 && feet < p.y + 105);
-  if (nearCrate) player.vy = -11;
+    feet > p.y - 45 && feet < p.y + (currentScene === roboScene ? 130 : 105));
+  if (nearObject) player.vy = minVelocity;
 }
 
 function jump() {
