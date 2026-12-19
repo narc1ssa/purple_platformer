@@ -32,7 +32,7 @@ const tests=`
    frame=i*7;player.facing=facing;player.vx=2;check('hero_run_');
    assert.equal(calls.find(c=>c.type==='scale').args[0],facing);
   }
-  for(let i=0;i<8;i++){player.vx=0;player.attackTimer=24-i*3;check('hero_attack_');}
+  for(let i=0;i<7;i++){player.vx=0;player.attackTimer=24-Math.ceil(i*24/7);check('hero_attack_');}
  }
  // The same anchor works while airborne and while climbing.
  player.attackTimer=0;player.onGround=false;player.climbing=null;frame=10;check('hero_run_');

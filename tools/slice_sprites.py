@@ -3,9 +3,9 @@
 Нарезка спрайт-листов в отдельные кадры для игры.
 
 Листы в корне репозитория:
-  sprites_hero.png  (1152x768)  — 3 строки:
+  sprites_hero.png  (1536x1024)  — 3 строки:
       строка 1: 7 кадров бега    -> hero_run_0..6.png
-      строка 2: 8 кадров атаки   -> hero_attack_0..7.png
+      строка 2: 7 кадров атаки   -> hero_attack_0..6.png
       строка 3: 6 кадров покоя   -> hero_idle_0..5.png
   sprites_hero_ladder.webp (1920x1280) — подъём, спуск (по 8) и ожидание (4)
   sprites_mob1.png  (1536x1024) — сетка 6x5, синий слайм:
@@ -72,8 +72,7 @@ def trim(img):
 def clean_edge_fragments(img):
     """Убрать мелкие куски соседних кадров, прилипшие к левому/правому краю среза.
 
-    Нужно для строки атаки героя: кристалл/всплеск одного кадра заходит
-    в соседний, и при нарезке по вертикали остаются мелкие осколки.
+    Используется для других листов, где соседние кадры соприкасаются.
     """
     arr = np.array(img)
     mask = arr[:, :, 3] > ALPHA_MIN
@@ -171,28 +170,33 @@ def row_components(img, y0, y1, expected):
 
 # ---------------------------------------------------------------- hero
 def slice_hero():
+    """Вырезать целые кадры по прозрачным промежуткам, включая искры атаки."""
     print("sprites_hero.png")
     img = load("sprites_hero.png")
     if img is None:
         return
-    W, H = img.size  # 1152x768
-
-    # Строка 1 (y 0..280): бег, 7 кадров — чистые компоненты
-    save_set(row_components(img, 0, 280, 7), "hero_run")
-
-    # Строка 2 (y 280..515): атака, 8 кадров.
-    # Кадры сливаются в одну компоненту (всплеск касается соседа),
-    # поэтому режем на 8 равных срезов и чистим осколки по краям.
-    band = img.crop((0, 280, W, 515))
-    frames = []
-    for i in range(8):
-        x0 = round(i * W / 8)
-        x1 = round((i + 1) * W / 8)
-        frames.append(clean_edge_fragments(band.crop((x0, 0, x1, band.height))))
-    save_set(frames, "hero_attack")
-
-    # Строка 3 (y 515..768): покой, 6 кадров — чистые компоненты
-    save_set(row_components(img, 515, H, 6), "hero_idle")
+    if img.size != (1536, 1024):
+        raise ValueError(f"Неожиданный размер листа героя: {img.size}")
+    for prefix, y0, y1, expected in [("hero_run", 0, 350, 7),
+                                    ("hero_attack", 350, 700, 7),
+                                    ("hero_idle", 700, 1024, 6)]:
+        band = img.crop((0, y0, img.width, y1))
+        # Полностью прозрачные столбцы разделяют кадры. Вырезаем всю ячейку,
+        # а не только главную компоненту: отдельные частицы должны сохраниться.
+        occupied = np.any(np.asarray(band)[:, :, 3] > 0, axis=0)
+        labels, _ = ndimage.label(occupied)
+        ranges = ndimage.find_objects(labels)
+        if len(ranges) != expected:
+            raise ValueError(f"{prefix}: найдено {len(ranges)} кадров, ожидалось {expected}")
+        frames = []
+        for item in ranges:
+            x = item[0]
+            cell = band.crop((x.start, 0, x.stop, band.height))
+            frames.append(cell.crop(cell.getchannel("A").getbbox()))
+        aligned = normalize(frames)
+        for i, frame in enumerate(aligned):
+            frame.save(os.path.join(OUT, f"{prefix}_{i}.png"), optimize=True)
+        print(f"  {prefix}: {len(aligned)} кадров {aligned[0].width}x{aligned[0].height}")
 
 
 # ---------------------------------------------------------------- hero ladder

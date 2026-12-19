@@ -17,7 +17,7 @@ const roboImage = new Image();
 roboImage.src = "карта2.png?v=2";
 
 // Кадры нарезаны из листов скриптом tools/slice_sprites.py в папку sprites/.
-// hero: sprites_hero.png -> run (7), attack (8), idle (6)
+// hero: sprites_hero.png -> run (7), attack (7), idle (6)
 // hero ladder: sprites_hero_ladder.webp -> up/down (8), idle (4)
 // mob1: sprites_mob1.png -> idle/walk/squash/jump/hurt (по 6, синий слайм)
 // mob2: sprites_mob2.png -> idle/walk/squash/expr/hurt (по 6, розовый слайм)
@@ -27,11 +27,11 @@ roboImage.src = "карта2.png?v=2";
 // coin: готовые кадры sprites_icons/coin1..11.png
 // star: sprites_star.png -> 32 кадра звезды
 // foam: прозрачные кадры пены для водяных и лавовых водопадов
-function loadFrames(prefix, count) {
+function loadFrames(prefix, count, version = "") {
   const frames = [];
   for (let i = 0; i < count; i++) {
     const img = new Image();
-    img.src = `sprites/${prefix}_${i}.png`;
+    img.src = `sprites/${prefix}_${i}.png${version}`;
     frames.push(img);
   }
   return frames;
@@ -44,9 +44,9 @@ function loadMobFrames(prefix, anims) {
 }
 
 const heroFrames = {
-  run: loadFrames("hero_run", 7),
-  attack: loadFrames("hero_attack", 8),
-  idle: loadFrames("hero_idle", 6),
+  run: loadFrames("hero_run", 7, "?v=2"),
+  attack: loadFrames("hero_attack", 7, "?v=2"),
+  idle: loadFrames("hero_idle", 6, "?v=2"),
   ladderUp: loadFrames("hero_ladder_up", 8),
   ladderDown: loadFrames("hero_ladder_down", 8),
   ladderIdle: loadFrames("hero_ladder_idle", 4)
@@ -1748,8 +1748,8 @@ function drawHero() {
     const step = player.climbDirection ? player.climbFrame : frame;
     frameImage = frames[Math.floor(step / (player.climbDirection ? 6 : 18)) % frames.length];
   } else if (player.attackTimer > 0) {
-    // Атака: 8 кадров за 24 кадра (по 3 кадра на спрайт)
-    const idx = Math.min(heroFrames.attack.length - 1, Math.floor((24 - player.attackTimer) / 3));
+    // Все кадры атаки равномерно распределены по прежним 24 шагам.
+    const idx = Math.min(heroFrames.attack.length - 1, Math.floor((24 - player.attackTimer) * heroFrames.attack.length / 24));
     frameImage = heroFrames.attack[idx];
   } else if (!player.onGround) {
     // В воздухе — беговая поза, чуть медленнее
