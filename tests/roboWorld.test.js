@@ -45,7 +45,7 @@ const checks=`
  assert.ok(projectiles.includes(crystal));assert.ok(crystal.x>W);
  // Full physical route with the real hazards and robots, shooting while moving.
  resetGame();setScene(roboScene);
- const tick=()=>{attack();update();};
+ const tick=()=>{if(player.grabbedBy)jump();attack();update();};
  const go=x=>{keys.right=true;for(let i=0;i<300&&player.x<x*roboScale&&!ended;i++)tick();
   keys.right=false;for(let i=0;i<12;i++)tick();};
  const hop=x=>{for(let i=0;i<100&&!player.onGround&&!ended;i++)tick();assert.ok(player.onGround);jump();

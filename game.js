@@ -158,6 +158,8 @@ const player = {
   climbDirection: 0,
   climbFrame: 0,
   ladderGrabBlocked: false,
+  grabbedBy: null,
+  grabBlockedChain: null,
   facing: 1,
   invincible: 0,
   attackTimer: 0,
@@ -599,7 +601,8 @@ const roboSprings = [
   x:spring.center-spring.width/2, w:spring.width, frameIndex:0, ticks:0,
   y:spring.bottom-(444-roboSpringFrameTops[0])*spring.width/218}));
 roboPlatforms.push(...roboSprings);
-const roboChains = [508,2380,3724].map(x=>({x:x*roboScale,top:50*roboScale,width:124*roboScale}));
+const roboChains = [508,2380,3724].map(x=>({x:x*roboScale,top:50*roboScale,
+  width:124*roboScale,offset:0,targetOffset:0}));
 const roboScene = {image:roboImage,width:3960*roboScale,platforms:roboPlatforms,
   bridges:[roboPlatforms.find(p=>p.id==="upperBridge"),roboPlatforms.find(p=>p.id==="upperBridge2")],
   collectibles:roboCollectibles,enemyDefs:roboEnemyDefs,spikes:roboSpikes,waterfalls:[],
@@ -821,6 +824,8 @@ function rescueFromFall() {
   }
   player.vx = 0; player.vy = 0;
   player.climbing = null; player.climbDirection = 0; player.ladderGrabBlocked = false;
+  if (player.grabbedBy) player.grabbedBy.targetOffset = 0;
+  player.grabbedBy = null; player.grabBlockedChain = null;
 }
 
 function togglePause() {
@@ -858,7 +863,7 @@ window.addEventListener("keydown", event => {
   if (event.code === "ArrowDown" || event.code === "KeyS") downKeys.add(event.code);
   if (event.code === "ArrowUp" || event.code === "KeyW") {
     upKeys.add(event.code);
-    if (!event.repeat && !player.climbing && !findLadder(-1)) jump();
+    if (!event.repeat && (player.grabbedBy || (!player.climbing && !findLadder(-1)))) jump();
   }
   if (event.code === "Space" && !event.repeat) {
     spaceJumpHeld = true;
@@ -914,7 +919,7 @@ jumpButton.addEventListener("pointerdown", event => {
   event.preventDefault();
   jumpButton.classList.add("active");
   upKeys.add("touch");
-  if (!player.climbing && !findLadder(-1)) jump();
+  if (player.grabbedBy || (!player.climbing && !findLadder(-1))) jump();
 });
 function releaseTouchUp() {
   jumpButton.classList.remove("active");
@@ -980,7 +985,16 @@ function shortenJump() {
 }
 
 function jump() {
-  if (!paused && !ended && (player.onGround || player.climbing)) {
+  if (paused || ended) return;
+  if (player.grabbedBy) {
+    player.grabBlockedChain = player.grabbedBy;
+    player.grabbedBy.targetOffset = 0;
+    player.grabbedBy = null;
+    player.vy = -player.jump;
+    player.onGround = false;
+    return;
+  }
+  if (player.onGround || player.climbing) {
     rememberSafePosition();
     if (player.climbing) player.ladderGrabBlocked = true;
     player.climbing = null;
@@ -1424,8 +1438,14 @@ function update() {
   }
 
   updateRoboSprings();
+  updateRoboChains();
   const carriedPlatform = movePlatforms();
-  if (!updateClimbing()) {
+  if (player.grabbedBy) {
+    player.x = player.grabbedBy.x - player.w / 2;
+    player.vx = 0;
+    player.vy = 0;
+    player.onGround = false;
+  } else if (!updateClimbing()) {
     player.vy += 0.72;
     if (player.vy > 18) player.vy = 18;
     const previousX = player.x;
@@ -1436,6 +1456,7 @@ function update() {
     player.onGround = false;
     resolveVertical(previousBottom, carriedPlatform);
   }
+  tryRoboChainGrab();
 
   if (player.x < 0) player.x = 0;
   if (player.x + player.w > (currentScene.width ?? W)) player.x = (currentScene.width ?? W) - player.w;
@@ -1570,6 +1591,46 @@ function update() {
       ended = true;
       showOverlay("win");
     }
+  }
+}
+
+// Each claw can reach a nearby player below it, but not through a platform.
+// The descending claw holds the player in place until a fresh jump press.
+function roboChainTip(chain) {
+  return chain.top + chain.width * 265 / 130;
+}
+
+function updateRoboChains() {
+  if (currentScene !== roboScene) return;
+  for (const chain of roboChains) {
+    const delta = chain.targetOffset - chain.offset;
+    chain.offset += Math.sign(delta) * Math.min(Math.abs(delta), 12 * roboScale);
+  }
+  const blocked = player.grabBlockedChain;
+  if (blocked && (Math.abs(player.x + player.w / 2 - blocked.x) > blocked.width / 2 + player.w / 2 ||
+      player.y > roboChainTip(blocked) + 290 * roboScale)) player.grabBlockedChain = null;
+}
+
+function tryRoboChainGrab() {
+  if (currentScene !== roboScene || player.grabbedBy) return;
+  for (const chain of roboChains) {
+    if (chain === player.grabBlockedChain || chain.offset > 0) continue;
+    const tip = roboChainTip(chain);
+    const center = player.x + player.w / 2;
+    if (Math.abs(center - chain.x) > chain.width * 0.32 ||
+        player.y + player.h < tip - 40 * roboScale || player.y > tip + 260 * roboScale) continue;
+    const blocked = platforms.some(p =>
+      chain.x > p.x && chain.x < p.x + p.w && p.y > tip && p.y < player.y);
+    if (blocked) continue;
+    chain.targetOffset = Math.max(0, player.y + 25 * roboScale - tip);
+    player.grabbedBy = chain;
+    player.climbing = null;
+    player.climbDirection = 0;
+    player.x = chain.x - player.w / 2;
+    player.vx = 0;
+    player.vy = 0;
+    player.onGround = false;
+    return;
   }
 }
 
@@ -1805,6 +1866,9 @@ firstScene.waterfalls = waterfalls;
 
 // При переходе сохраняются жизни и собранные предметы, меняется только участок карты.
 function setScene(scene) {
+  for (const chain of roboChains) { chain.offset = 0; chain.targetOffset = 0; }
+  player.grabbedBy = null;
+  player.grabBlockedChain = null;
   for (const spring of roboSprings) {
     spring.frameIndex = 0;
     spring.ticks = 0;
@@ -1877,7 +1941,6 @@ function drawRoboMachinery() {
   if (currentScene !== roboScene) return;
   const chainCycle = Math.floor(frame / 14) % 4;
   const chainIndex = chainCycle < 3 ? chainCycle : 1;
-  const chain = roboChainFrames[chainIndex];
   for (const object of roboSprings) {
     const spring = roboSpringFrames[object.frameIndex];
     if (spring && spring.complete && spring.naturalWidth > 0) {
@@ -1885,11 +1948,23 @@ function drawRoboMachinery() {
       ctx.drawImage(spring,object.x,object.bottom-height,object.width,height);
     }
   }
-  if (chain && chain.complete && chain.naturalWidth > 0) {
-    for (const object of roboChains) {
-      const height=object.width*chain.naturalHeight/chain.naturalWidth;
-      ctx.drawImage(chain,object.x-object.width/2,object.top,object.width,height);
+  for (const object of roboChains) {
+    const chain = roboChainFrames[object.offset > 0 || player.grabbedBy === object ? 2 : chainIndex];
+    if (!chain || !chain.complete || !chain.naturalWidth) continue;
+    const unit = object.width / chain.naturalWidth;
+    const left = object.x - object.width / 2;
+    if (object.offset <= 0) {
+      ctx.drawImage(chain,left,object.top,object.width,chain.naturalHeight*unit);
+      continue;
     }
+    // Keep the ceiling mount fixed and tile links as the claw descends.
+    ctx.drawImage(chain,0,0,130,24,left,object.top,object.width,24*unit);
+    const linkHeight = 42 * unit;
+    for (let y=0; y<object.offset; y+=linkHeight) {
+      const height=Math.min(linkHeight,object.offset-y);
+      ctx.drawImage(chain,43,30,44,height/unit,left+43*unit,object.top+24*unit+y,44*unit,height);
+    }
+    ctx.drawImage(chain,0,24,130,244,left,object.top+24*unit+object.offset,object.width,244*unit);
   }
 }
 
