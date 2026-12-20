@@ -724,7 +724,8 @@ markIslandSides(fifthPlatforms, [
   // С соседнего островка можно пройти под платформой и спуститься вниз.
   ["upperCenter", 125, {left:false}], ["center", 120],
   ["bridgeStep", 65], ["midRight", 110], ["rightMiddle", 120], ["rightUpper", 135],
-  ["upperSmall", 70], ["finish", 190], ["highSpikeIsland", 100], ["highSpikeRight", 80], ["lowBoss", 130],
+  // Верхняя площадка над лестницей не загораживает проход по нижней.
+  ["upperSmall", 70], ["finish", 190, {left:false}], ["highSpikeIsland", 100], ["highSpikeRight", 80], ["lowBoss", 130],
   ["lowerMiddle", 110], ["lowerLeft", 150], ["lowerLeftStep", 150], ["bottomLadder", 100], ["bottomMiddle", 90],
   ["bottomRight", 110], ["rightBottom", 100], ["rightEdge", 100]
 ]);
