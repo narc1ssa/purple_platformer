@@ -611,6 +611,61 @@ const roboScene = {image:roboImage,width:3960*roboScale,platforms:roboPlatforms,
   itemStyle:"robo",enemyBottomOffset:0,spawnX:65,spawnY:563*roboScale-82,
   waterLeft:0,waterRight:3960*roboScale,waterY:865*roboScale};
 
+// Лианы отмечены по видимым свисающим листьям на картах. Верх совпадает с
+// поверхностью острова; за нижний кончик герой держится руками, а не ногами.
+function addVines(scene, definitions) {
+  scene.vines = definitions.map(([platformId,x,tip], index) => {
+    const platform = scene.platforms.find(p => p.id === platformId);
+    if (!platform || x < platform.x - 25 || x > platform.x + platform.w + 25) {
+      throw new Error(`Лиана не совпадает с островом ${platformId}: ${x}`);
+    }
+    let bottom = tip + player.h;
+    // Ближайшая поверхность под лианой — естественный конец спуска.
+    for (const p of scene.platforms) {
+      if (!p.moving && x >= p.x && x <= p.x + p.w && p.y > platform.y + 1 && p.y < bottom) bottom = p.y;
+    }
+    if (x > scene.waterLeft && x < scene.waterRight) bottom = Math.min(bottom, (scene.waterY ?? 810) - 2);
+    return {id:`vine${index+1}`, kind:"vine", platformId, x, top:platform.y, bottom, tip};
+  });
+}
+addVines(firstScene, [
+  ["upperMiddle",910,338],["upperMiddle",1040,378],["middleStep",910,530],
+  ["main",625,622],["main",755,635],["main",824,670],
+  ["center",1050,605],["center",1245,700],["rightBridgeLedge",1535,700]
+]);
+addVines(secondScene, [
+  ["start",125,510],["leftLedge",150,750],["leftIsland",417,640],
+  ["upperLeft",560,485],["upperMiddle",765,398],["centerLow",612,730],
+  ["center",810,700],["upperRight",944,400],["upperRight",1074,426],
+  ["rightIsland",1166,680],["mushroom",1405,500],["rightLedge",1548,805]
+]);
+addVines(thirdScene, [
+  ["start",204,488],["leftUpper",330,385],["highLeft",530,260],["highLeft",630,250],
+  ["upperMiddle",665,350],["crystalIsland",890,385],["upperTall",1060,325],
+  ["upperRight",1243,380],["center",690,610],["center",840,595],
+  ["centerLow",970,680],["rightIsland",1128,635],["rightIsland",1205,655],
+  ["rightLedge",1477,580],["finish",1545,440],["rightLower",1369,755],
+  ["bottomLeft",402,870],["bottomLeft",437,870]
+]);
+addVines(fourthScene, [
+  ["start",115,510],["highLeft",460,362],["highMain",636,480],["highSpikes",840,480],
+  ["leftLower",418,680],["leftStep",223,825],["leftStep",278,810],
+  ["upperIsland",940,360],["lowerCenter",900,740],
+  ["rightLower",1260,725],["rightLower",1340,670],["rightLedge",1590,750],
+  ["finish",1415,510],["finish",1575,490]
+]);
+addVines(fifthScene, [
+  ["upperLeftCorner",118,210],["upperLeftLow",177,375],["highLeft",225,320],
+  ["highLeft",330,335],["leftLadderTop",370,485],["start",42,655],
+  ["start",150,685],["startMiddle",230,708],["middleLeft",655,660],
+  ["middleIsland",725,400],["highSpikeIsland",1145,190],["upperCenter",1085,355],
+  ["rightMiddle",1370,705],["rightUpper",1560,485]
+]);
+addVines(sixthScene, [
+  ["start",82,700],["upperLeft",318,410],["upperLeft",440,495],
+  ["upperMiddle",558,500],["leftIsland",515,675],["finish",1588,710]
+]);
+
 // Боковые грани островов. Высота задаёт видимую каменную часть у края;
 // мосты, ящики и движущиеся платформы сюда не входят и остаются проходимыми сбоку.
 // Для соседних частей одного острова внутренние грани отключены.
@@ -1007,12 +1062,14 @@ function jump() {
 
 // Захват только возле видимой лестницы и в пределах её концов.
 function findLadder(direction) {
-  if (!currentScene.ladders) return null;
   const feet = player.y + player.h;
   const center = player.x + player.w / 2;
-  return currentScene.ladders.find(ladder => Math.abs(center - ladder.x) <= 32 &&
-    (direction < 0 ? feet > ladder.top + 0.5 && feet <= ladder.bottom + 8
-      : feet >= ladder.top - 4 && feet < ladder.bottom - 0.5)) || null;
+  // Лестницы и лианы используют одинаковое управление; выбираем ближайшую.
+  return [...(currentScene.ladders || []), ...(currentScene.vines || [])]
+    .filter(ladder => Math.abs(center - ladder.x) <= 32 &&
+      (direction < 0 ? feet > ladder.top + 0.5 && feet <= ladder.bottom + 8
+        : feet >= ladder.top - 4 && feet < ladder.bottom - 0.5))
+    .sort((a,b) => Math.abs(center-a.x)-Math.abs(center-b.x))[0] || null;
 }
 
 function updateClimbing() {
@@ -1045,6 +1102,14 @@ function updateClimbing() {
       player.climbing = null;
       player.climbDirection = 0;
       player.onGround = true;
+      // На площадке для перехода с лестницы на соседнюю лиану нужно заново
+      // нажать направление; смежные секции лестниц по-прежнему связаны.
+      const endNear = l => Math.abs(l.x-ladder.x) <= 32 &&
+        Math.abs((direction > 0 ? l.top : l.bottom)-feet) < 0.01;
+      if (!ladder.kind && (currentScene.vines || []).some(endNear) &&
+          !(currentScene.ladders || []).some(l => l !== ladder && endNear(l))) {
+        player.ladderGrabBlocked = true;
+      }
     }
   }
   return true;
