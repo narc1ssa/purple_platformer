@@ -20,7 +20,7 @@ const tests=`
  go(420);assert.equal(player.onGround,true);jump();go(680);stop();
  assert.equal(lives,3);assert.equal(player.y+player.h,791);assert.equal(newItems[1].collected,true);
  go(720);assert.equal(player.onGround,true);jump();go(1015);stop();
- assert.equal(lives,3);assert.equal(player.y+player.h,767);
+ assert.equal(lives,3);assert.equal(player.y+player.h,763);
  go(1105);assert.equal(newItems[2].collected,true);assert.equal(coinCount,3);
  assert.equal(coinCountEl.textContent,'3');
  // Progress survives losing a heart and returning to the level; restart clears it.

@@ -199,7 +199,8 @@ const secondPlatforms = [
   { id: "lowerLeftLedge", x: 0, y: 710, w: 80 },
   { id: "lowerLeft", x: 372, y: 777, w: 97 },
   { id: "lowerMiddle", x: 662, y: 791, w: 98 },
-  { id: "lowerRight", x: 1000, y: 767, w: 135 },
+  // Соседние нижние островки образуют одну ровную поверхность для ходьбы.
+  { id: "lowerRight", x: 1000, y: 763, w: 139 },
   { id: "lowerRight2", x: 1139, y: 763, w: 140 },
   { id: "rightLedge", x: 1491, y: 679, w: 201 }
 ];

@@ -14,7 +14,7 @@ const tests=`
   ['rightIsland',1131,463,168],['mushroom',1317,365,106],['rightStep',1290,550,98],
   ['finish',1473,452,219],['leftLedge',72,573,166],['waterfallLedge',304,569,57],
   ['lowerLeftLedge',0,710,80],['lowerLeft',372,777,97],['lowerMiddle',662,791,98],
-  ['lowerRight',1000,767,135],['lowerRight2',1139,763,140],['rightLedge',1491,679,201]
+  ['lowerRight',1000,763,139],['lowerRight2',1139,763,140],['rightLedge',1491,679,201]
  ];
  assert.equal(secondPlatforms.length,expected.length+1); // the pre-existing passable crate
  for(const [id,x,y,w] of expected){
@@ -25,7 +25,7 @@ const tests=`
  assert.equal(secondBridges[0],secondPlatforms.find(p=>p.id==='leftBridge'));
  assert.equal(secondBridges[1],secondPlatforms.find(p=>p.id==='rightBridge'));
  resetGame();setScene(secondScene);enemies=[];
- // Descending onto the middle of each white rectangle lands at its top edge.
+ // Land on each surface; the adjoining lower pair intentionally shares one level.
  for(const [id,x,y,w] of expected){
   Object.assign(player,{x:x+w/2-player.w/2,y:y-player.h-2,vx:0,vy:5,onGround:false});
   const before=player.y+player.h;player.y+=player.vy;resolveVertical(before);
