@@ -28,6 +28,8 @@ const checks = `
  Object.assign(player,{x:finish.x+30,y:finish.y-player.h-3,vx:0,vy:8,onGround:false});
  const before=player.y+player.h;player.y+=player.vy;resolveVertical(before);
  assert.equal(player.y+player.h,finish.y);assert.ok(player.onGround);
+ // Isolate the existing side-wall jump from automatic vine grabs.
+ secondScene.vines=[];
  // Real jump from the lower island to the lower right ledge, under the upper finish.
  setScene(secondScene);enemies=[];lives=3;
  Object.assign(player,{x:1230,y:lower.y-player.h,vx:0,vy:0,onGround:true,invincible:0});

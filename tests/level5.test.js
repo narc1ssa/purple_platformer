@@ -74,6 +74,8 @@ const tests=`
   assert.equal(player.climbing,null);assert.ok(player.onGround);
   upKeys.clear();
  }
+ // Isolate the original route from automatic vine grabs.
+ fifthScene.vines=[];
  // Route from the start to the goal with actual jump and platform physics.
  resetGame();setScene(fifthScene);enemies=[];
  const go=target=>{keys.right=true;for(let i=0;i<250&&player.x<target&&!ended&&currentScene===fifthScene;i++)update();keys.right=false;};

@@ -158,6 +158,9 @@ const player = {
   climbDirection: 0,
   climbFrame: 0,
   ladderGrabBlocked: false,
+  vineJumping: false,
+  vineAutoHold: false,
+  vineGrabBlocks: [],
   grabbedBy: null,
   grabBlockedChain: null,
   facing: 1,
@@ -882,6 +885,7 @@ function rescueFromFall() {
   player.climbing = null; player.climbDirection = 0; player.ladderGrabBlocked = false;
   if (player.grabbedBy) player.grabbedBy.targetOffset = 0;
   player.grabbedBy = null; player.grabBlockedChain = null;
+  player.vineJumping = false; player.vineAutoHold = false; player.vineGrabBlocks = [];
 }
 
 function togglePause() {
@@ -1046,6 +1050,7 @@ function jump() {
     player.grabBlockedChain = player.grabbedBy;
     player.grabbedBy.targetOffset = 0;
     player.grabbedBy = null;
+    player.vineJumping = true;
     player.vy = -player.jump;
     player.onGround = false;
     return;
@@ -1053,8 +1058,14 @@ function jump() {
   if (player.onGround || player.climbing) {
     rememberSafePosition();
     if (player.climbing) player.ladderGrabBlocked = true;
+    // Не цепляться за лиану, внутри которой начался прыжок, до выхода из неё.
+    player.vineGrabBlocks = (currentScene.vines || []).filter(v =>
+      v.x >= player.x - 8 && v.x <= player.x + player.w + 8 &&
+      player.y + player.h >= v.top && player.y + player.h <= v.bottom);
     player.climbing = null;
     player.climbDirection = 0;
+    player.vineAutoHold = false;
+    player.vineJumping = true;
     player.vy = -player.jump;
     player.onGround = false;
   }
@@ -1075,7 +1086,8 @@ function findLadder(direction) {
 function updateClimbing() {
   const direction = (downKeys.size ? 1 : 0) - (upKeys.size ? 1 : 0);
   if (!upKeys.size && !downKeys.size) player.ladderGrabBlocked = false;
-  if (keys.left || keys.right) {
+  if (!keys.left && !keys.right) player.vineAutoHold = false;
+  if ((keys.left || keys.right) && !player.vineAutoHold) {
     player.climbing = null;
     player.climbDirection = 0;
     return false;
@@ -1086,6 +1098,7 @@ function updateClimbing() {
   }
   if (!player.climbing) return false;
   const ladder = player.climbing;
+  player.vineJumping = false;
   player.x = ladder.x - player.w / 2;
   player.vx = 0;
   player.vy = 0;
@@ -1101,6 +1114,7 @@ function updateClimbing() {
     if (supported) {
       player.climbing = null;
       player.climbDirection = 0;
+      player.vineAutoHold = false;
       player.onGround = true;
       // На площадке для перехода с лестницы на соседнюю лиану нужно заново
       // нажать направление; смежные секции лестниц по-прежнему связаны.
@@ -1521,6 +1535,14 @@ function update() {
     player.y += player.vy;
     player.onGround = false;
     resolveVertical(previousBottom, carriedPlatform);
+    if (player.onGround) {
+      player.vineJumping = false;
+      player.vineGrabBlocks = [];
+    } else if (player.vineJumping) {
+      tryJumpVineGrab(previousX, previousBottom);
+      player.vineGrabBlocks = player.vineGrabBlocks.filter(v =>
+        player.x + player.w >= v.x - 8 && player.x <= v.x + 8);
+    }
   }
   tryRoboChainGrab();
 
@@ -1658,6 +1680,40 @@ function update() {
       showOverlay("win");
     }
   }
+}
+
+// Захватываем первую лиану, пересечённую за физический шаг прыжка, даже
+// если при движении за один кадр герой успел бы пролететь мимо её центра.
+function tryJumpVineGrab(previousX, previousBottom) {
+  const vines = currentScene.vines || [];
+  const dx = player.x - previousX;
+  const dy = player.y + player.h - previousBottom;
+  const interval = (origin, delta, min, max) => {
+    if (!delta) return origin >= min && origin <= max ? [0,1] : null;
+    const a=(min-origin)/delta, b=(max-origin)/delta;
+    return [Math.max(0,Math.min(a,b)), Math.min(1,Math.max(a,b))];
+  };
+  let selected = null, first = Infinity;
+  for (const vine of vines) {
+    if (player.vineGrabBlocks.includes(vine)) continue;
+    const horizontal = interval(previousX + player.w/2, dx, vine.x-6, vine.x+6);
+    const vertical = interval(previousBottom, dy, vine.top+0.5, vine.bottom);
+    if (!horizontal || !vertical) continue;
+    const enter = Math.max(horizontal[0],vertical[0]);
+    const exit = Math.min(horizontal[1],vertical[1]);
+    if (enter <= exit && enter < first) { selected=vine; first=enter; }
+  }
+  if (!selected) return;
+  player.x = selected.x - player.w / 2;
+  player.y = Math.max(selected.top, Math.min(selected.bottom, previousBottom+dy*first)) - player.h;
+  player.vx = 0; player.vy = 0;
+  player.onGround = false;
+  player.climbing = selected;
+  player.climbDirection = 0;
+  player.climbFrame = 0;
+  player.vineJumping = false;
+  // Кнопку направления, удержанную при прыжке, надо отпустить перед сходом.
+  player.vineAutoHold = !!(keys.left || keys.right);
 }
 
 // Each claw can reach a nearby player below it, but not through a platform.
@@ -1935,6 +1991,9 @@ function setScene(scene) {
   for (const chain of roboChains) { chain.offset = 0; chain.targetOffset = 0; }
   player.grabbedBy = null;
   player.grabBlockedChain = null;
+  player.vineJumping = false;
+  player.vineAutoHold = false;
+  player.vineGrabBlocks = [];
   for (const spring of roboSprings) {
     spring.frameIndex = 0;
     spring.ticks = 0;

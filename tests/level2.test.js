@@ -58,12 +58,14 @@ const test = `
   assert.equal(firstScene.collectibles[0].collected, false);
   assert.equal(secondScene.collectibles[0].collected, false);
 
+
+ const tick=()=>{if(player.climbing?.kind==='vine')jump();update();};
   // An actual sequence of movement and jumps can traverse the entire new map.
   setScene(secondScene); enemies = [];
-  const go = target => {const scene = currentScene; keys.right = true; for (let i=0; i<400 && player.x<target && !ended && currentScene === scene; i++) update(); keys.right = false;};
-  const settle = () => {for (let i=0; i<55 && !player.onGround && !ended; i++) update(); for (let i=0; i<15 && !ended; i++) update();};
+  const go = target => {const scene = currentScene; keys.right = true; for (let i=0; i<400 && player.x<target && !ended && currentScene === scene; i++) tick(); keys.right = false;};
+  const settle = () => {for (let i=0; i<55 && !player.onGround && !ended; i++) tick(); for (let i=0; i<15 && !ended; i++) tick();};
   const hop = target => {assert.equal(player.onGround, true); jump(); go(target); settle();};
-  for (let i=0; i<5; i++) update();
+  for (let i=0; i<5; i++) tick();
   go(380); settle(); assert.equal(player.y + player.h, 450);
   hop(590); assert.equal(player.y + player.h, 532);
   go(710); settle(); hop(830); assert.equal(player.y + player.h, 469);

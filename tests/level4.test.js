@@ -68,12 +68,14 @@ const tests=`
    else{assert.equal(player.climbing,null);assert.ok(player.onGround);}
    upKeys.clear();
  }
+
+ const tick=()=>{if(player.climbing?.kind==='vine')jump();update();};
  // Walk and jump through the level using ordinary physics; no invincibility or teleportation.
  resetGame();setScene(fourthScene);enemies=[];
- const go=target=>{keys.right=true;for(let i=0;i<250&&player.x<target&&!ended&&currentScene===fourthScene;i++)update();keys.right=false;};
- const stop=()=>{for(let i=0;i<80&&!player.onGround&&!ended&&currentScene===fourthScene;i++)update();for(let i=0;i<12&&!ended&&currentScene===fourthScene;i++)update();};
+ const go=target=>{keys.right=true;for(let i=0;i<250&&player.x<target&&!ended&&currentScene===fourthScene;i++)tick();keys.right=false;};
+ const stop=()=>{for(let i=0;i<80&&!player.onGround&&!ended&&currentScene===fourthScene;i++)tick();for(let i=0;i<12&&!ended&&currentScene===fourthScene;i++)tick();};
  const hop=target=>{assert.equal(player.onGround,true, 'takeoff x='+player.x+' y='+player.y);jump();go(target);stop();};
- for(let i=0;i<4;i++)update();
+ for(let i=0;i<4;i++)tick();
  go(365);stop();assert.equal(player.y+player.h,416);
  hop(470);assert.equal(player.y+player.h,302);
  go(535);stop();hop(660);assert.ok(player.onGround);

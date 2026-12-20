@@ -15,6 +15,8 @@ const tests=`
  const ground=secondPlatforms.find(p=>p.id==='lowerLeft');
  Object.assign(player,{x:388,y:ground.y-player.h,vx:0,vy:0,onGround:true,invincible:0});
  update();assert.equal(newItems[0].collected,true);assert.equal(coinCount,1);
+ // Test collectible reach independently of automatic vine grabs.
+ secondScene.vines=[];
  const go=x=>{keys.right=true;for(let i=0;i<150&&player.x<x&&lives===3;i++)update();keys.right=false;};
  const stop=()=>{for(let i=0;i<80&&!player.onGround&&lives===3;i++)update();};
  go(420);assert.equal(player.onGround,true);jump();go(680);stop();

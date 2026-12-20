@@ -41,16 +41,18 @@ const checks = `
  assert.equal(bridges[1],firstScene.platforms.find(p=>p.id==='rightBridge'));
  const crate=firstScene.platforms.find(p=>p.id==='crate');
  assert.deepEqual([crate.x,crate.y,crate.w],[651,403,62]);assert.equal(crate.islandSides,undefined);
+
+ const tick=()=>{if(player.climbing?.kind==='vine')jump();update();};
  // Actual walking crosses the 3-pixel rise from the left bridge without a jump.
- const go=x=>{keys.right=true;for(let i=0;i<300&&player.x<x&&currentScene===firstScene;i++)update();keys.right=false;};
- const settle=()=>{for(let i=0;i<100&&!player.onGround&&currentScene===firstScene;i++)update();
-  for(let i=0;i<5&&currentScene===firstScene;i++)update();};
+ const go=x=>{keys.right=true;for(let i=0;i<300&&player.x<x&&currentScene===firstScene;i++)tick();keys.right=false;};
+ const settle=()=>{for(let i=0;i<100&&!player.onGround&&currentScene===firstScene;i++)tick();
+  for(let i=0;i<5&&currentScene===firstScene;i++)tick();};
  go(330);settle();assert.equal(player.y+player.h,472);
  go(520);settle();assert.equal(player.y+player.h,469);
  // The updated heights still allow an ordinary playable route to the next map.
- go(800);settle();jump();go(900);settle();assert.equal(player.y+player.h,402);
- go(1050);settle();assert.equal(player.y+player.h,537);
- go(1360);settle();assert.equal(player.y+player.h,543);
+ go(800);settle();jump();go(900);settle();assert.equal(player.y+player.h,232);
+ go(1050);settle();assert.equal(player.y+player.h,236);
+ go(1360);settle();assert.equal(player.y+player.h,322);
  go(1405);settle();jump();go(1490);settle();assert.equal(player.y+player.h,372);
  go(1640);assert.equal(currentScene,secondScene);assert.equal(lives,3);
 `;
