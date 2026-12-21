@@ -4,6 +4,9 @@ const ctx = canvas.getContext("2d");
 const levelImage = new Image();
 levelImage.src = "уровень.png";
 
+const heroSheet = new Image();
+heroSheet.src = "sprites_hero.png";
+
 const heroFrames = {
   run: [],
   attack: [],
@@ -11,19 +14,12 @@ const heroFrames = {
 };
 
 for (let i = 0; i < 7; i++) {
-  const runFrame = new Image();
-  runFrame.src = `sprites/hero_run_${i}.png`;
-  heroFrames.run.push(runFrame);
-
-  const attackFrame = new Image();
-  attackFrame.src = `sprites/hero_attack_${i}.png`;
-  heroFrames.attack.push(attackFrame);
+  heroFrames.run.push({ x: 16 + i * 160, y: 0, width: 160 });
+  heroFrames.attack.push({ x: 16 + i * 160, y: 256, width: 160 });
 }
 
 for (let i = 0; i < 6; i++) {
-  const idleFrame = new Image();
-  idleFrame.src = `sprites/hero_idle_${i}.png`;
-  heroFrames.idle.push(idleFrame);
+  heroFrames.idle.push({ x: i * 192, y: 512, width: 192 });
 }
 
 const W = 1693;
@@ -182,6 +178,11 @@ window.addEventListener("keydown", event => {
 window.addEventListener("keyup", event => {
   if (event.code === "ArrowLeft" || event.code === "KeyA") keys.left = false;
   if (event.code === "ArrowRight" || event.code === "KeyD") keys.right = false;
+});
+
+window.addEventListener("blur", () => {
+  keys.left = false;
+  keys.right = false;
 });
 
 function bindTouch(id, key) {
@@ -377,9 +378,13 @@ function drawHero() {
   ctx.save();
   ctx.translate(player.x + player.w / 2, player.y + player.h / 2);
   ctx.scale(player.facing, 1);
-  if (frameImage.complete && frameImage.naturalWidth > 0) {
+  if (heroSheet.complete && heroSheet.naturalWidth > 0) {
     ctx.drawImage(
-      frameImage,
+      heroSheet,
+      frameImage.x,
+      frameImage.y,
+      frameImage.width,
+      256,
       -player.w / 2 - 8,
       -player.h / 2 - 18,
       player.w + 16,
@@ -422,12 +427,14 @@ function loop() {
   requestAnimationFrame(loop);
 }
 
-levelImage.onload = () => {
-  updateHud();
-  loop();
-};
-
-if (levelImage.complete) {
+let gameStarted = false;
+function startGame() {
+  if (gameStarted) return;
+  gameStarted = true;
   updateHud();
   loop();
 }
+
+levelImage.addEventListener("load", startGame, { once: true });
+levelImage.addEventListener("error", startGame, { once: true });
+if (levelImage.complete) startGame();
