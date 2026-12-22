@@ -45,11 +45,24 @@ const checks=`
  assert.ok(gateIndex>0);assert.ok(gateIndex<draws.findIndex(d=>d.src.startsWith('sprites/robo_coin_')));
  setScene(firstScene);draws.length=0;drawRoboGate();assert.equal(draws.length,0);
  assert.equal(roboGate.triggered,false);assert.equal(roboGate.frameIndex,0);
- // The final exit cannot end the game before the opening finishes.
- setScene(roboScene);enemies=[];
- Object.assign(player,{x:roboScene.width-player.w,y:floor.y-player.h,vx:0,vy:0,onGround:true,invincible:10000});
+ // Standing at the middle while it opens cannot end the game early.
+ setScene(roboScene);enemies=[];const middle=roboGate.x+roboGate.width/2;
+ Object.assign(player,{x:middle-player.w/2,y:floor.y-player.h,vx:0,vy:0,onGround:true,invincible:10000});
+ assert.ok(player.x+player.w<roboScene.width,'middle is inside the map');
  for(let i=0;i<49;i++){update();assert.equal(ended,false);}
  assert.equal(roboGate.frameIndex,9);update();assert.equal(roboGate.frameIndex,10);assert.equal(ended,true);
+ // An already-open gate ends the level exactly when the player's centre passes its centre.
+ resetGame();setScene(roboScene);enemies=[];roboGate.triggered=true;roboGate.frameIndex=10;
+ Object.assign(player,{x:middle-player.w/2-2,y:floor.y-player.h,vx:0,vy:0,onGround:true,invincible:10000});
+ update();assert.equal(ended,false);keys.right=true;update();keys.right=false;
+ assert.equal(ended,true);assert.ok(player.x+player.w<roboScene.width,'no map boundary crossing');
+ // Passing the same x position above the doorway is not an exit.
+ resetGame();setScene(roboScene);enemies=[];roboGate.triggered=true;roboGate.frameIndex=10;
+ Object.assign(player,{x:middle-player.w/2-2,y:roboGate.y-player.h-30,vx:0,vy:0,onGround:false,invincible:10000});
+ keys.right=true;update();keys.right=false;assert.equal(ended,false);
+ // Crossing through the actual opening in a jump also works.
+ Object.assign(player,{x:middle-player.w/2-2,y:roboGate.y+roboGate.height*.55-player.h/2,vx:0,vy:0,onGround:false,invincible:10000});
+ keys.right=true;update();keys.right=false;assert.equal(ended,true);assert.ok(player.x+player.w<roboScene.width);
  resetGame();assert.equal(roboGate.frameIndex,0);assert.equal(roboGate.triggered,false);
 `;
 vm.runInNewContext(fs.readFileSync('game.js','utf8')+'\n'+checks,env);

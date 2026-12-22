@@ -1675,10 +1675,18 @@ function update() {
   const finish = currentScene.exit
     ? platforms.find(p => p.id === currentScene.exit.platformId)
     : platforms.find(p => p.id === "finish");
-  const passedFinish = currentScene.exit ? player.x >= currentScene.exit.x : player.x + player.w >= (currentScene.width ?? W);
+  // В Робомире выход находится в середине открытого проёма, а не за краем карты.
+  const atGateExit = currentScene === roboScene &&
+    player.x + player.w / 2 >= roboGate.x + roboGate.width / 2 &&
+    player.x < roboGate.x + roboGate.width &&
+    player.y + player.h > roboGate.y + roboGate.height * 0.4 &&
+    player.y < roboGate.y + roboGate.height;
+  const passedFinish = currentScene === roboScene ? atGateExit :
+    currentScene.exit ? player.x >= currentScene.exit.x : player.x + player.w >= (currentScene.width ?? W);
   const bossDefeated = !currentScene.requiresBossDefeated || enemies.some(e => e.kind === "boss" && e.state === "dead");
   const canExit = bossDefeated && (currentScene !== roboScene || roboGate.frameIndex === roboGateFrames.length - 1);
-  if (canExit && passedFinish && player.onGround && player.y + player.h === finish.y) {
+  const atFinishHeight = currentScene === roboScene || (finish && player.onGround && player.y + player.h === finish.y);
+  if (canExit && passedFinish && atFinishHeight) {
     const nextScene = scenes[scenes.indexOf(currentScene) + 1];
     if (nextScene) {
       setScene(nextScene);
