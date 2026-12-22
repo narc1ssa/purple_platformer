@@ -15,6 +15,8 @@ const level6Image = new Image();
 level6Image.src = "sprites/level6_map-high.png?v=1";
 const roboImage = new Image();
 roboImage.src = "карта2.png?v=2";
+const level8Image = new Image();
+level8Image.src = "уровень8.png";
 
 // Кадры нарезаны из листов скриптом tools/slice_sprites.py в папку sprites/.
 // hero: sprites_hero.png -> run (7), attack (7), idle (6)
@@ -65,6 +67,7 @@ const mobFrames = {
   mob5: loadMobFrames("mob5", ["left", "right"]),
   mob6: { idle: loadFrames("mob6_idle", 7), walk: loadFrames("mob6_walk", 7), hurt: loadFrames("mob6_hurt", 7) },
   mob7: { idle: loadFrames("mob7_idle", 8), walk: loadFrames("mob7_walk", 8), hurt: loadFrames("mob7_hurt", 8) },
+  robot2: { walk: loadFrames("robot2_walk", 8) },
   robot1: { left: loadFrames("robot1_left", 9), right: loadFrames("robot1_right", 9), death: loadFrames("robot1_death", 9) },
   boss: { walk: loadFrames("boss_walk", 8), idle: loadFrames("boss_idle", 4), open: loadFrames("boss_open", 6) }
 };
@@ -618,6 +621,54 @@ const roboScene = {image:roboImage,width:3960*roboScale,platforms:roboPlatforms,
   itemStyle:"robo",enemyBottomOffset:0,spawnX:65,spawnY:563*roboScale-82,
   waterLeft:0,waterRight:3960*roboScale,waterY:865*roboScale};
 
+// Вертикальная карта 1024×1536: координаты отмечают верх видимых площадок.
+const level8Scale = 1.25;
+const level8Rect = (id,x,y,w) => ({id,x:x*level8Scale,y:y*level8Scale,w:w*level8Scale});
+const level8Platforms = [
+  level8Rect("start",50,245,155), level8Rect("slope1",200,264,25),
+  level8Rect("slope2",225,288,25), level8Rect("slope3",250,312,25),
+  level8Rect("slope4",275,331,75), level8Rect("upperLeft",205,105,80),
+  level8Rect("upperCenter",327,200,173), level8Rect("upperRight",575,130,110),
+  level8Rect("upperCrate",680,67,100), level8Rect("rightHigh",785,180,167),
+  level8Rect("conveyor",355,298,257), level8Rect("upperStep",572,271,93),
+  level8Rect("rightUpper",575,350,180), level8Rect("rightSpikes",765,345,105),
+  level8Rect("rightStair",925,312,75), level8Rect("leftSpike",195,475,105),
+  level8Rect("leftMiddle",300,493,230), level8Rect("laserMiddle",580,508,150),
+  level8Rect("rightMiddle",750,508,115), level8Rect("rightStep",865,463,135),
+  level8Rect("leftSmall",290,698,75), level8Rect("middle",495,707,242),
+  level8Rect("leftStep",190,755,100), level8Rect("rightSmall",905,663,95),
+  level8Rect("rightLower",800,808,190), level8Rect("centerLower",300,859,285),
+  level8Rect("rightSpikeLower",750,976,174), level8Rect("leftBottom",30,1121,120),
+  level8Rect("bottomCenter",200,1121,245), level8Rect("bottomStep",450,1137,98),
+  level8Rect("bottomLeft",110,1250,175), level8Rect("bottomRight",660,1250,128),
+  level8Rect("rightLanding",875,1196,115), level8Rect("lowerConveyor",270,1330,340),
+  level8Rect("bottomFloor",15,1450,185), level8Rect("finish",875,1450,135),
+  // Верх ящиков поддерживает героя, а их стороны остаются проходимыми.
+  level8Rect("upperBox",500,228,55), level8Rect("middleBox",665,643,53),
+  level8Rect("lowerBox",220,1051,55), level8Rect("elevator",600,1090,90)
+];
+const level8Ladders = [
+  [970,180,312], [900,312,463], [555,508,707], [387,707,859],
+  [940,808,1070], [172,1121,1250]
+].map(([x,top,bottom],i)=>({id:`level8Ladder${i}`,x:x*level8Scale,top:top*level8Scale,bottom:bottom*level8Scale}));
+const level8Spikes = [
+  [195,450,105,25], [765,321,100,24], [425,835,60,24],
+  [755,950,80,26], [285,1097,90,24], [320,1300,287,30]
+].map(([x,y,w,h])=>({x:x*level8Scale,y:y*level8Scale,w:w*level8Scale,h:h*level8Scale}));
+const level8EnemyDefs = [
+  {kind:"robot2",platformId:"conveyor",startX:420*level8Scale,dir:1,speed:1.15,w:85,h:53,visualHeight:62},
+  {kind:"robot2",platformId:"leftMiddle",startX:355*level8Scale,dir:-1,speed:1.05,w:85,h:53,visualHeight:62},
+  {kind:"robot2",platformId:"middle",startX:610*level8Scale,dir:-1,speed:1.15,w:85,h:53,visualHeight:62},
+  {kind:"robot2",platformId:"centerLower",startX:490*level8Scale,dir:1,speed:1.1,w:85,h:53,visualHeight:62},
+  {kind:"robot2",platformId:"rightLanding",startX:890*level8Scale,dir:1,speed:1,w:75,h:48,visualHeight:56}
+];
+const level8Scene = {image:level8Image,width:1024*level8Scale,height:1536*level8Scale,
+  platforms:level8Platforms,bridges:level8Platforms,collectibles:[],enemyDefs:level8EnemyDefs,
+  spikes:level8Spikes,ladders:level8Ladders,waterfalls:[],enemyBottomOffset:0,
+  spawnX:90*level8Scale,spawnY:245*level8Scale-82,
+  waterLeft:600*level8Scale,waterRight:875*level8Scale,waterY:1400*level8Scale,
+  exit:{platformId:"finish",x:930*level8Scale}};
+
 // Лианы отмечены по видимым свисающим листьям на картах. Верх совпадает с
 // поверхностью острова; за нижний кончик герой держится руками, а не ногами.
 function addVines(scene, definitions) {
@@ -739,7 +790,7 @@ markIslandSides(sixthPlatforms, [
   ["lowerSpikeMiddle", 100], ["lowerSpikeRight", 100], ["lowerRight", 100]
 ]);
 
-const scenes = [firstScene, secondScene, thirdScene, fourthScene, fifthScene, sixthScene, roboScene];
+const scenes = [firstScene, secondScene, thirdScene, fourthScene, fifthScene, sixthScene, roboScene, level8Scene];
 let currentScene = firstScene;
 const totalCollectibles = scenes.reduce((total, scene) => total + scene.collectibles.length, 0);
 
@@ -878,7 +929,7 @@ function rememberSafePosition() {
 function rescueFromFall() {
   if (lastSafePosition && platforms.includes(lastSafePosition.platform)) {
     const p = lastSafePosition.platform;
-    player.x = Math.max(0, Math.min(W - player.w, p.x + lastSafePosition.offset));
+    player.x = Math.max(0, Math.min((currentScene.width ?? W) - player.w, p.x + lastSafePosition.offset));
     player.y = p.y - player.h;
     player.onGround = true;
   } else {
@@ -913,8 +964,8 @@ overlayButton.addEventListener("click", () => {
 });
 
 window.addEventListener("keydown", event => {
-  // Чит разработчика: Shift + цифра карты 1–7 (верхний ряд или цифровой блок).
-  const sceneKey = /^(?:Digit|Numpad)([1-7])$/.exec(event.code);
+  // Чит разработчика: Shift + цифра карты 1–8 (верхний ряд или цифровой блок).
+  const sceneKey = /^(?:Digit|Numpad)([1-8])$/.exec(event.code);
   if (event.shiftKey && !event.ctrlKey && !event.altKey && !event.metaKey && sceneKey) {
     event.preventDefault();
     if (!event.repeat) jumpToScene(Number(sceneKey[1]) - 1);
@@ -1556,7 +1607,7 @@ function update() {
   if (player.x + player.w > (currentScene.width ?? W)) player.x = (currentScene.width ?? W) - player.w;
   // Проверяем после приземления, чтобы не задеть опоры у воды.
   const overWater = player.x + player.w > currentScene.waterLeft && player.x < currentScene.waterRight;
-  if ((!player.onGround && overWater && player.y + player.h >= (currentScene.waterY ?? 810)) || player.y > H + 80) {
+  if ((!player.onGround && overWater && player.y + player.h >= (currentScene.waterY ?? 810)) || player.y > (currentScene.height ?? H) + 80) {
     loseLife();
     if (!ended) rescueFromFall();
     return;
@@ -1934,6 +1985,11 @@ function drawEnemy(enemy) {
   // Исходные кадры mob3 направлены вправо, в отличие от mob1 и mob2.
   const mob3Flip = enemy.kind === "mob3" && enemy.dir === -1;
 
+  if (enemy.kind === "robot2") {
+    const index = Math.floor(enemy.animOffset / 8) % set.walk.length;
+    drawFrameBottomCenter(set.walk[index], cx, bottomY, dh, enemy.dir === -1);
+    return;
+  }
   if (enemy.kind === "robot1") {
     const frames = enemy.state === "dying" ? set.death : enemy.dir < 0 ? set.left : set.right;
     const index = enemy.state === "dying" ? Math.min(frames.length-1, Math.floor(enemy.deathTimer * frames.length / 49)) : Math.floor(enemy.animOffset / 8) % frames.length;
@@ -2137,9 +2193,11 @@ function drawRoboGate() {
 function draw() {
   ctx.clearRect(0, 0, W, H);
   ctx.save();
-  const cameraX = Math.max(0, Math.min((currentScene.width ?? W) - W, player.x + player.w / 2 - W / 2));
-  ctx.translate(-cameraX, 0);
-  if (currentScene.image.complete && currentScene.image.naturalWidth > 0) ctx.drawImage(currentScene.image, 0, 0, currentScene.width ?? W, H);
+  const sceneWidth = currentScene.width ?? W, sceneHeight = currentScene.height ?? H;
+  const cameraX = sceneWidth < W ? (sceneWidth - W) / 2 : Math.max(0, Math.min(sceneWidth - W, player.x + player.w / 2 - W / 2));
+  const cameraY = Math.max(0, Math.min(sceneHeight - H, player.y + player.h / 2 - H / 2));
+  ctx.translate(-cameraX, -cameraY);
+  if (currentScene.image.complete && currentScene.image.naturalWidth > 0) ctx.drawImage(currentScene.image, 0, 0, sceneWidth, sceneHeight);
   else {
     ctx.fillStyle = "#70d0ee";
     ctx.fillRect(0, 0, W, H);

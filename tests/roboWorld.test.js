@@ -46,14 +46,14 @@ const checks=`
  // Full physical route with the real hazards and robots, shooting while moving.
  resetGame();setScene(roboScene);
  const tick=()=>{if(player.grabbedBy)jump();attack();update();};
- const go=x=>{keys.right=true;for(let i=0;i<300&&player.x<x*roboScale&&!ended;i++)tick();
+ const go=x=>{keys.right=true;for(let i=0;i<300&&player.x<x*roboScale&&!ended&&currentScene===roboScene;i++)tick();
   keys.right=false;for(let i=0;i<12;i++)tick();};
  const hop=x=>{for(let i=0;i<100&&!player.onGround&&!ended;i++)tick();assert.ok(player.onGround);jump();
-  keys.right=true;for(let i=0;i<200&&player.x<x*roboScale&&!ended;i++)tick();keys.right=false;
+  keys.right=true;for(let i=0;i<200&&player.x<x*roboScale&&!ended&&currentScene===roboScene;i++)tick();keys.right=false;
   for(let i=0;i<100&&!player.onGround&&!ended;i++)tick();for(let i=0;i<10;i++)tick();};
  for(let i=0;i<5;i++)tick();go(460);hop(600);go(785);go(1010);hop(1350);
  go(1800);hop(2150);go(2400);go(3000);hop(3200);go(3530);go(3900);
- assert.equal(ended,true);assert.ok(lives>0);assert.equal(currentScene,roboScene);
+ assert.equal(ended,false);assert.ok(lives>0);assert.equal(currentScene,level8Scene);
 `;
 vm.runInNewContext(fs.readFileSync('game.js','utf8')+'\n'+checks,env);
 for(const [prefix,count] of [['robo_coin',22],['robo_star',24],['robot1_left',9],['robot1_right',9],['robot1_death',9]])
