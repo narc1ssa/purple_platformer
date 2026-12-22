@@ -69,6 +69,7 @@ const mobFrames = {
   boss: { walk: loadFrames("boss_walk", 8), idle: loadFrames("boss_idle", 4), open: loadFrames("boss_open", 6) }
 };
 
+const roboGateFrames = loadFrames("robo_gate", 11);
 const roboSpringFrames = loadFrames("robo_spring", 8);
 const roboChainFrames = loadFrames("robo_chain", 3);
 const roboCoinFrames = loadFrames("robo_coin", 22);
@@ -607,6 +608,9 @@ const roboSprings = [
 roboPlatforms.push(...roboSprings);
 const roboChains = [508,2380,3724].map(x=>({x:x*roboScale,top:50*roboScale,
   width:124*roboScale,offset:0,targetOffset:0}));
+// Ворота совпадают с нарисованными на карте (координаты исходника 3960×941).
+const roboGate = {x:3790*roboScale, y:414*roboScale, width:170*roboScale,
+  height:238*roboScale, triggered:false, frameIndex:0, ticks:0};
 const roboScene = {image:roboImage,width:3960*roboScale,platforms:roboPlatforms,
   bridges:[roboPlatforms.find(p=>p.id==="upperBridge"),roboPlatforms.find(p=>p.id==="upperBridge2")],
   collectibles:roboCollectibles,enemyDefs:roboEnemyDefs,spikes:roboSpikes,waterfalls:[],
@@ -1546,6 +1550,7 @@ function update() {
     }
   }
   tryRoboChainGrab();
+  updateRoboGate();
 
   if (player.x < 0) player.x = 0;
   if (player.x + player.w > (currentScene.width ?? W)) player.x = (currentScene.width ?? W) - player.w;
@@ -1671,7 +1676,8 @@ function update() {
     ? platforms.find(p => p.id === currentScene.exit.platformId)
     : platforms.find(p => p.id === "finish");
   const passedFinish = currentScene.exit ? player.x >= currentScene.exit.x : player.x + player.w >= (currentScene.width ?? W);
-  const canExit = !currentScene.requiresBossDefeated || enemies.some(e => e.kind === "boss" && e.state === "dead");
+  const bossDefeated = !currentScene.requiresBossDefeated || enemies.some(e => e.kind === "boss" && e.state === "dead");
+  const canExit = bossDefeated && (currentScene !== roboScene || roboGate.frameIndex === roboGateFrames.length - 1);
   if (canExit && passedFinish && player.onGround && player.y + player.h === finish.y) {
     const nextScene = scenes[scenes.indexOf(currentScene) + 1];
     if (nextScene) {
@@ -1680,6 +1686,21 @@ function update() {
       ended = true;
       showOverlay("win");
     }
+  }
+}
+
+// При приближении к выходу ворота открываются один раз и остаются открытыми.
+function updateRoboGate() {
+  if (currentScene !== roboScene) return;
+  if (!roboGate.triggered && player.x + player.w >= roboGate.x - 280 * roboScale &&
+      player.x <= roboGate.x + roboGate.width &&
+      player.y + player.h >= roboGate.y + roboGate.height * 0.55 &&
+      player.y < roboGate.y + roboGate.height) {
+    roboGate.triggered = true;
+  }
+  if (roboGate.triggered && roboGate.frameIndex < roboGateFrames.length - 1 && ++roboGate.ticks >= 5) {
+    roboGate.ticks = 0;
+    roboGate.frameIndex++;
   }
 }
 
@@ -1989,6 +2010,7 @@ firstScene.waterfalls = waterfalls;
 
 // При переходе сохраняются жизни и собранные предметы, меняется только участок карты.
 function setScene(scene) {
+  roboGate.triggered = false; roboGate.frameIndex = 0; roboGate.ticks = 0;
   for (const chain of roboChains) { chain.offset = 0; chain.targetOffset = 0; }
   player.grabbedBy = null;
   player.grabBlockedChain = null;
@@ -2094,6 +2116,16 @@ function drawRoboMachinery() {
   }
 }
 
+// Непрозрачные кадры перекрывают старый нарисованный на карте затвор;
+// последний показывает тёмный открытый проём, а не прежнюю закрытую дверь.
+function drawRoboGate() {
+  if (currentScene !== roboScene) return;
+  const image = roboGateFrames[roboGate.frameIndex];
+  if (image && image.complete && image.naturalWidth > 0) {
+    ctx.drawImage(image,roboGate.x,roboGate.y,roboGate.width,roboGate.height);
+  }
+}
+
 function draw() {
   ctx.clearRect(0, 0, W, H);
   ctx.save();
@@ -2107,6 +2139,7 @@ function draw() {
 
   drawWaterfallFoam();
   drawRoboMachinery();
+  drawRoboGate();
   if (platformImage.complete && platformImage.naturalWidth > 0) {
     for (const p of platforms) {
       if (p.moving) ctx.drawImage(platformImage, p.x, p.y, p.w,
