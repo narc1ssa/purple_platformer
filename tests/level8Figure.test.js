@@ -20,13 +20,13 @@ const checks=`
  assert.ok(draws.indexOf(figure)>0&&draws.indexOf(figure)<arrowIndex);
  assert.equal(translates[0][0],(W-level8Scene.width)/2);
  for(let i=0;i<15;i++){
-  frame=i*8;draws.length=0;drawLevel8Figure();
+  frame=i*120;draws.length=0;drawLevel8Figure();
   assert.equal(draws.length,1);assert.equal(draws[0].src,'sprites/level8_figure_'+i+'.png');
-  frame=i*8+7;draws.length=0;drawLevel8Figure();assert.equal(draws[0].src,'sprites/level8_figure_'+i+'.png');
+  frame=i*120+119;draws.length=0;drawLevel8Figure();assert.equal(draws[0].src,'sprites/level8_figure_'+i+'.png');
  }
- frame=120;draws.length=0;drawLevel8Figure();assert.equal(draws[0].src,'sprites/level8_figure_0.png');
- frame=7;paused=true;update();draws.length=0;drawLevel8Figure();
- assert.equal(frame,7);assert.equal(draws[0].src,'sprites/level8_figure_0.png');
+ frame=1800;draws.length=0;drawLevel8Figure();assert.equal(draws[0].src,'sprites/level8_figure_0.png');
+ frame=119;paused=true;update();draws.length=0;drawLevel8Figure();
+ assert.equal(frame,119);assert.equal(draws[0].src,'sprites/level8_figure_0.png');
  paused=false;update();draws.length=0;drawLevel8Figure();assert.equal(draws[0].src,'sprites/level8_figure_1.png');
  // A loading frame falls back to a loaded one; a missing sheet never breaks drawing.
  level8FigureFrames[1].complete=false;draws.length=0;drawLevel8Figure();assert.equal(draws[0].src,'sprites/level8_figure_0.png');

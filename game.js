@@ -78,6 +78,7 @@ const mobFrames = {
 };
 
 const level8FigureFrames = loadFrames("level8_figure", 15);
+const level8Figure2Frames = loadFrames("level8_figure2", 18);
 const roboGateFrames = loadFrames("robo_gate", 11);
 const roboSpringFrames = loadFrames("robo_spring", 8);
 const roboChainFrames = loadFrames("robo_chain", 3);
@@ -2196,14 +2197,23 @@ function drawRoboGate() {
   }
 }
 
-// Фигура за верхней решёткой — часть фона, без столкновений и урона.
-// Прозрачная маска сохраняет нарисованные впереди цепь и платформу.
+// Фигуры за решёткой и красным окном — часть фона, без столкновений.
+// Маски сохраняют нарисованные на переднем плане цепь, платформу и трубы.
+// Физика работает с частотой 60 Гц: 120 шагов — две секунды на кадр.
+const level8FigureFrameTicks = 120;
+function drawLevel8FigureFrame(frames, x, y, w, h) {
+  const ready = img => img && img.complete && img.naturalWidth > 0;
+  const current = frames[Math.floor(frame / level8FigureFrameTicks) % frames.length];
+  const image = ready(current) ? current : frames.find(ready);
+  if (image) ctx.drawImage(image,x*level8Scale,y*level8Scale,w*level8Scale,h*level8Scale);
+}
 function drawLevel8Figure() {
   if (currentScene !== level8Scene) return;
-  const ready = img => img && img.complete && img.naturalWidth > 0;
-  const current = level8FigureFrames[Math.floor(frame / 8) % level8FigureFrames.length];
-  const image = ready(current) ? current : level8FigureFrames.find(ready);
-  if (image) ctx.drawImage(image,504*level8Scale,30*level8Scale,130*level8Scale,132*level8Scale);
+  drawLevel8FigureFrame(level8FigureFrames,504,30,130,132);
+}
+function drawLevel8Figure2() {
+  if (currentScene !== level8Scene) return;
+  drawLevel8FigureFrame(level8Figure2Frames,27,493,99,132);
 }
 
 // Два непрозрачных кадра точно совпадают с табличкой, нарисованной на карте.
@@ -2233,6 +2243,7 @@ function draw() {
   drawRoboMachinery();
   drawRoboGate();
   drawLevel8Figure();
+  drawLevel8Figure2();
   drawLevel8Arrow();
   if (platformImage.complete && platformImage.naturalWidth > 0) {
     for (const p of platforms) {
