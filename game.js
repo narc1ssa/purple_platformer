@@ -77,6 +77,7 @@ const mobFrames = {
   boss: { walk: loadFrames("boss_walk", 8), idle: loadFrames("boss_idle", 4), open: loadFrames("boss_open", 6) }
 };
 
+const level8FigureFrames = loadFrames("level8_figure", 15);
 const roboGateFrames = loadFrames("robo_gate", 11);
 const roboSpringFrames = loadFrames("robo_spring", 8);
 const roboChainFrames = loadFrames("robo_chain", 3);
@@ -2195,6 +2196,16 @@ function drawRoboGate() {
   }
 }
 
+// Фигура за верхней решёткой — часть фона, без столкновений и урона.
+// Прозрачная маска сохраняет нарисованные впереди цепь и платформу.
+function drawLevel8Figure() {
+  if (currentScene !== level8Scene) return;
+  const ready = img => img && img.complete && img.naturalWidth > 0;
+  const current = level8FigureFrames[Math.floor(frame / 8) % level8FigureFrames.length];
+  const image = ready(current) ? current : level8FigureFrames.find(ready);
+  if (image) ctx.drawImage(image,504*level8Scale,30*level8Scale,130*level8Scale,132*level8Scale);
+}
+
 // Два непрозрачных кадра точно совпадают с табличкой, нарисованной на карте.
 // Полсекунды светится стрелка вправо, полсекунды экран погашен.
 function drawLevel8Arrow() {
@@ -2221,6 +2232,7 @@ function draw() {
   drawWaterfallFoam();
   drawRoboMachinery();
   drawRoboGate();
+  drawLevel8Figure();
   drawLevel8Arrow();
   if (platformImage.complete && platformImage.naturalWidth > 0) {
     for (const p of platforms) {
