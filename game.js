@@ -17,6 +17,11 @@ const roboImage = new Image();
 roboImage.src = "карта2.png?v=2";
 const level8Image = new Image();
 level8Image.src = "уровень8.png";
+const level8ArrowFrames = ["стрелка_вкл.png", "стрелка_выкл.png"].map(name => {
+  const img = new Image();
+  img.src = `sprites_icons/${name}`;
+  return img;
+});
 
 // Кадры нарезаны из листов скриптом tools/slice_sprites.py в папку sprites/.
 // hero: sprites_hero.png -> run (7), attack (7), idle (6)
@@ -2190,6 +2195,16 @@ function drawRoboGate() {
   }
 }
 
+// Два непрозрачных кадра точно совпадают с табличкой, нарисованной на карте.
+// Полсекунды светится стрелка вправо, полсекунды экран погашен.
+function drawLevel8Arrow() {
+  if (currentScene !== level8Scene) return;
+  const ready = img => img && img.complete && img.naturalWidth > 0;
+  const frameImage = level8ArrowFrames[Math.floor(frame / 30) % level8ArrowFrames.length];
+  const image = ready(frameImage) ? frameImage : level8ArrowFrames.find(ready);
+  if (image) ctx.drawImage(image,79*level8Scale,146*level8Scale,70*level8Scale,70*level8Scale);
+}
+
 function draw() {
   ctx.clearRect(0, 0, W, H);
   ctx.save();
@@ -2206,6 +2221,7 @@ function draw() {
   drawWaterfallFoam();
   drawRoboMachinery();
   drawRoboGate();
+  drawLevel8Arrow();
   if (platformImage.complete && platformImage.naturalWidth > 0) {
     for (const p of platforms) {
       if (p.moving) ctx.drawImage(platformImage, p.x, p.y, p.w,
