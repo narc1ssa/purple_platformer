@@ -82,6 +82,7 @@ const mobFrames = {
   boss: { walk: loadFrames("boss_walk", 8), idle: loadFrames("boss_idle", 4), open: loadFrames("boss_open", 6) }
 };
 
+const level8LaserOffFrames = loadFrames("level8_laser_off", 4);
 const level8FigureFrames = loadFrames("level8_figure", 15);
 const level8Figure2Frames = loadFrames("level8_figure2", 18);
 const roboGateFrames = loadFrames("robo_gate", 11);
@@ -641,7 +642,9 @@ const level8Platforms = [
   level8Rect("slope2",225,288,25), level8Rect("slope3",250,312,25),
   level8Rect("slope4",275,331,75), level8Rect("upperLeft",205,105,80),
   level8Rect("upperCenter",327,200,173), level8Rect("upperRight",575,130,110),
-  level8Rect("upperCrate",680,67,100), level8Rect("rightHigh",785,180,167),
+  level8Rect("upperCrate",680,67,100),
+  // На скриншоте это две площадки разной высоты, а не одна поднятая над полом.
+  level8Rect("rightHighStep",785,167,59), level8Rect("rightHigh",844,185,103),
   level8Rect("conveyor",355,298,257), level8Rect("upperStep",572,271,93),
   level8Rect("rightUpper",575,350,180), level8Rect("rightSpikes",765,345,105),
   level8Rect("rightStair",925,312,75), level8Rect("leftSpike",195,475,105),
@@ -660,7 +663,7 @@ const level8Platforms = [
   level8Rect("lowerBox",220,1051,55), level8Rect("elevator",600,1090,90)
 ];
 const level8Ladders = [
-  [970,180,312], [900,312,463], [555,508,707], [387,707,859],
+  [970,185,312], [900,312,463], [555,508,707], [387,707,859],
   [940,808,1070], [172,1121,1250]
 ].map(([x,top,bottom],i)=>({id:`level8Ladder${i}`,x:x*level8Scale,top:top*level8Scale,bottom:bottom*level8Scale}));
 const level8Spikes = [
@@ -674,6 +677,28 @@ const level8EnemyDefs = [
   {kind:"robot2",platformId:"centerLower",startX:490*level8Scale,dir:1,speed:1.1,w:85,h:53,visualHeight:62},
   {kind:"robot2",platformId:"rightLanding",startX:890*level8Scale,dir:1,speed:1,w:75,h:48,visualHeight:56}
 ];
+// Границы лучей и патчи выключенного состояния
+// измерены на исходной карте. Все лазеры работают синхронно: 3 с нет луча,
+// 2 с луч включён. Неподвижные корпуса излучателей остаются на фоне.
+const level8Lasers = {
+  ticks:0, offTicks:180, onTicks:120,
+  beams: [
+    {x:430,y:86,w:11,h:95}, {x:637,y:467,w:147,h:13},
+    {x:783,y:718,w:98,h:13}, {x:316,y:1282,w:104,h:13}
+  ].map(b => ({x:b.x*level8Scale,y:b.y*level8Scale,w:b.w*level8Scale,h:b.h*level8Scale})),
+  patches: [[418,83,35,100],[635,454,151,39],[781,704,102,39],[314,1271,110,33]]
+};
+function level8LaserImagesReady() {
+  return level8LaserOffFrames.every(img => img.complete && img.naturalWidth > 0);
+}
+function level8LasersActive() {
+  // Пока изображения не загружены, оригинальные лучи видимы и остаются опасными.
+  return !level8LaserImagesReady() || level8Lasers.ticks >= level8Lasers.offTicks;
+}
+function touchesLevel8Laser(rect) {
+  return level8LasersActive() && level8Lasers.beams.some(beam => rectsOverlap(rect,beam));
+}
+
 // Шар перемещается по вертикали; цепь закреплена у верхнего края карты.
 const level8Ball = {ticks:0, amplitude:24, period:180};
 function level8BallReady() {
@@ -949,7 +974,7 @@ function rememberSafePosition() {
   const support = platforms.find(p => Math.abs(player.y + player.h - p.y) < 0.01 &&
     player.x + player.w / 2 >= p.x && player.x + player.w / 2 <= p.x + p.w);
   if (!support || support.isSpring || (currentScene.spikes || []).some(s => s.orientation !== "down" &&
-      rectsOverlap(player, spikeHitbox(s))) || (currentScene === level8Scene && touchesLevel8Ball(player)) ||
+      rectsOverlap(player, spikeHitbox(s))) || (currentScene === level8Scene && (touchesLevel8Ball(player) || touchesLevel8Laser(player))) ||
       enemies.some(e => e.state === "patrol" && rectsOverlap(player, e))) return;
   lastSafePosition = {platform: support, offset: player.x - support.x};
 }
@@ -1587,7 +1612,12 @@ function update() {
   if (paused || ended) return;
 
   frame++;
-  if (currentScene === level8Scene) level8Ball.ticks++;
+  if (currentScene === level8Scene) {
+    level8Ball.ticks++;
+    if (level8LaserImagesReady()) {
+      level8Lasers.ticks = (level8Lasers.ticks + 1) % (level8Lasers.offTicks + level8Lasers.onTicks);
+    }
+  }
   if (player.invincible > 0) player.invincible--;
   if (player.attackTimer > 0) player.attackTimer--;
   if (player.attackCooldown > 0) player.attackCooldown--;
@@ -1652,7 +1682,7 @@ function update() {
   // Шипы снизу островов безопасны; остальные опасности снимают сердце.
   if (player.invincible <= 0 && ((currentScene.spikes || []).some(spike =>
     spike.orientation !== "down" && rectsOverlap(player, spikeHitbox(spike))) ||
-    (currentScene === level8Scene && touchesLevel8Ball(player)))) {
+    (currentScene === level8Scene && (touchesLevel8Ball(player) || touchesLevel8Laser(player))))) {
     loseLife();
     return;
   }
@@ -2105,6 +2135,7 @@ firstScene.waterfalls = waterfalls;
 // При переходе сохраняются жизни и собранные предметы, меняется только участок карты.
 function setScene(scene) {
   level8Ball.ticks = 0;
+  level8Lasers.ticks = 0;
   roboGate.triggered = false; roboGate.frameIndex = 0; roboGate.ticks = 0;
   for (const chain of roboChains) { chain.offset = 0; chain.targetOffset = 0; }
   player.grabbedBy = null;
@@ -2221,6 +2252,14 @@ function drawRoboGate() {
   }
 }
 
+// Когда лучи выключены, закрываем нарисованные на карте светящиеся полосы;
+// при включении виден исходный рисунок, а координаты урона совпадают с ним.
+function drawLevel8Lasers() {
+  if (currentScene !== level8Scene || level8LasersActive()) return;
+  level8Lasers.patches.forEach(([x,y,w,h],i) =>
+    ctx.drawImage(level8LaserOffFrames[i],x*level8Scale,y*level8Scale,w*level8Scale,h*level8Scale));
+}
+
 // Сначала восстанавливаем фон на месте прежнего неподвижного шара,
 // затем рисуем цепь и шар в текущем положении. При загрузке остаётся оригинал карты.
 function drawLevel8Ball() {
@@ -2277,6 +2316,7 @@ function draw() {
   drawRoboMachinery();
   drawRoboGate();
   drawLevel8Ball();
+  drawLevel8Lasers();
   drawLevel8Figure();
   drawLevel8Figure2();
   drawLevel8Arrow();
