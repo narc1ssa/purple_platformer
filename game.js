@@ -17,6 +17,11 @@ const roboImage = new Image();
 roboImage.src = "карта2.png?v=2";
 const level8Image = new Image();
 level8Image.src = "уровень8.png";
+const level8BallImages = ["level8_ball_background", "level8_ball_chain", "level8_spiked_ball"].map(name => {
+  const img = new Image();
+  img.src = `sprites/${name}.png`;
+  return img;
+});
 const level8ArrowFrames = ["стрелка_вкл.png", "стрелка_выкл.png"].map(name => {
   const img = new Image();
   img.src = `sprites_icons/${name}`;
@@ -669,6 +674,21 @@ const level8EnemyDefs = [
   {kind:"robot2",platformId:"centerLower",startX:490*level8Scale,dir:1,speed:1.1,w:85,h:53,visualHeight:62},
   {kind:"robot2",platformId:"rightLanding",startX:890*level8Scale,dir:1,speed:1,w:75,h:48,visualHeight:56}
 ];
+// Шар перемещается по вертикали; цепь закреплена у верхнего края карты.
+const level8Ball = {ticks:0, amplitude:24, period:180};
+function level8BallReady() {
+  return level8BallImages.every(img => img.complete && img.naturalWidth > 0);
+}
+function level8BallOffset() {
+  return level8BallReady() ? level8Ball.amplitude * Math.sin(level8Ball.ticks * 2 * Math.PI / level8Ball.period) : 0;
+}
+function touchesLevel8Ball(rect) {
+  const cx = 319 * level8Scale, cy = (137 + level8BallOffset()) * level8Scale;
+  const rx = 31 * level8Scale, ry = 34 * level8Scale;
+  const nearestX = Math.max(rect.x, Math.min(cx, rect.x + rect.w));
+  const nearestY = Math.max(rect.y, Math.min(cy, rect.y + rect.h));
+  return ((nearestX-cx)/rx)**2 + ((nearestY-cy)/ry)**2 <= 1;
+}
 const level8Scene = {image:level8Image,width:1024*level8Scale,height:1536*level8Scale,
   platforms:level8Platforms,bridges:level8Platforms,collectibles:[],enemyDefs:level8EnemyDefs,
   spikes:level8Spikes,ladders:level8Ladders,waterfalls:[],enemyBottomOffset:0,
@@ -929,7 +949,8 @@ function rememberSafePosition() {
   const support = platforms.find(p => Math.abs(player.y + player.h - p.y) < 0.01 &&
     player.x + player.w / 2 >= p.x && player.x + player.w / 2 <= p.x + p.w);
   if (!support || support.isSpring || (currentScene.spikes || []).some(s => s.orientation !== "down" &&
-      rectsOverlap(player, spikeHitbox(s))) || enemies.some(e => e.state === "patrol" && rectsOverlap(player, e))) return;
+      rectsOverlap(player, spikeHitbox(s))) || (currentScene === level8Scene && touchesLevel8Ball(player)) ||
+      enemies.some(e => e.state === "patrol" && rectsOverlap(player, e))) return;
   lastSafePosition = {platform: support, offset: player.x - support.x};
 }
 
@@ -1566,6 +1587,7 @@ function update() {
   if (paused || ended) return;
 
   frame++;
+  if (currentScene === level8Scene) level8Ball.ticks++;
   if (player.invincible > 0) player.invincible--;
   if (player.attackTimer > 0) player.attackTimer--;
   if (player.attackCooldown > 0) player.attackCooldown--;
@@ -1628,8 +1650,9 @@ function update() {
   }
 
   // Шипы снизу островов безопасны; остальные опасности снимают сердце.
-  if (player.invincible <= 0 && (currentScene.spikes || []).some(spike =>
-    spike.orientation !== "down" && rectsOverlap(player, spikeHitbox(spike)))) {
+  if (player.invincible <= 0 && ((currentScene.spikes || []).some(spike =>
+    spike.orientation !== "down" && rectsOverlap(player, spikeHitbox(spike))) ||
+    (currentScene === level8Scene && touchesLevel8Ball(player)))) {
     loseLife();
     return;
   }
@@ -2081,6 +2104,7 @@ firstScene.waterfalls = waterfalls;
 
 // При переходе сохраняются жизни и собранные предметы, меняется только участок карты.
 function setScene(scene) {
+  level8Ball.ticks = 0;
   roboGate.triggered = false; roboGate.frameIndex = 0; roboGate.ticks = 0;
   for (const chain of roboChains) { chain.offset = 0; chain.targetOffset = 0; }
   player.grabbedBy = null;
@@ -2197,6 +2221,16 @@ function drawRoboGate() {
   }
 }
 
+// Сначала восстанавливаем фон на месте прежнего неподвижного шара,
+// затем рисуем цепь и шар в текущем положении. При загрузке остаётся оригинал карты.
+function drawLevel8Ball() {
+  if (currentScene !== level8Scene || !level8BallReady()) return;
+  const offset = level8BallOffset();
+  ctx.drawImage(level8BallImages[0],280*level8Scale,0,80*level8Scale,180*level8Scale);
+  ctx.drawImage(level8BallImages[1],303*level8Scale,0,18*level8Scale,(111+offset)*level8Scale);
+  ctx.drawImage(level8BallImages[2],284*level8Scale,(99+offset)*level8Scale,70*level8Scale,76*level8Scale);
+}
+
 // Фигуры за решёткой и красным окном — часть фона, без столкновений.
 // Маски сохраняют нарисованные на переднем плане цепь, платформу и трубы.
 // Физика работает с частотой 60 Гц: 120 шагов — две секунды на кадр.
@@ -2242,6 +2276,7 @@ function draw() {
   drawWaterfallFoam();
   drawRoboMachinery();
   drawRoboGate();
+  drawLevel8Ball();
   drawLevel8Figure();
   drawLevel8Figure2();
   drawLevel8Arrow();

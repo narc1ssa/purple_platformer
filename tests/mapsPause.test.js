@@ -37,7 +37,7 @@ const tests = `
 vm.runInNewContext(fs.readFileSync('game.js','utf8')+'\n'+tests,env);
 const html=fs.readFileSync('index.html','utf8');
 assert.match(html,/<button class="pause-button" id="pauseButton" type="button" aria-label="Пауза"><img src="pause\.png" alt="" \/><\/button>/);
-assert.ok(html.includes('styles.css?v=7'));assert.ok(html.includes('game.js?v=68'));
+assert.ok(html.includes('styles.css?v=7'));assert.ok(html.includes('game.js?v=69'));
 // The visible image is 60% in each dimension; the larger button remains easy to tap.
 const css=fs.readFileSync('styles.css','utf8');
 assert.match(css,/\.pause-button img\s*\{[^}]*width:\s*60%;[^}]*height:\s*60%;/s);
