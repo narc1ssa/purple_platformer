@@ -107,6 +107,14 @@ const lavaFoamFrames = ["пена3.png", "пена4.png"].map(src => {
 const healthPickupFrames = loadFrames("heart", 32);
 const platformImage = new Image();
 platformImage.src = "sprites/platform.png";
+const level8ElevatorImages = ["level8_elevator_background", "level8_elevator_chain", "level8_elevator"].map(name => {
+  const img = new Image();
+  img.src = `sprites/${name}.png`;
+  return img;
+});
+function level8ElevatorReady() {
+  return level8ElevatorImages.every(img => img.complete && img.naturalWidth > 0);
+}
 
 const coinFrames = Array.from({ length: 11 }, (_, i) => {
   const img = new Image();
@@ -664,8 +672,12 @@ const level8Platforms = [
   level8Rect("bottomFloor",15,1450,185), level8Rect("finish",875,1450,135),
   // Верх ящиков поддерживает героя, а их стороны остаются проходимыми.
   level8Rect("upperBox",500,228,55), level8Rect("middleBox",665,643,53),
-  level8Rect("lowerBox",220,1051,55), level8Rect("elevator",600,1090,90)
+  level8Rect("lowerBox",220,1051,55),
+  {...level8Rect("elevator",600,1090,106), moving:true, minY:1008*level8Scale,
+    maxY:1250*level8Scale, startY:1090*level8Scale, startDir:1, dir:1, speed:level8Scale,
+    sprite:"level8Elevator", ready:level8ElevatorReady}
 ];
+const level8Elevator = level8Platforms.find(p => p.id === "elevator");
 const level8Ladders = [
   [970,185,312], [900,312,463], [555,508,707], [387,707,859],
   [940,808,1070], [172,1121,1250]
@@ -733,9 +745,11 @@ function level8ClawTip(claw) { return claw.jawTop + claw.offset + 65*level8Scale
 // положение рук героя. По ним можно лазить вверх/вниз и спрыгивать.
 const level8ClimbChains = [
   [206,331,475], [340,399,493], [310,540,610], [690,553,640],
-  [70,685,816], [237,831,918], [263,798,865], [654,832,988],
+  [70,685,816], [237,831,918], [263,798,865],
   [777,1011,1064], [828,216,345], [630,0,130], [417,1161,1251], [469,1161,1243]
 ].map(([x,top,bottom],i)=>({id:`level8Chain${i}`,kind:"chain",x:x*level8Scale,top:top*level8Scale,bottom:bottom*level8Scale}));
+level8ClimbChains.push({id:"level8ElevatorChain",kind:"chain",x:654*level8Scale,top:832*level8Scale,
+  get bottom() { return level8Elevator.y - 102*level8Scale; }});
 level8ClimbChains.push({id:"level8BallChain",kind:"chain",x:312*level8Scale,top:0,
   get bottom() { return (98 + level8BallOffset())*level8Scale; }});
 for (let i=0;i<level8Claws.length;i++) {
@@ -1987,6 +2001,8 @@ function movePlatforms() {
   for (const p of platforms) {
     if (!p.moving) continue;
     p.previousY = p.y;
+    // Не двигать опору, пока на карте виден неподвижный оригинал лифта.
+    if (p.ready && !p.ready()) continue;
     const next = p.y + p.dir * p.speed;
     if (next <= p.minY) {
       p.y = p.minY;
@@ -2318,6 +2334,21 @@ function drawRoboGate() {
   }
 }
 
+// Оригинальная кабина движется вместе с опорой. Звенья повторяются без
+// растягивания; цепь прикреплена к потолку и следует за кабиной.
+function drawLevel8Elevator() {
+  if (currentScene !== level8Scene || !level8ElevatorReady()) return;
+  const [background,chain,cabin] = level8ElevatorImages;
+  const scale=level8Scale, offset=level8Elevator.y-level8Elevator.startY;
+  ctx.drawImage(background,590*scale,825*scale,126*scale,300*scale);
+  const top=831*scale, bottom=969*scale+offset, length=121*scale;
+  for (let y=top;y<bottom;y+=length) {
+    const height=Math.min(length,bottom-y);
+    ctx.drawImage(chain,0,0,19,height/scale,645*scale,y,19*scale,height);
+  }
+  ctx.drawImage(cabin,598*scale,965*scale+offset,110*scale,150*scale);
+}
+
 // Подменяем старые нарисованные клешни на кадры из «цепь.png»;
 // верхний металл остаётся на фоне, подвижная цепь всегда присоединена к нему.
 function drawLevel8Claws() {
@@ -2404,6 +2435,7 @@ function draw() {
   drawRoboGate();
   drawLevel8Ball();
   drawLevel8Lasers();
+  drawLevel8Elevator();
   drawLevel8Claws();
   drawLevel8Decor();
   drawLevel8Figure();
@@ -2411,7 +2443,7 @@ function draw() {
   drawLevel8Arrow();
   if (platformImage.complete && platformImage.naturalWidth > 0) {
     for (const p of platforms) {
-      if (p.moving) ctx.drawImage(platformImage, p.x, p.y, p.w,
+      if (p.moving && p.sprite !== "level8Elevator") ctx.drawImage(platformImage, p.x, p.y, p.w,
         p.w * platformImage.naturalHeight / platformImage.naturalWidth);
     }
   }
