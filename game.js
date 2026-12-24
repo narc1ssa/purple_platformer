@@ -82,6 +82,7 @@ const mobFrames = {
   boss: { walk: loadFrames("boss_walk", 8), idle: loadFrames("boss_idle", 4), open: loadFrames("boss_open", 6) }
 };
 
+const level8LiquidFrames = loadFrames("level8_liquid", 9);
 const level8FanFrames = loadFrames("level8_fan", 10);
 const level8GearFrames = loadFrames("level8_gear", 12);
 const level8Figure3Frames = loadFrames("level8_figure3", 8);
@@ -2400,6 +2401,13 @@ function drawLevel8Figure2() {
   drawLevel8FigureFrame(level8Figure2Frames,27,493,99,132);
 }
 
+// Красная жидкость использует готовые кадры из «жижа.png»; маска кадров
+// оставляет переднюю трубу и металлический пол неподвижными.
+function drawLevel8Liquid() {
+  if (currentScene !== level8Scene) return;
+  drawLevel8FigureFrame(level8LiquidFrames,590,1370,266,90,8);
+}
+
 function drawLevel8Decor() {
   if (currentScene !== level8Scene) return;
   drawLevel8FigureFrame(level8FanFrames,841,870,66,67,8);
@@ -2437,6 +2445,7 @@ function draw() {
   drawLevel8Lasers();
   drawLevel8Elevator();
   drawLevel8Claws();
+  drawLevel8Liquid();
   drawLevel8Decor();
   drawLevel8Figure();
   drawLevel8Figure2();
