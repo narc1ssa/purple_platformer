@@ -82,6 +82,10 @@ const mobFrames = {
   boss: { walk: loadFrames("boss_walk", 8), idle: loadFrames("boss_idle", 4), open: loadFrames("boss_open", 6) }
 };
 
+const level8FanFrames = loadFrames("level8_fan", 10);
+const level8GearFrames = loadFrames("level8_gear", 12);
+const level8Figure3Frames = loadFrames("level8_figure3", 8);
+const level8ClawBackgrounds = loadFrames("level8_claw_bg", 2);
 const level8LaserOffFrames = loadFrames("level8_laser_off", 4);
 const level8FigureFrames = loadFrames("level8_figure", 15);
 const level8Figure2Frames = loadFrames("level8_figure2", 18);
@@ -714,9 +718,34 @@ function touchesLevel8Ball(rect) {
   const nearestY = Math.max(rect.y, Math.min(cy, rect.y + rect.h));
   return ((nearestX-cx)/rx)**2 + ((nearestY-cy)/ry)**2 <= 1;
 }
+// Две клешни находятся под видимыми креплениями платформ. Они независимо
+// опускаются и при приближении хватают героя, как захваты Робомира.
+const level8Claws = [
+  {x:375*level8Scale,top:565*level8Scale,jawTop:583*level8Scale,width:80*level8Scale,phase:0},
+  {x:486*level8Scale,top:931*level8Scale,jawTop:950*level8Scale,width:80*level8Scale,phase:90}
+].map(c => ({...c,offset:0,targetOffset:0,ticks:0}));
+function level8ClawReady(i) {
+  const image=roboChainFrames[0], background=level8ClawBackgrounds[i];
+  return !!(image && image.complete && image.naturalWidth > 0 && background && background.complete && background.naturalWidth > 0);
+}
+function level8ClawTip(claw) { return claw.jawTop + claw.offset + 65*level8Scale; }
+// Обычные цепи привязаны к видимым звеньям, их нижние концы учитывают
+// положение рук героя. По ним можно лазить вверх/вниз и спрыгивать.
+const level8ClimbChains = [
+  [206,331,475], [340,399,493], [310,540,610], [690,553,640],
+  [70,685,816], [237,831,918], [263,798,865], [654,832,988],
+  [777,1011,1064], [828,216,345], [630,0,130], [417,1161,1251], [469,1161,1243]
+].map(([x,top,bottom],i)=>({id:`level8Chain${i}`,kind:"chain",x:x*level8Scale,top:top*level8Scale,bottom:bottom*level8Scale}));
+level8ClimbChains.push({id:"level8BallChain",kind:"chain",x:312*level8Scale,top:0,
+  get bottom() { return (98 + level8BallOffset())*level8Scale; }});
+for (let i=0;i<level8Claws.length;i++) {
+  const claw=level8Claws[i];
+  level8ClimbChains.push({id:`level8ClawChain${i}`,kind:"chain",x:claw.x,top:claw.top,
+    get bottom() { return claw.jawTop + claw.offset + 28*level8Scale; }});
+}
 const level8Scene = {image:level8Image,width:1024*level8Scale,height:1536*level8Scale,
   platforms:level8Platforms,bridges:level8Platforms,collectibles:[],enemyDefs:level8EnemyDefs,
-  spikes:level8Spikes,ladders:level8Ladders,waterfalls:[],enemyBottomOffset:0,
+  spikes:level8Spikes,ladders:level8Ladders,chains:level8ClimbChains,waterfalls:[],enemyBottomOffset:0,
   spawnX:90*level8Scale,spawnY:245*level8Scale-82,
   waterLeft:600*level8Scale,waterRight:875*level8Scale,waterY:1400*level8Scale,
   exit:{platformId:"finish",x:930*level8Scale}};
@@ -1185,7 +1214,7 @@ function findLadder(direction) {
   const feet = player.y + player.h;
   const center = player.x + player.w / 2;
   // Лестницы и лианы используют одинаковое управление; выбираем ближайшую.
-  return [...(currentScene.ladders || []), ...(currentScene.vines || [])]
+  return [...(currentScene.ladders || []), ...(currentScene.vines || []), ...(currentScene.chains || [])]
     .filter(ladder => Math.abs(center - ladder.x) <= 32 &&
       (direction < 0 ? feet > ladder.top + 0.5 && feet <= ladder.bottom + 8
         : feet >= ladder.top - 4 && feet < ladder.bottom - 0.5))
@@ -1634,6 +1663,7 @@ function update() {
 
   updateRoboSprings();
   updateRoboChains();
+  updateLevel8Claws();
   const carriedPlatform = movePlatforms();
   if (player.grabbedBy) {
     player.x = player.grabbedBy.x - player.w / 2;
@@ -1660,6 +1690,7 @@ function update() {
     }
   }
   tryRoboChainGrab();
+  tryLevel8ClawGrab();
   updateRoboGate();
 
   if (player.x < 0) player.x = 0;
@@ -1893,6 +1924,40 @@ function tryRoboChainGrab() {
     player.vx = 0;
     player.vy = 0;
     player.onGround = false;
+    return;
+  }
+}
+
+// Клешни плавно двигаются сами; при захвате тянутся к игроку и удерживают
+// его до прыжка. Платформы не позволяют схватить через пол.
+function updateLevel8Claws() {
+  if (currentScene !== level8Scene) return;
+  for (let i=0;i<level8Claws.length;i++) {
+    const claw=level8Claws[i];
+    if (!level8ClawReady(i)) continue;
+    claw.ticks++;
+    const automatic = (1 - Math.cos((claw.ticks+claw.phase)*2*Math.PI/240))*20*level8Scale;
+    const target = player.grabbedBy === claw ? claw.targetOffset : automatic;
+    const delta=target-claw.offset;
+    claw.offset += Math.sign(delta)*Math.min(Math.abs(delta), (player.grabbedBy === claw ? 8 : 2)*level8Scale);
+  }
+  const blocked=player.grabBlockedChain;
+  if (blocked && level8Claws.includes(blocked) &&
+      (Math.abs(player.x+player.w/2-blocked.x)>blocked.width/2+player.w/2 ||
+       player.y>level8ClawTip(blocked)+160*level8Scale)) player.grabBlockedChain=null;
+}
+function tryLevel8ClawGrab() {
+  if (currentScene !== level8Scene || player.grabbedBy || player.climbing?.kind === "chain") return;
+  for (let i=0;i<level8Claws.length;i++) {
+    const claw=level8Claws[i];
+    if (!level8ClawReady(i) || claw === player.grabBlockedChain) continue;
+    const tip=level8ClawTip(claw), center=player.x+player.w/2;
+    if (Math.abs(center-claw.x)>claw.width*.32 || player.y+player.h<tip-25*level8Scale ||
+        player.y>tip+120*level8Scale) continue;
+    if (platforms.some(p=>claw.x>p.x && claw.x<p.x+p.w && p.y>tip && p.y<player.y)) continue;
+    claw.targetOffset=Math.max(0,player.y+25*level8Scale-(claw.jawTop+65*level8Scale));
+    player.grabbedBy=claw;player.climbing=null;player.climbDirection=0;
+    player.x=claw.x-player.w/2;player.vx=0;player.vy=0;player.onGround=false;
     return;
   }
 }
@@ -2138,6 +2203,7 @@ function setScene(scene) {
   level8Lasers.ticks = 0;
   roboGate.triggered = false; roboGate.frameIndex = 0; roboGate.ticks = 0;
   for (const chain of roboChains) { chain.offset = 0; chain.targetOffset = 0; }
+  for (const claw of level8Claws) { claw.offset = 0; claw.targetOffset = 0; claw.ticks = 0; }
   player.grabbedBy = null;
   player.grabBlockedChain = null;
   player.vineJumping = false;
@@ -2252,6 +2318,20 @@ function drawRoboGate() {
   }
 }
 
+// Подменяем старые нарисованные клешни на кадры из «цепь.png»;
+// верхний металл остаётся на фоне, подвижная цепь всегда присоединена к нему.
+function drawLevel8Claws() {
+  if (currentScene !== level8Scene) return;
+  const boxes=[[332,563,87,92],[443,929,89,93]];
+  for (let i=0;i<level8Claws.length;i++) {
+    if (!level8ClawReady(i)) continue;
+    const c=level8Claws[i], [x,y,w,h]=boxes[i], chain=roboChainFrames[0];
+    ctx.drawImage(level8ClawBackgrounds[i],x*level8Scale,y*level8Scale,w*level8Scale,h*level8Scale);
+    ctx.drawImage(chain,43,25,44,82,c.x-13.5*level8Scale,c.top,27*level8Scale,c.jawTop-c.top+c.offset+3*level8Scale);
+    ctx.drawImage(chain,0,105,130,106,c.x-c.width/2,c.jawTop+c.offset,c.width,65*level8Scale);
+  }
+}
+
 // Когда лучи выключены, закрываем нарисованные на карте светящиеся полосы;
 // при включении виден исходный рисунок, а координаты урона совпадают с ним.
 function drawLevel8Lasers() {
@@ -2274,9 +2354,9 @@ function drawLevel8Ball() {
 // Маски сохраняют нарисованные на переднем плане цепь, платформу и трубы.
 // Физика работает с частотой 60 Гц: 120 шагов — две секунды на кадр.
 const level8FigureFrameTicks = 120;
-function drawLevel8FigureFrame(frames, x, y, w, h) {
+function drawLevel8FigureFrame(frames, x, y, w, h, ticksPerFrame=level8FigureFrameTicks) {
   const ready = img => img && img.complete && img.naturalWidth > 0;
-  const current = frames[Math.floor(frame / level8FigureFrameTicks) % frames.length];
+  const current = frames[Math.floor(frame / ticksPerFrame) % frames.length];
   const image = ready(current) ? current : frames.find(ready);
   if (image) ctx.drawImage(image,x*level8Scale,y*level8Scale,w*level8Scale,h*level8Scale);
 }
@@ -2287,6 +2367,13 @@ function drawLevel8Figure() {
 function drawLevel8Figure2() {
   if (currentScene !== level8Scene) return;
   drawLevel8FigureFrame(level8Figure2Frames,27,493,99,132);
+}
+
+function drawLevel8Decor() {
+  if (currentScene !== level8Scene) return;
+  drawLevel8FigureFrame(level8FanFrames,841,870,66,67,8);
+  drawLevel8FigureFrame(level8GearFrames,464,1398,88,84,8);
+  drawLevel8FigureFrame(level8Figure3Frames,36,914,90,170);
 }
 
 // Два непрозрачных кадра точно совпадают с табличкой, нарисованной на карте.
@@ -2317,6 +2404,8 @@ function draw() {
   drawRoboGate();
   drawLevel8Ball();
   drawLevel8Lasers();
+  drawLevel8Claws();
+  drawLevel8Decor();
   drawLevel8Figure();
   drawLevel8Figure2();
   drawLevel8Arrow();
